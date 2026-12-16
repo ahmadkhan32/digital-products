@@ -65,7 +65,7 @@ for (const plan of ['reply', 'proposal', 'flow']) {
   assert.equal(preview.status, 200, plan)
   assert((await preview.json()).result.includes(brief), plan)
 }
-for (const service of ['template', 'workflow', 'agent', 'ui-ux-design', 'api-integration', 'software-customization']) {
+for (const service of ['template', 'workflow', 'agent', 'ui-ux-design', 'api-integration', 'software-customization', 'wordpress-dev']) {
   const goal = 'Create a sample project'
   const brief = await post('service-brief', {
     service,
@@ -75,6 +75,11 @@ for (const service of ['template', 'workflow', 'agent', 'ui-ux-design', 'api-int
   assert.equal(brief.status, 200, service)
   assert((await brief.json()).result.includes(goal), service)
 }
+const recRes = await post('recommend-solution', {
+  problem: 'I need inventory and invoice management for my retail store',
+})
+assert.equal(recRes.status, 200, 'recommend-solution')
+assert((await recRes.json()).recommendations.length >= 1, 'recommend-solution')
 assert.equal((await fetchPath(api)).status, 405)
 assert.equal((await post('inbox-simulator', { message: ' ' })).status, 422)
 assert.equal((await post('unknown', {})).status, 404)

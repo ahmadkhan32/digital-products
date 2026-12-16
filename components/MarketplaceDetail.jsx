@@ -154,19 +154,41 @@ export default function MarketplaceDetail({ id }) {
                 </div>
               )}
               <div>
+                <small>Version</small>
+                <b>v{product.version || '1.0.0'}</b>
+              </div>
+              <div>
+                <small>Support</small>
+                <b>{product.supportPeriod || '14 days via Waris messages'}</b>
+              </div>
+              <div>
                 <small>UI gallery</small>
                 <b>{product.screenshots?.length || 0} screenshots</b>
               </div>
             </div>
-            {product.liveDemoUrl && (
-              <a
-                className="btn secondary"
-                href={product.liveDemoUrl}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-              >
-                Open live demo <ExternalLink size={16} />
-              </a>
+            {(product.liveDemoUrl || product.demoVideoUrl) && (
+              <div className="studioactions">
+                {product.liveDemoUrl && (
+                  <a
+                    className="btn secondary"
+                    href={product.liveDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
+                    Open live demo <ExternalLink size={16} />
+                  </a>
+                )}
+                {product.demoVideoUrl && (
+                  <a
+                    className="btn secondary"
+                    href={product.demoVideoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
+                    Watch walkthrough <ExternalLink size={16} />
+                  </a>
+                )}
+              </div>
             )}
           </div>
 
@@ -225,6 +247,16 @@ export default function MarketplaceDetail({ id }) {
                     }
                   >
                     <Wrench size={13} /> Request customization
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setMessage(
+                        'Hi, I would like the optional installation & hosting setup alongside this product license (PKR 1,500 guide estimate). When can we schedule setup?',
+                      )
+                    }
+                  >
+                    Add setup service (+PKR 1,500)
                   </button>
                 </div>
                 <textarea

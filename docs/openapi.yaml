@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: Waris Digital Hub Marketplace & Workbench API
+  version: 2.0.0
+  description: >
+    Node.js marketplace API (/api/market) and PHP 8 workbench & validation service
+    (/api/workbench.php) powering Waris Digital Hub.
+servers:
+  - url: https://digital-products-website-teal.vercel.app
+paths:
+  /api/market:
+    get:
+      summary: Query catalog, product details, seller storefront, buyer requests, gated media, or session workspace
+      parameters:
+        - name: catalog
+          in: query
+          schema: { type: string }
+        - name: product
+          in: query
+          schema: { type: string }
+        - name: seller
+          in: query
+          schema: { type: string }
+        - name: requests
+          in: query
+          schema: { type: string }
+        - name: media
+          in: query
+          schema: { type: string }
+        - name: file
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: JSON payload or binary image/archive response
+        '403':
+          description: Access denied for private file or unapproved media
+        '404':
+          description: Resource not found
+    post:
+      summary: Authenticate, upload product with cover & UI screenshots, edit/resubmit, moderate, enquire, propose or report
+      parameters:
+        - name: X-Waris
+          in: header
+          required: true
+          schema: { type: string, enum: ['1'] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum:
+                    - signup
+                    - login
+                    - google
+                    - logout
+                    - profile
+                    - update
+                    - review
+                    - withdraw
+                    - request
+                    - respond
+                    - close
+                    - buyer-request
+                    - propose
+                    - close-buyer-request
+                    - report
+                    - resolve-report
+                    - delete-account
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, category, price, description, cover, screenshots, file, rights]
+              properties:
+                title: { type: string }
+                category: { type: string }
+                subcategory: { type: string }
+                price: { type: integer }
+                version: { type: string }
+                supportPeriod: { type: string }
+                cover: { type: string, format: binary }
+                screenshots:
+                  type: array
+                  items: { type: string, format: binary }
+                file: { type: string, format: binary }
+      responses:
+        '200':
+          description: Updated workspace state or action confirmation
+        '401':
+          description: Authentication required
+        '403':
+          description: Origin mismatch or insufficient permissions
+        '409':
+          description: Conflict or pilot quota limit
+        '422':
+          description: Validation failed
+  /api/workbench.php:
+    post:
+      summary: Execute free PHP tools, solution recommender, plan previews, service briefs, or product metadata validation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tool, fields]
+              properties:
+                tool:
+                  type: string
+                  enum:
+                    - prompt-builder
+                    - agent-brief
+                    - workflow-planner
+                    - savings-calculator
+                    - inbox-simulator
+                    - api-cost-calculator
+                    - plan-preview
+                    - service-brief
+                    - validate-product
+                    - recommend-solution
+                fields:
+                  type: object
+      responses:
+        '200':
+          description: Computed tool result or validated product object
+        '422':
+          description: Invalid tool input fields

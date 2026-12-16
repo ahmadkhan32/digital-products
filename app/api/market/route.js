@@ -383,10 +383,15 @@ export async function GET(req) {
   }
 }
 
-async function submit(form, u, db, save) {
+const CONFLICT_MSG = 'The marketplace changed. Refresh and try again.'
+const isEtagConflict = (e) =>
+  e instanceof Problem && e.status === 409 && e.message === CONFLICT_MSG
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function submit(form, userId, initialDb, initialSave) {
   check(
-    db.products.length < 250 &&
-      db.products.filter((p) => p.owner === u.id).length < 10,
+    initialDb.products.length < 250 &&
+      initialDb.products.filter((p) => p.owner === userId).length < 10,
     409,
     'The pilot listing limit has been reached.',
   )
@@ -448,7 +453,10 @@ async function submit(form, u, db, save) {
     techStack: form.get('techStack') || '',
     problemSolved: form.get('problemSolved') || '',
     installNotes: form.get('installNotes') || '',
+    version: form.get('version') || '1.0.0',
+    supportPeriod: form.get('supportPeriod') || '14 days via Waris messages',
     liveDemoUrl: form.get('liveDemoUrl') || '',
+    demoVideoUrl: form.get('demoVideoUrl') || '',
     rights: form.get('rights') === 'on',
   }
   const r = await fetch(
@@ -480,11 +488,11 @@ async function submit(form, u, db, save) {
   await uploadMedia(coverId, cover.bytes)
   await Promise.all(shotMeta.map((s) => uploadMedia(s.id, s.bytes)))
 
-  db.products.unshift({
+  const record = {
     ...result.product,
     id,
     ext,
-    owner: u.id,
+    owner: userId,
     size: file.size,
     sha: hash(bytes),
     cover: {
@@ -496,21 +504,36 @@ async function submit(form, u, db, save) {
     screenshots: shotMeta.map(({ bytes: _unused, ...rest }) => rest),
     status: 'Pending',
     created: Date.now(),
-  })
+  }
 
-  try {
-    await save()
-  } catch (e) {
-    if (e.status === 409) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { db, save } =
+      attempt === 0 ? { db: initialDb, save: initialSave } : await load()
+    const curUser = db.users.find((x) => x.id === userId)
+    check(curUser, 401, 'Sign in before uploading.')
+    check(
+      db.products.length < 250 &&
+        db.products.filter((p) => p.owner === userId).length < 10,
+      409,
+      'The pilot listing limit has been reached.',
+    )
+    db.products.unshift(record)
+    try {
+      await save()
+      return reply(workspace(db, curUser))
+    } catch (e) {
+      if (isEtagConflict(e) && attempt < 3) {
+        await pause(300 * (attempt + 1))
+        continue
+      }
       await Promise.allSettled([
         remove(id),
         removeMedia(coverId),
         ...shotMeta.map((s) => removeMedia(s.id)),
       ])
+      throw e
     }
-    throw e
   }
-  return reply(workspace(db, u))
 }
 
 export async function POST(req) {
@@ -538,263 +561,335 @@ export async function POST(req) {
       req.headers.get('x-real-ip') ||
       'local'
     throttle(ip, 60)
-    const { db, save } = await load()
-    const u = session(req, db)
+
     if (multipart) {
+      const form = await req.formData()
+      const { db, save } = await load()
+      const u = session(req, db)
       check(u, 401, 'Sign in before uploading.')
-      return await submit(await req.formData(), u, db, save)
+      return await submit(form, u.id, db, save)
     }
+
     const input = await req.json().catch(() => null)
     check(input && typeof input.action === 'string', 400, 'Choose an action.')
     const { action, id } = input
-    if (['signup', 'login', 'google'].includes(action)) {
-      if (action === 'signup') throttle('signup:' + ip, 5)
-      const response = await authenticate(input, db)
-      await save()
-      return response
-    }
-    if (action === 'report') {
-      throttle('report:' + ip, 5)
-      const target = db.products.find(
-        (p) => p.id === id && p.status === 'Approved',
-      )
-      check(target, 404, 'Listing unavailable.')
-      check(db.reports.length < 150, 409, 'Report queue is currently full.')
-      const reason = textField(input.reason, 3, 60, 'report category')
-      const details = textField(input.details, 10, 500, 'report details')
-      db.reports.unshift({
-        id: randomUUID(),
-        productId: target.id,
-        reporter: u?.id || 'visitor',
-        reason,
-        details,
-        status: 'Open',
-        created: Date.now(),
-      })
-      await save()
-      return reply({ ok: true })
-    }
-    check(u, 401, 'Sign in to continue.')
-    if (action === 'logout') {
-      delete u.session
-      delete u.expires
-      await save()
-      const res = reply({ user: null, google, ready: true })
-      res.cookies.set(cookie, '', {
-        path: '/',
-        secure: !local,
-        httpOnly: true,
-        maxAge: 0,
-      })
-      return res
-    }
-    if (action === 'profile') {
-      u.profile = {
-        headline: textField(input.headline || 'Creator', 2, 80, 'headline'),
-        bio: typeof input.bio === 'string' ? input.bio.trim().slice(0, 400) : '',
-        skills:
-          typeof input.skills === 'string'
-            ? input.skills.trim().slice(0, 140)
-            : '',
-        portfolioUrl: optionalUrl(input.portfolioUrl),
-        contactNote:
-          typeof input.contactNote === 'string'
-            ? input.contactNote.trim().slice(0, 160)
-            : '',
-      }
-    } else if (action === 'review') {
-      check(admin(u), 403, 'Administrator access required.')
-      const item = db.products.find((p) => p.id === id)
-      check(
-        item && item.owner !== u.id,
-        403,
-        'Select a product from another seller.',
-      )
-      check(
-        ['Approved', 'Rejected', 'Changes requested'].includes(input.status),
-        422,
-        'Choose a review decision.',
-      )
-      item.status = input.status
-      item.note = textField(input.note, 3, 300, 'review note')
-      item.reviewed = Date.now()
-    } else if (action === 'withdraw') {
-      const item = db.products.find(
-        (p) => p.id === id && (p.owner === u.id || admin(u)),
-      )
-      check(item, 403, 'Select a product you manage.')
-      db.products = db.products.filter((p) => p !== item)
-      db.requests = db.requests.filter((r) => r.product !== id)
-      db.reports = db.reports.filter((rep) => rep.productId !== id)
-      await save()
-      await deleteProductBlobs(item)
-      return reply(workspace(db, u))
-    } else if (action === 'request') {
-      check(
-        db.requests.length < 500 &&
-          db.requests.filter((r) => r.owner === u.id).length < 15,
-        409,
-        'The pilot request limit has been reached.',
-      )
-      const product = db.products.find(
-        (p) => p.status === 'Approved' && p.id === id,
-      )
-      const offer = [...services, ...plans].find((o) => o.slug === id)
-      check(offer || product, 404, 'This offer is unavailable.')
-      check(product?.owner !== u.id, 422, 'This is your own product.')
-      db.requests.unshift({
-        id: randomUUID(),
-        owner: u.id,
-        to: product?.owner,
-        product: product?.id,
-        title: (offer || product).title,
-        body: textField(input.body, 10, 1200, 'message'),
-        created: Date.now(),
-      })
-    } else if (action === 'respond') {
-      const item = db.requests.find((r) => r.id === id)
-      check(
-        item && (item.to ? item.to === u.id : admin(u)),
-        403,
-        'Request access denied.',
-      )
-      item.answer = textField(input.answer, 3, 700, 'reply')
-    } else if (action === 'close') {
-      db.requests = db.requests.filter((r) => r.id !== id || r.owner !== u.id)
-    } else if (action === 'buyer-request') {
-      check(
-        db.buyerRequests.length < 120 &&
-          db.buyerRequests.filter((br) => br.owner === u.id).length < 5,
-        409,
-        'The pilot product-request limit has been reached.',
-      )
-      const category = String(input.category || '')
-      check(
-        ALLOWED_CATEGORIES.includes(category),
-        422,
-        'Choose a valid product category.',
-      )
-      const budget = Number(input.budget)
-      check(
-        Number.isInteger(budget) && budget >= 0 && budget <= 500000,
-        422,
-        'Enter a whole PKR budget between 0 and 500,000.',
-      )
-      db.buyerRequests.unshift({
-        id: randomUUID(),
-        owner: u.id,
-        authorName: u.name,
-        title: textField(input.title, 6, 90, 'request title'),
-        category,
-        budget,
-        timeline: textField(input.timeline, 2, 40, 'timeline'),
-        details: textField(input.details, 20, 900, 'requirements'),
-        status: 'Open',
-        proposals: [],
-        created: Date.now(),
-      })
-    } else if (action === 'propose') {
-      const br = db.buyerRequests.find((x) => x.id === id)
-      check(br && (br.status || 'Open') === 'Open', 404, 'Request is closed or unavailable.')
-      check(br.owner !== u.id, 422, 'You cannot submit a proposal on your own request.')
-      check(
-        (br.proposals || []).length < 15 &&
-          !(br.proposals || []).some((pr) => pr.sellerId === u.id),
-        409,
-        'You have already submitted a proposal for this request.',
-      )
-      const price = Number(input.price)
-      check(
-        Number.isInteger(price) && price >= 0 && price <= 500000,
-        422,
-        'Enter a valid whole PKR quote.',
-      )
-      const deliveryDays = Number(input.deliveryDays)
-      check(
-        Number.isInteger(deliveryDays) && deliveryDays >= 1 && deliveryDays <= 180,
-        422,
-        'Enter delivery days between 1 and 180.',
-      )
-      let product = null
-      if (input.productId) {
-        product = db.products.find(
-          (p) =>
-            p.id === input.productId &&
-            p.owner === u.id &&
-            p.status === 'Approved',
-        )
-        check(product, 422, 'Select one of your approved products.')
-      }
-      br.proposals.push({
-        id: randomUUID(),
-        sellerId: u.id,
-        sellerName: u.name,
-        sellerHeadline: u.profile?.headline || 'Creator',
-        price,
-        deliveryDays,
-        message: textField(input.message, 15, 700, 'proposal'),
-        productId: product?.id || '',
-        productTitle: product?.title || '',
-        created: Date.now(),
-      })
-    } else if (action === 'close-buyer-request') {
-      const br = db.buyerRequests.find((x) => x.id === id)
-      check(br && (br.owner === u.id || admin(u)), 403, 'Access denied.')
-      if (input.remove) {
-        db.buyerRequests = db.buyerRequests.filter((x) => x !== br)
-      } else {
-        br.status = br.status === 'Closed' ? 'Open' : 'Closed'
-      }
-    } else if (action === 'resolve-report') {
-      check(admin(u), 403, 'Administrator access required.')
-      const rep = db.reports.find((r) => r.id === id)
-      check(rep, 404, 'Report not found.')
-      check(
-        ['Resolved', 'Dismissed'].includes(input.status),
-        422,
-        'Choose Resolved or Dismissed.',
-      )
-      rep.status = input.status
-      rep.resolutionNote = textField(
-        input.note || 'Reviewed by admin',
-        3,
-        300,
-        'resolution note',
-      )
-      if (input.rejectProduct) {
-        const prod = db.products.find((p) => p.id === rep.productId)
-        if (prod) {
-          prod.status = 'Rejected'
-          prod.note = rep.resolutionNote
-          prod.reviewed = Date.now()
+    if (action === 'signup') throttle('signup:' + ip, 5)
+    if (action === 'report') throttle('report:' + ip, 5)
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt > 0) await pause(300 * attempt)
+      const { db, save } = await load()
+      const u = session(req, db)
+      try {
+        if (['signup', 'login', 'google'].includes(action)) {
+          const response = await authenticate(input, db)
+          await save()
+          return response
         }
+        if (action === 'report') {
+          const target = db.products.find(
+            (p) => p.id === id && p.status === 'Approved',
+          )
+          check(target, 404, 'Listing unavailable.')
+          check(db.reports.length < 150, 409, 'Report queue is currently full.')
+          const reason = textField(input.reason, 3, 60, 'report category')
+          const details = textField(input.details, 10, 500, 'report details')
+          db.reports.unshift({
+            id: randomUUID(),
+            productId: target.id,
+            reporter: u?.id || 'visitor',
+            reason,
+            details,
+            status: 'Open',
+            created: Date.now(),
+          })
+          await save()
+          return reply({ ok: true })
+        }
+        check(u, 401, 'Sign in to continue.')
+        if (action === 'logout') {
+          delete u.session
+          delete u.expires
+          await save()
+          const res = reply({ user: null, google, ready: true })
+          res.cookies.set(cookie, '', {
+            path: '/',
+            secure: !local,
+            httpOnly: true,
+            maxAge: 0,
+          })
+          return res
+        }
+        if (action === 'profile') {
+          u.profile = {
+            headline: textField(input.headline || 'Creator', 2, 80, 'headline'),
+            bio:
+              typeof input.bio === 'string'
+                ? input.bio.trim().slice(0, 400)
+                : '',
+            skills:
+              typeof input.skills === 'string'
+                ? input.skills.trim().slice(0, 140)
+                : '',
+            portfolioUrl: optionalUrl(input.portfolioUrl),
+            contactNote:
+              typeof input.contactNote === 'string'
+                ? input.contactNote.trim().slice(0, 160)
+                : '',
+          }
+        } else if (action === 'update') {
+          const item = db.products.find((p) => p.id === id && p.owner === u.id)
+          check(item, 403, 'Select one of your products to update.')
+          const fields = {
+            title: input.title ?? item.title,
+            description: input.description ?? item.description,
+            price: Number(input.price ?? item.price),
+            category: input.category ?? item.category,
+            subcategory: input.subcategory ?? item.subcategory ?? '',
+            license: input.license ?? item.license ?? 'Commercial (single project)',
+            techStack: input.techStack ?? item.techStack ?? '',
+            problemSolved: input.problemSolved ?? item.problemSolved ?? '',
+            installNotes: input.installNotes ?? item.installNotes ?? '',
+            version: input.version ?? item.version ?? '1.0.0',
+            supportPeriod:
+              input.supportPeriod ?? item.supportPeriod ?? '14 days via Waris messages',
+            liveDemoUrl: input.liveDemoUrl ?? item.liveDemoUrl ?? '',
+            demoVideoUrl: input.demoVideoUrl ?? item.demoVideoUrl ?? '',
+            rights: true,
+          }
+          const r = await fetch(
+            (local ? 'http://127.0.0.1:8081' : origin) + '/api/workbench.php',
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ tool: 'validate-product', fields }),
+              cache: 'no-store',
+              redirect: 'error',
+              signal: AbortSignal.timeout(12000),
+            },
+          )
+          const validated = await r.json()
+          check(
+            r.ok && validated.product,
+            422,
+            validated.error || 'Check your updated product fields.',
+          )
+          Object.assign(item, validated.product)
+          item.status = 'Pending'
+          item.note = 'Resubmitted by seller for review.'
+          item.updated = Date.now()
+        } else if (action === 'review') {
+          check(admin(u), 403, 'Administrator access required.')
+          const item = db.products.find((p) => p.id === id)
+          check(
+            item && item.owner !== u.id,
+            403,
+            'Select a product from another seller.',
+          )
+          check(
+            ['Approved', 'Rejected', 'Changes requested'].includes(input.status),
+            422,
+            'Choose a review decision.',
+          )
+          item.status = input.status
+          item.note = textField(input.note, 3, 300, 'review note')
+          item.reviewed = Date.now()
+        } else if (action === 'withdraw') {
+          const item = db.products.find(
+            (p) => p.id === id && (p.owner === u.id || admin(u)),
+          )
+          check(item, 403, 'Select a product you manage.')
+          db.products = db.products.filter((p) => p !== item)
+          db.requests = db.requests.filter((r) => r.product !== id)
+          db.reports = db.reports.filter((rep) => rep.productId !== id)
+          await save()
+          await deleteProductBlobs(item)
+          return reply(workspace(db, u))
+        } else if (action === 'request') {
+          check(
+            db.requests.length < 500 &&
+              db.requests.filter((r) => r.owner === u.id).length < 15,
+            409,
+            'The pilot request limit has been reached.',
+          )
+          const product = db.products.find(
+            (p) => p.status === 'Approved' && p.id === id,
+          )
+          const offer = [...services, ...plans].find((o) => o.slug === id)
+          check(offer || product, 404, 'This offer is unavailable.')
+          check(product?.owner !== u.id, 422, 'This is your own product.')
+          db.requests.unshift({
+            id: randomUUID(),
+            owner: u.id,
+            to: product?.owner,
+            product: product?.id,
+            title: (offer || product).title,
+            body: textField(input.body, 10, 1200, 'message'),
+            created: Date.now(),
+          })
+        } else if (action === 'respond') {
+          const item = db.requests.find((r) => r.id === id)
+          check(
+            item && (item.to ? item.to === u.id : admin(u)),
+            403,
+            'Request access denied.',
+          )
+          item.answer = textField(input.answer, 3, 700, 'reply')
+        } else if (action === 'close') {
+          db.requests = db.requests.filter((r) => r.id !== id || r.owner !== u.id)
+        } else if (action === 'buyer-request') {
+          check(
+            db.buyerRequests.length < 120 &&
+              db.buyerRequests.filter((br) => br.owner === u.id).length < 5,
+            409,
+            'The pilot product-request limit has been reached.',
+          )
+          const category = String(input.category || '')
+          check(
+            ALLOWED_CATEGORIES.includes(category),
+            422,
+            'Choose a valid product category.',
+          )
+          const budget = Number(input.budget)
+          check(
+            Number.isInteger(budget) && budget >= 0 && budget <= 500000,
+            422,
+            'Enter a whole PKR budget between 0 and 500,000.',
+          )
+          db.buyerRequests.unshift({
+            id: randomUUID(),
+            owner: u.id,
+            authorName: u.name,
+            title: textField(input.title, 6, 90, 'request title'),
+            category,
+            budget,
+            timeline: textField(input.timeline, 2, 40, 'timeline'),
+            details: textField(input.details, 20, 900, 'requirements'),
+            status: 'Open',
+            proposals: [],
+            created: Date.now(),
+          })
+        } else if (action === 'propose') {
+          const br = db.buyerRequests.find((x) => x.id === id)
+          check(
+            br && (br.status || 'Open') === 'Open',
+            404,
+            'Request is closed or unavailable.',
+          )
+          check(
+            br.owner !== u.id,
+            422,
+            'You cannot submit a proposal on your own request.',
+          )
+          check(
+            (br.proposals || []).length < 15 &&
+              !(br.proposals || []).some((pr) => pr.sellerId === u.id),
+            409,
+            'You have already submitted a proposal for this request.',
+          )
+          const price = Number(input.price)
+          check(
+            Number.isInteger(price) && price >= 0 && price <= 500000,
+            422,
+            'Enter a valid whole PKR quote.',
+          )
+          const deliveryDays = Number(input.deliveryDays)
+          check(
+            Number.isInteger(deliveryDays) &&
+              deliveryDays >= 1 &&
+              deliveryDays <= 180,
+            422,
+            'Enter delivery days between 1 and 180.',
+          )
+          let product = null
+          if (input.productId) {
+            product = db.products.find(
+              (p) =>
+                p.id === input.productId &&
+                p.owner === u.id &&
+                p.status === 'Approved',
+            )
+            check(product, 422, 'Select one of your approved products.')
+          }
+          br.proposals.push({
+            id: randomUUID(),
+            sellerId: u.id,
+            sellerName: u.name,
+            sellerHeadline: u.profile?.headline || 'Creator',
+            price,
+            deliveryDays,
+            message: textField(input.message, 15, 700, 'proposal'),
+            productId: product?.id || '',
+            productTitle: product?.title || '',
+            created: Date.now(),
+          })
+        } else if (action === 'close-buyer-request') {
+          const br = db.buyerRequests.find((x) => x.id === id)
+          check(br && (br.owner === u.id || admin(u)), 403, 'Access denied.')
+          if (input.remove) {
+            db.buyerRequests = db.buyerRequests.filter((x) => x !== br)
+          } else {
+            br.status = br.status === 'Closed' ? 'Open' : 'Closed'
+          }
+        } else if (action === 'resolve-report') {
+          check(admin(u), 403, 'Administrator access required.')
+          const rep = db.reports.find((r) => r.id === id)
+          check(rep, 404, 'Report not found.')
+          check(
+            ['Resolved', 'Dismissed'].includes(input.status),
+            422,
+            'Choose Resolved or Dismissed.',
+          )
+          rep.status = input.status
+          rep.resolutionNote = textField(
+            input.note || 'Reviewed by admin',
+            3,
+            300,
+            'resolution note',
+          )
+          if (input.rejectProduct) {
+            const prod = db.products.find((p) => p.id === rep.productId)
+            if (prod) {
+              prod.status = 'Rejected'
+              prod.note = rep.resolutionNote
+              prod.reviewed = Date.now()
+            }
+          }
+        } else if (action === 'delete-account') {
+          check(
+            !admin(u) && !db.products.some((p) => p.owner === u.id),
+            409,
+            'Withdraw your products first. Administrators must relinquish their role.',
+          )
+          db.users = db.users.filter((x) => x !== u)
+          db.requests = db.requests.filter(
+            (r) => r.owner !== u.id && r.to !== u.id,
+          )
+          db.buyerRequests = db.buyerRequests
+            .filter((br) => br.owner !== u.id)
+            .map((br) => ({
+              ...br,
+              proposals: (br.proposals || []).filter(
+                (pr) => pr.sellerId !== u.id,
+              ),
+            }))
+          await save()
+          const res = reply({ user: null, google, ready: true })
+          res.cookies.set(cookie, '', {
+            path: '/',
+            secure: !local,
+            httpOnly: true,
+            maxAge: 0,
+          })
+          return res
+        } else throw new Problem(400, 'Unknown action.')
+        await save()
+        return reply(workspace(db, u))
+      } catch (e) {
+        if (isEtagConflict(e) && attempt < 3) continue
+        throw e
       }
-    } else if (action === 'delete-account') {
-      check(
-        !admin(u) && !db.products.some((p) => p.owner === u.id),
-        409,
-        'Withdraw your products first. Administrators must relinquish their role.',
-      )
-      db.users = db.users.filter((x) => x !== u)
-      db.requests = db.requests.filter((r) => r.owner !== u.id && r.to !== u.id)
-      db.buyerRequests = db.buyerRequests
-        .filter((br) => br.owner !== u.id)
-        .map((br) => ({
-          ...br,
-          proposals: (br.proposals || []).filter((pr) => pr.sellerId !== u.id),
-        }))
-      await save()
-      const res = reply({ user: null, google, ready: true })
-      res.cookies.set(cookie, '', {
-        path: '/',
-        secure: !local,
-        httpOnly: true,
-        maxAge: 0,
-      })
-      return res
-    } else throw new Problem(400, 'Unknown action.')
-    await save()
-    return reply(workspace(db, u))
+    }
   } catch (e) {
     return fail(e)
   }

@@ -17,6 +17,7 @@ export function Brand() {
 }
 const nav = [
   ['/library', 'Digital Products'],
+  ['/requests', 'Requests'],
   ['/tools', 'Free Tools'],
   ['/ai-tools', 'AI Tools'],
   ['/agents', 'AI Agents'],

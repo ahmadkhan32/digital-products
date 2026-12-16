@@ -20,14 +20,17 @@ import {
   Scale,
   Search,
   ExternalLink,
+  LayoutGrid,
 } from 'lucide-react'
 import { plans, services, money } from '../lib/market'
+import { subcategories } from '../lib/catalog'
 
 export const groups = [
   ['Templates', PanelsTopLeft, 'kit'],
   ['Software', CodeXml, 'agent'],
   ['Prompt packs', MessagesSquare, 'prompt'],
   ['AI & automation', Workflow, 'automation'],
+  ['UI/UX Design', LayoutGrid, 'kit'],
 ]
 
 const icons = {
@@ -356,6 +359,9 @@ export function Community({ active }) {
   const [message, setMessage] = useState('')
   const [id, setId] = useState('')
   const [query, setQuery] = useState('')
+  const [sub, setSub] = useState('All subcategories')
+  const [priceBand, setPriceBand] = useState('all')
+  const [sortBy, setSortBy] = useState('newest')
   const [compare, setCompare] = useState([])
   const [showCompare, setShowCompare] = useState(false)
   const [error, setError] = useState('')
@@ -366,9 +372,26 @@ export function Community({ active }) {
       .catch(() => setError('Creator listings are temporarily unavailable.'))
   }, [])
 
+  useEffect(() => {
+    setSub('All subcategories')
+  }, [active])
+
+  const subOptions =
+    active !== 'All products' && subcategories[active]
+      ? subcategories[active]
+      : [...new Set(items.map((x) => x.subcategory).filter(Boolean))]
+
   const q = query.trim().toLowerCase()
   const list = items
     .filter((p) => active === 'All products' || p.category === active)
+    .filter((p) => sub === 'All subcategories' || p.subcategory === sub)
+    .filter((p) => {
+      if (priceBand === 'free') return p.price === 0
+      if (priceBand === 'under-2000') return p.price > 0 && p.price <= 2000
+      if (priceBand === '2000-5000') return p.price > 2000 && p.price <= 5000
+      if (priceBand === '5000-plus') return p.price > 5000
+      return true
+    })
     .filter(
       (p) =>
         !q ||
@@ -376,6 +399,11 @@ export function Community({ active }) {
           .toLowerCase()
           .includes(q),
     )
+    .sort((a, b) => {
+      if (sortBy === 'price-asc') return a.price - b.price
+      if (sortBy === 'price-desc') return b.price - a.price
+      return (b.created || 0) - (a.created || 0)
+    })
 
   function toggleCompare(pid) {
     setCompare((prev) =>
@@ -420,6 +448,39 @@ export function Community({ active }) {
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
+          <select
+            aria-label="Filter by subcategory"
+            className="mpselect"
+            value={sub}
+            onChange={(e) => setSub(e.target.value)}
+          >
+            <option>All subcategories</option>
+            {subOptions.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by PKR price"
+            className="mpselect"
+            value={priceBand}
+            onChange={(e) => setPriceBand(e.target.value)}
+          >
+            <option value="all">All prices</option>
+            <option value="free">Free</option>
+            <option value="under-2000">Under PKR 2,000</option>
+            <option value="2000-5000">PKR 2,000 – 5,000</option>
+            <option value="5000-plus">PKR 5,000+</option>
+          </select>
+          <select
+            aria-label="Sort listings"
+            className="mpselect"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
           {compare.length > 0 && (
             <button
               type="button"

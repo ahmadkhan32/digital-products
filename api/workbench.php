@@ -81,7 +81,7 @@ switch ($request['tool']) {
         if (strlen($title) < 4 || strlen($title) > 80 || strlen($description) < 24 || strlen($description) > 1000) {
             respond(422, ['error' => 'Use 4–80 bytes for the title and 24–1000 for the description.']);
         }
-        if (!in_array($category, ['Templates', 'Software', 'Prompt packs', 'AI & automation'], true) ||
+        if (!in_array($category, ['Templates', 'Software', 'Prompt packs', 'AI & automation', 'UI/UX Design'], true) ||
             !is_int($price) || $price < 0 || $price > 500000 || ($input['rights'] ?? false) !== true) {
             respond(422, ['error' => 'Choose a category, confirm ownership and enter a whole PKR price between 0 and 500,000.']);
         }
@@ -113,10 +113,28 @@ switch ($request['tool']) {
         if (strlen($installNotes) > 400) {
             respond(422, ['error' => 'Installation requirements must be 400 characters or fewer.']);
         }
+        $version = is_string($input['version'] ?? null) && trim($input['version']) !== ''
+            ? trim($input['version'])
+            : '1.0.0';
+        if (strlen($version) > 24) {
+            respond(422, ['error' => 'Version must be 24 characters or fewer.']);
+        }
+        $supportPeriod = is_string($input['supportPeriod'] ?? null) && trim($input['supportPeriod']) !== ''
+            ? trim($input['supportPeriod'])
+            : '14 days via Waris messages';
+        if (strlen($supportPeriod) > 80) {
+            respond(422, ['error' => 'Support period must be 80 characters or fewer.']);
+        }
         $liveDemoUrl = is_string($input['liveDemoUrl'] ?? null) ? trim($input['liveDemoUrl']) : '';
         if ($liveDemoUrl !== '') {
             if (strlen($liveDemoUrl) > 200 || !preg_match('/^https?:\/\/[a-z0-9.-]+/i', $liveDemoUrl)) {
                 respond(422, ['error' => 'Enter a valid http:// or https:// live demo URL.']);
+            }
+        }
+        $demoVideoUrl = is_string($input['demoVideoUrl'] ?? null) ? trim($input['demoVideoUrl']) : '';
+        if ($demoVideoUrl !== '') {
+            if (strlen($demoVideoUrl) > 200 || !preg_match('/^https?:\/\/[a-z0-9.-]+/i', $demoVideoUrl)) {
+                respond(422, ['error' => 'Enter a valid http:// or https:// demo video URL.']);
             }
         }
         respond(200, [
@@ -130,7 +148,10 @@ switch ($request['tool']) {
                 'techStack',
                 'problemSolved',
                 'installNotes',
-                'liveDemoUrl'
+                'version',
+                'supportPeriod',
+                'liveDemoUrl',
+                'demoVideoUrl'
             ),
         ]);
         break;
@@ -211,6 +232,79 @@ switch ($request['tool']) {
             "\n\nMonthly breakdown\nInput USD " . number_format($inCost * $runs, 4) .
             "\nOutput USD " . number_format($outCost * $runs, 4) .
             "\n\nUses the rates you entered. Example rates are illustrative. Excludes hosting, separate tool fees, taxes and cache discounts.";
+        break;
+    case 'recommend-solution':
+        $problem = field($input, 'problem');
+        $lower = strtolower($problem);
+        $matches = [];
+        if (preg_match('/(inventory|stock|erp|shop|store|dukaan|pos|invoice|billing|hisab|quote|school|crm)/i', $lower)) {
+            $matches[] = [
+                'category' => 'Software',
+                'title' => 'Inventory & Reorder ERP Starter',
+                'slug' => '/library/inventory-erp-demo',
+                'reason' => 'Includes SQL schema, stock movement tracking, and low-stock reorder demo.',
+            ];
+            $matches[] = [
+                'category' => 'Software',
+                'title' => 'Project Quote Calculator',
+                'slug' => '/library/quote-calculator',
+                'reason' => 'Offline PKR pricing calculator ready to adapt for estimates and bills.',
+            ];
+        }
+        if (preg_match('/(n8n|automat|workflow|lead|crm|webhook|whatsapp|email|inbox|agent|chatbot|support|bot)/i', $lower)) {
+            $matches[] = [
+                'category' => 'AI & automation',
+                'title' => 'n8n Workflow Starter Kit',
+                'slug' => '/library/n8n-starter-kit',
+                'reason' => 'Two working n8n JSON workflows for lead sorting and weekly reports.',
+            ];
+            $matches[] = [
+                'category' => 'AI & automation',
+                'title' => 'Inbox Triage Agent Playbook',
+                'slug' => '/library/inbox-triage-agent',
+                'reason' => 'Draft-only support and email routing checklist with test cases.',
+            ];
+        }
+        if (preg_match('/(website|portfolio|landing|template|next\.?js|react|html|ui|ux|figma|dashboard|design)/i', $lower)) {
+            $matches[] = [
+                'category' => 'UI/UX Design',
+                'title' => 'SaaS Dashboard UI Kit',
+                'slug' => '/library/saas-dashboard-ui-kit',
+                'reason' => 'Desktop & mobile responsive tokens and layout cards.',
+            ];
+            $matches[] = [
+                'category' => 'Templates',
+                'title' => 'Studio Portfolio Template',
+                'slug' => '/library/freelance-portfolio-template',
+                'reason' => 'Fast single-page site template ready for branding.',
+            ];
+        }
+        if (preg_match('/(prompt|proposal|copy|content|meeting|notes|chatgpt|ai)/i', $lower)) {
+            $matches[] = [
+                'category' => 'Prompt packs',
+                'title' => 'Freelancer AI Prompt Pack',
+                'slug' => '/library/freelance-ai-prompt-pack',
+                'reason' => '12 structured prompts for proposals, scope checks and handoff.',
+            ];
+        }
+        if (count($matches) === 0) {
+            $matches[] = [
+                'category' => 'Templates',
+                'title' => 'Client Onboarding Kit',
+                'slug' => '/library/client-onboarding-kit',
+                'reason' => 'Turn any client requirement into a structured brief and weekly tracker.',
+            ];
+            $matches[] = [
+                'category' => 'Software',
+                'title' => 'Inventory & Reorder ERP Starter',
+                'slug' => '/library/inventory-erp-demo',
+                'reason' => 'Try our interactive business software demo or post a custom request.',
+            ];
+        }
+        respond(200, [
+            'recommendations' => array_slice($matches, 0, 3),
+            'nextStep' => 'Compare matching products on the shelf or post your PKR budget on /requests to get custom creator quotes.',
+        ]);
         break;
     default:
         respond(404, ['error' => 'Unknown tool.']);

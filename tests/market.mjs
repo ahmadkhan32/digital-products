@@ -109,8 +109,15 @@ try {
     { action: 'review', id, status: 'Approved', note: 'Self approval' },
     403,
   )
+  await a({
+    action: 'update',
+    id,
+    title: 'QA spreadsheet utility v2',
+    price: 599,
+    version: '1.1.0',
+  })
   console.log(
-    'PASS ZIP + cover + 3 screenshots validation, media gating and admin gate',
+    'PASS ZIP + cover + 3 screenshots validation, edit/resubmit, media gating and admin gate',
   )
 
   await a({ action: 'logout' })

@@ -223,6 +223,8 @@ function Auth({ config, run, busy, review }) {
   )
 }
 
+const DRAFT_KEY = 'waris-product-draft-v2'
+
 function ProductForm({ onSend, close, busy, demo }) {
   const [title, setTitle] = useState('')
   const [price, setPrice] = useState('499')
@@ -230,9 +232,12 @@ function ProductForm({ onSend, close, busy, demo }) {
   const [subcategory, setSubcategory] = useState(subcategories.Templates[0])
   const [license, setLicense] = useState(licenses[0])
   const [techStack, setTechStack] = useState('')
+  const [version, setVersion] = useState('1.0.0')
+  const [supportPeriod, setSupportPeriod] = useState('14 days via Waris messages')
   const [problemSolved, setProblemSolved] = useState('')
   const [installNotes, setInstallNotes] = useState('')
   const [liveDemoUrl, setLiveDemoUrl] = useState('')
+  const [demoVideoUrl, setDemoVideoUrl] = useState('')
   const [description, setDescription] = useState('')
   const [fileName, setFileName] = useState('')
   const [deliverableFile, setDeliverableFile] = useState(null)
@@ -240,10 +245,95 @@ function ProductForm({ onSend, close, busy, demo }) {
   const [shots, setShots] = useState([])
   const [imgBusy, setImgBusy] = useState(false)
   const [imgErr, setImgErr] = useState('')
+  const [draftNote, setDraftNote] = useState('')
 
   useEffect(() => {
-    setSubcategory(subcategories[category]?.[0] || '')
-  }, [category])
+    try {
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')
+      if (saved && typeof saved === 'object' && saved.title) {
+        setTitle(saved.title || '')
+        setPrice(saved.price || '499')
+        if (categories.includes(saved.category)) setCategory(saved.category)
+        setSubcategory(saved.subcategory || subcategories[saved.category]?.[0] || '')
+        setLicense(saved.license || licenses[0])
+        setTechStack(saved.techStack || '')
+        setVersion(saved.version || '1.0.0')
+        setSupportPeriod(saved.supportPeriod || '14 days via Waris messages')
+        setProblemSolved(saved.problemSolved || '')
+        setInstallNotes(saved.installNotes || '')
+        setLiveDemoUrl(saved.liveDemoUrl || '')
+        setDemoVideoUrl(saved.demoVideoUrl || '')
+        setDescription(saved.description || '')
+        setDraftNote(
+          'Restored your saved text draft. Re-attach your cover, screenshots and source file before submitting.',
+        )
+      }
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    const subs = subcategories[category] || []
+    if (!subs.includes(subcategory)) setSubcategory(subs[0] || '')
+  }, [category, subcategory])
+
+  useEffect(() => {
+    try {
+      if (title || description || problemSolved) {
+        localStorage.setItem(
+          DRAFT_KEY,
+          JSON.stringify({
+            title,
+            price,
+            category,
+            subcategory,
+            license,
+            techStack,
+            version,
+            supportPeriod,
+            problemSolved,
+            installNotes,
+            liveDemoUrl,
+            demoVideoUrl,
+            description,
+          }),
+        )
+      }
+    } catch {}
+  }, [
+    title,
+    price,
+    category,
+    subcategory,
+    license,
+    techStack,
+    version,
+    supportPeriod,
+    problemSolved,
+    installNotes,
+    liveDemoUrl,
+    demoVideoUrl,
+    description,
+  ])
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(DRAFT_KEY)
+    } catch {}
+    setTitle('')
+    setPrice('499')
+    setCategory('Templates')
+    setSubcategory(subcategories.Templates[0])
+    setLicense(licenses[0])
+    setTechStack('')
+    setVersion('1.0.0')
+    setSupportPeriod('14 days via Waris messages')
+    setProblemSolved('')
+    setInstallNotes('')
+    setLiveDemoUrl('')
+    setDemoVideoUrl('')
+    setDescription('')
+    setDraftNote('')
+  }
 
   useEffect(() => {
     return () => {
@@ -364,18 +454,42 @@ function ProductForm({ onSend, close, busy, demo }) {
         ),
       )
     }
+    try {
+      localStorage.removeItem(DRAFT_KEY)
+    } catch {}
     onSend(fd)
   }
+
+  const completeness = [
+    ['Product title & summary', title.trim().length >= 4 && problemSolved.trim().length >= 10],
+    ['Original cover photograph', !!coverItem],
+    ['3–5 real UI screenshots', shots.length >= 3],
+    ['Detailed description (24+ chars)', description.trim().length >= 24],
+    ['Tech stack & installation notes', !!techStack.trim() && !!installNotes.trim()],
+    ['Deliverable archive / file', !!deliverableFile || demo],
+    ['Live demo URL (optional boost)', !!liveDemoUrl.trim()],
+  ]
+  const score = Math.round(
+    (completeness.filter(([, ok]) => ok).length / completeness.length) * 100,
+  )
 
   return (
     <div className="uploadgrid">
       <form className="marketform authpanel" onSubmit={submitForm}>
         <div className="offerhead">
           <h2>New product listing</h2>
-          <button type="button" aria-label="Cancel upload" onClick={close}>
-            <X />
-          </button>
+          <div className="studioactions">
+            {draftNote && (
+              <button type="button" className="textlink" onClick={clearDraft}>
+                Clear draft
+              </button>
+            )}
+            <button type="button" aria-label="Cancel upload" onClick={close}>
+              <X />
+            </button>
+          </div>
         </div>
+        {draftNote && <div className="demonote">{draftNote}</div>}
         <label>
           Product title
           <input
@@ -453,6 +567,18 @@ function ProductForm({ onSend, close, busy, demo }) {
             />
           </label>
           <label>
+            Version
+            <input
+              name="version"
+              maxLength={24}
+              value={version}
+              onChange={(e) => setVersion(e.target.value)}
+              placeholder="1.0.0"
+            />
+          </label>
+        </div>
+        <div className="pair">
+          <label>
             Live demo URL (optional)
             <input
               name="liveDemoUrl"
@@ -463,7 +589,28 @@ function ProductForm({ onSend, close, busy, demo }) {
               placeholder="https://demo.example.com"
             />
           </label>
+          <label>
+            Demo video URL (optional)
+            <input
+              name="demoVideoUrl"
+              type="url"
+              maxLength={200}
+              value={demoVideoUrl}
+              onChange={(e) => setDemoVideoUrl(e.target.value)}
+              placeholder="https://youtube.com/watch?v=..."
+            />
+          </label>
         </div>
+        <label>
+          Support period &amp; update policy
+          <input
+            name="supportPeriod"
+            maxLength={80}
+            value={supportPeriod}
+            onChange={(e) => setSupportPeriod(e.target.value)}
+            placeholder="14 days via Waris messages + bug-fix updates"
+          />
+        </label>
         <label>
           Problem solved
           <input
@@ -649,6 +796,22 @@ function ProductForm({ onSend, close, busy, demo }) {
             ))}
           </div>
         )}
+        <div className="completenessbox">
+          <div className="offerhead">
+            <span className="micro">LISTING COMPLETENESS</span>
+            <strong>{score}%</strong>
+          </div>
+          <div className="compbar">
+            <i style={{ width: `${score}%` }} />
+          </div>
+          <ul>
+            {completeness.map(([label, ok]) => (
+              <li key={label} className={ok ? 'ok' : ''}>
+                {ok ? '✓' : '○'} {label}
+              </li>
+            ))}
+          </ul>
+        </div>
         <p>
           Only approved listing metadata and your product gallery appear publicly.
           Source files remain private.
@@ -758,6 +921,17 @@ export default function Studio({ review = false }) {
               ? { ...p, status: data.status, note: data.note }
               : p,
           )
+        if (data.action === 'update')
+          products = products.map((p) =>
+            p.id === data.id
+              ? {
+                  ...p,
+                  ...data,
+                  status: 'Pending',
+                  note: 'Resubmitted by seller for review.',
+                }
+              : p,
+          )
         if (data.action === 'respond')
           requests = requests.map((r) =>
             r.id === data.id ? { ...r, answer: data.answer } : r,
@@ -781,6 +955,7 @@ export default function Studio({ review = false }) {
       } else if (
         [
           'review',
+          'update',
           'respond',
           'withdraw',
           'close',
@@ -1120,20 +1295,143 @@ export default function Studio({ review = false }) {
                                   </div>
                                 </form>
                               ) : (
-                                <button
-                                  className="danger"
-                                  disabled={busy}
-                                  onClick={() => {
-                                    if (
-                                      confirm(
-                                        'Permanently remove this listing, screenshots, file and related questions?',
+                                <>
+                                  <details className="editbox">
+                                    <summary className="textlink">
+                                      Edit details &amp; resubmit for review
+                                    </summary>
+                                    <form
+                                      className="marketform"
+                                      onSubmit={(e) => {
+                                        e.preventDefault()
+                                        const fd = new FormData(e.target)
+                                        run({
+                                          action: 'update',
+                                          id: p.id,
+                                          title: fd.get('title'),
+                                          price: Number(fd.get('price')),
+                                          version: fd.get('version'),
+                                          supportPeriod: fd.get('supportPeriod'),
+                                          techStack: fd.get('techStack'),
+                                          liveDemoUrl: fd.get('liveDemoUrl'),
+                                          problemSolved: fd.get('problemSolved'),
+                                          installNotes: fd.get('installNotes'),
+                                          description: fd.get('description'),
+                                        })
+                                      }}
+                                    >
+                                      <div className="pair">
+                                        <label>
+                                          Title
+                                          <input
+                                            name="title"
+                                            required
+                                            minLength={4}
+                                            maxLength={80}
+                                            defaultValue={p.title}
+                                          />
+                                        </label>
+                                        <label>
+                                          Price (PKR)
+                                          <input
+                                            name="price"
+                                            type="number"
+                                            min="0"
+                                            max="500000"
+                                            required
+                                            defaultValue={p.price}
+                                          />
+                                        </label>
+                                      </div>
+                                      <div className="pair">
+                                        <label>
+                                          Version
+                                          <input
+                                            name="version"
+                                            maxLength={24}
+                                            defaultValue={p.version || '1.0.0'}
+                                          />
+                                        </label>
+                                        <label>
+                                          Support period
+                                          <input
+                                            name="supportPeriod"
+                                            maxLength={80}
+                                            defaultValue={
+                                              p.supportPeriod ||
+                                              '14 days via Waris messages'
+                                            }
+                                          />
+                                        </label>
+                                      </div>
+                                      <div className="pair">
+                                        <label>
+                                          Tech stack
+                                          <input
+                                            name="techStack"
+                                            maxLength={120}
+                                            defaultValue={p.techStack || ''}
+                                          />
+                                        </label>
+                                        <label>
+                                          Live demo URL
+                                          <input
+                                            name="liveDemoUrl"
+                                            type="url"
+                                            maxLength={200}
+                                            defaultValue={p.liveDemoUrl || ''}
+                                          />
+                                        </label>
+                                      </div>
+                                      <label>
+                                        Problem solved
+                                        <input
+                                          name="problemSolved"
+                                          maxLength={300}
+                                          defaultValue={p.problemSolved || ''}
+                                        />
+                                      </label>
+                                      <label>
+                                        Installation notes
+                                        <input
+                                          name="installNotes"
+                                          maxLength={400}
+                                          defaultValue={p.installNotes || ''}
+                                        />
+                                      </label>
+                                      <label>
+                                        Description
+                                        <textarea
+                                          name="description"
+                                          required
+                                          minLength={24}
+                                          maxLength={1000}
+                                          defaultValue={p.description}
+                                        />
+                                      </label>
+                                      <button
+                                        className="btn primary"
+                                        disabled={busy}
+                                      >
+                                        Save &amp; resubmit for approval
+                                      </button>
+                                    </form>
+                                  </details>
+                                  <button
+                                    className="danger"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      if (
+                                        confirm(
+                                          'Permanently remove this listing, screenshots, file and related questions?',
+                                        )
                                       )
-                                    )
-                                      run({ action: 'withdraw', id: p.id })
-                                  }}
-                                >
-                                  Withdraw product
-                                </button>
+                                        run({ action: 'withdraw', id: p.id })
+                                    }}
+                                  >
+                                    Withdraw product
+                                  </button>
+                                </>
                               )}
                             </div>
                           </details>

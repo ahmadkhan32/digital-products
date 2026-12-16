@@ -14,9 +14,9 @@ All eight editorial downloads in this edition are free. A possible paid edition 
 
 | Section | What visitors can do |
 | --- | --- |
-| Digital products | Filter eight editorial downloads and approved multi-vendor listings with cover photos, UI screenshot galleries and side-by-side comparison. |
+| Digital products | Filter ten starter downloads across 5 categories (`Templates`, `Software`, `Prompt packs`, `AI & automation`, `UI/UX Design`), try interactive Try-Before-You-Buy demos, use the PHP solution recommender, and browse approved creator listings with UI screenshot galleries and side-by-side comparison. |
 | Product requests | Post custom software or automation requirements with a PKR budget on `/requests` and compare creator proposals. |
-| Services | Choose from six setup, UI/UX, API, automation and PHP customization services and generate a quote brief. |
+| Services | Choose from seven setup, UI/UX, API, automation, WordPress and PHP customization services and generate a quote brief. |
 | Free tools | Try six PHP tools for prompts, agent instructions, triage, workflow planning, time savings and API costs. |
 | AI agents | Learn a draft-only workflow, test English routing rules and download practice files. |
 | Blog | Explore twelve worked guides with links to the relevant download and tool. |

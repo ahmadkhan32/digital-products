@@ -1,22 +1,54 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Download, ArrowLeft, ArrowRight } from 'lucide-react'
+import { Download, ArrowLeft, ArrowRight, Wrench } from 'lucide-react'
 import { resources, resourceBy, toolBy } from '../../../lib/catalog'
 import { Art } from '../../../components/Cards'
+import TryDemo from '../../../components/TryDemo'
 import { guides } from '../../../lib/guides'
-import { meta } from '../../../lib/meta'
+import { meta, origin } from '../../../lib/meta'
+
 export const generateStaticParams = () =>
   resources.map(({ slug }) => ({ slug }))
+
 export async function generateMetadata({ params }) {
   const r = resourceBy((await params).slug)
   return r ? meta(r.title, r.description, '/library/' + r.slug) : {}
 }
+
 export default async function Product({ params }) {
   const r = resourceBy((await params).slug)
   if (!r) notFound()
   const guide = guides.find((g) => g.slug === r.guide)
+  const breadcrumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: origin + '/' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Digital products',
+        item: origin + '/library',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: r.title,
+        item: origin + '/library/' + r.slug,
+      },
+    ],
+  }
+
   return (
     <div className="frame inner">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
+      />
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link> / <Link href="/library">Digital products</Link>{' '}
+        / <span>{r.title}</span>
+      </nav>
       <Link className="back" href="/library">
         <ArrowLeft size={16} />
         Digital products
@@ -26,20 +58,42 @@ export default async function Product({ params }) {
           <span className="eyebrow">
             <i />
             {r.category}
+            {r.subcategory ? ` · ${r.subcategory}` : ''}
           </span>
           <h1>{r.title}</h1>
           <p className="lede">{r.description}</p>
-          <a className="btn primary" href={'/downloads/' + r.file} download>
-            <Download size={17} />
-            Download for free
-          </a>
+          <div className="metachips">
+            {r.version && <span>v{r.version}</span>}
+            {r.techStack && <span>{r.techStack}</span>}
+            {r.license && <span>{r.license}</span>}
+            {r.supportPolicy && <span>{r.supportPolicy}</span>}
+          </div>
+          <div className="actions">
+            <a className="btn primary" href={'/downloads/' + r.file} download>
+              <Download size={17} />
+              Download for free
+            </a>
+            <Link className="btn secondary" href="/services?offer=template#preview">
+              <Wrench size={16} />
+              Request setup / customization
+            </Link>
+          </div>
           <p className="fileinfo">{r.format} · Editable download</p>
         </div>
         <div className="productart">
           <Art style={r.style} />
         </div>
       </div>
+
+      <TryDemo demoType={r.demoType} title={r.title} />
+
       <div className="reading">
+        {r.problemSolved && (
+          <>
+            <h2>Problem this solves</h2>
+            <p>{r.problemSolved}</p>
+          </>
+        )}
         <h2>Inside the download</h2>
         <ul>
           {r.contents.map((x) => (
