@@ -13,7 +13,7 @@ import { tools } from '../lib/catalog'
 import { guides } from '../lib/guides'
 import { meta } from '../lib/meta'
 export const metadata = meta(
-  'AI productivity tools for freelancers',
+  'AI tools, agents and automation workflows',
   'Explore workflow templates, prompt packs, free AI planning tools, and practical guides for freelance client work.',
   '/',
 )
@@ -27,13 +27,12 @@ export default function Home() {
             AI TOOLS &amp; PRODUCTIVITY
           </span>
           <h1>
-            Put busywork
+            Work smarter.
             <br />
-            <em>on the shelf.</em>
+            <em>Automate with AI.</em>
           </h1>
           <p>
-            Prompt packs, workflow templates, and practical AI guides for
-            freelancers who want more time for client work.
+            Discover AI agent playbooks, digital products, free productivity tools and practical automation guides.
           </p>
           <div className="actions">
             <Link href="/library" className="btn primary">
@@ -51,7 +50,7 @@ export default function Home() {
               <Wrench />3 free tools
             </span>
             <span>
-              <BookOpen />4 guides
+              <BookOpen />{guides.length} guides
             </span>
           </div>
         </div>
@@ -120,7 +119,7 @@ export default function Home() {
             </Link>
           </div>
           <div>
-            {guides.slice(0, 3).map((g) => (
+            {[guides[guides.length - 1], ...guides.slice(0, 2)].map((g) => (
               <GuideCard key={g.slug} item={g} />
             ))}
           </div>
