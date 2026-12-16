@@ -1,6 +1,6 @@
 # Waris Digital Hub
 
-A Next.js and React library for freelance client work, with a PHP workbench, downloadable products, and original blog guides. The public demo is designed for the existing digital-products-website-teal Vercel project.
+A Next.js and React marketplace pilot for freelance client work, with a PHP workbench, downloadable products, and original blog guides. The public demo is designed for the existing digital-products-website-teal Vercel project.
 
 ## Preview
 
@@ -10,19 +10,29 @@ A Next.js and React library for freelance client work, with a PHP workbench, dow
 
 Focus on **AI automation for freelancers and small studios**. Visitors can start with a client task, try a free calculator or simulation, and download a reusable file. The first product to test is the **n8n Workflow Starter Kit**. The two practice workflows use manual triggers and fictional records. Neither requires a model, email access or paid integration. The companion guide covers expected outputs and a failure case.
 
-All six downloads in this edition are free. A possible paid edition could bundle an onboarding workflow, a checked client brief, a revision tracker and an agent testing worksheet. Validate it with a few real client projects before selling it. There is no checkout or paid access in the demo.
+All eight editorial downloads in this edition are free. A possible paid edition could bundle an onboarding workflow, a checked client brief, a revision tracker and an agent testing worksheet. Validate it with a few real client projects before selling it. There is no checkout or paid access in the demo.
 
 | Section | What visitors can do |
 | --- | --- |
-| Digital products | Filter six downloads across prompt packs, workflow templates, automation and AI agents. |
+| Digital products | Filter eight editorial downloads and approved listings across templates, software, prompts and AI automation. |
 | Free tools | Try six PHP tools for prompts, agent instructions, triage, workflow planning, time savings and API costs. |
 | AI agents | Learn a draft-only workflow, test English routing rules and download practice files. |
-| Blog | Explore eight worked guides with links to the relevant download and tool. |
+| Blog | Explore ten worked guides with links to the relevant download and tool. |
 | Search and saved items | Find content across the site and store bookmarks in this browser. |
+
+## Marketplace pilot
+
+- Open [Seller studio](https://digital-products-website-teal.vercel.app/studio) for username signup and uploads. Demo routes `/studio?demo=1` and `/admin?demo=1` use sample records in page memory only.
+- Real roles are enforced in the Node.js marketplace API. Set **WARIS_ADMIN_ID** to the intended operator’s own ID from **Seller studio → Account**, using Vercel Production environment settings, then redeploy. Do not assign an ID supplied by another person. The first signup gets ordinary seller permissions.
+- Production requires a private Vercel Blob store and **BLOB_READ_WRITE_TOKEN**. Keep all credentials in the platform settings. The local adapter uses `.waris-dev` only when WARIS_LOCAL=1 outside Vercel. Its default origin is http://127.0.0.1:3000. Set WARIS_LOCAL_ORIGIN for another local origin. Keep PHP on localhost and serve only the API.
+- Google sign-in requires **GOOGLE_CLIENT_ID** from a Google web OAuth client with the exact production JavaScript origin. Redeploy after configuration. Google and password accounts remain separate. The server verifies a signed ID token before creating a session.
+- **/services** generates a PHP brief with signed-in requests and replies. **/ai-tools** demonstrates proposed PKR prices and deterministic templates. No checkout, AI inference, paid credits or seller payouts are active.
+- [Pilot requirements and code map](docs/requirements.md) covers storage limits, review, risks and launch gates. The marketplace uses one private manifest with conditional writes for a small pilot. Rate limiting is per process. Before opening to scale add shared abuse controls, strong recovery, a database, independent malware scanning, backups and audit history.
+- Run `node tests/market.mjs http://127.0.0.1:3000` against a disposable local setup. It creates and removes a temporary test user and listing. Use `tests/check.mjs` for the public routes.
 
 ## Search strategy
 
-[Download the keyword map](docs/keywords.csv) for 24 page topics with two queries each. These are editorial suggestions. Volume, CPC, traffic and keyword difficulty have not been measured.
+[Download the keyword map](docs/keywords.csv) for 30 page topics with two queries each. These are editorial suggestions. Volume, CPC, traffic and keyword difficulty have not been measured.
 
 Prioritize a coherent journey. Start with the guide for a first n8n inbox workflow, then the simulator, then the downloadable workflow kit. Review live search queries in Search Console after indexing. Improve the examples when several people ask the same question. Avoid publishing duplicate pages for small variations in wording.
 
@@ -38,14 +48,14 @@ Before applying, verify the production URL, replace illustrative examples with a
 
 ## Run locally
 
-Use Node.js 22, npm, and PHP 8.2 or later. No database, credentials, or AI API key is required.
+Use Node.js 22, npm, and PHP 8.2 or later. The local pilot stores test accounts in a private working directory. Use fictional data.
 
 1. Run `npm ci`.
 2. In one terminal, run `npm run php:dev`.
-3. In another terminal, run `npm run dev`.
-4. Open http://localhost:3000 and choose **Free tools**. The development server forwards workbench requests to PHP on port 8081.
+3. In another terminal, run `WARIS_LOCAL=1 npm run dev`.
+4. Open http://127.0.0.1:3000 and choose **Free tools**. The development server forwards workbench requests to PHP on port 8081.
 
-For a production frontend build use `npm run build`. For a local end-to-end production build, start the PHP server and run `LOCAL_PHP=1 npm run build`, then `LOCAL_PHP=1 npm start`. The local rewrite is embedded at build time. Omit LOCAL_PHP on Vercel.
+For a production frontend build use `npm run build`. For a local end-to-end production build, start the PHP server and run `LOCAL_PHP=1 npm run build`, then `WARIS_LOCAL=1 LOCAL_PHP=1 npm start`. The local rewrite is embedded at build time. Omit LOCAL_PHP on Vercel.
 
 ## Vercel deployment
 
@@ -56,7 +66,7 @@ The GitHub repository and the production domain must be connected in the same Ve
 ## Editing the site
 
 - Change catalog items and form definitions in `lib/catalog.js`.
-- Edit guides and worked examples in `lib/guides.js` and `lib/automation.js`.
+- Edit guides and worked examples in `lib/guides.js` and `lib/automation.js` or `lib/seller-guides.js`.
 - Replace download files under `public/downloads/`. The kit ZIP contains intake.md, brief-prompt.md, kickoff.md, and first-week.csv.
 - Edit PHP validation and tool output in `api/workbench.php`.
 - Change the production origin in `lib/meta.js` if the domain changes.

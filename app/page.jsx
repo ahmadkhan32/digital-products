@@ -2,13 +2,14 @@ import Link from 'next/link'
 import {
   ArrowRight,
   Sparkles,
-  Wrench,
+  Store,
   Bot,
   Inbox,
   CircleCheck,
 } from 'lucide-react'
 import { GuideCard, ToolCard, ResourceCard, Heading } from '../components/Cards'
 import { resources, tools } from '../lib/catalog'
+import { CategoryStrip, OfferCards } from '../components/Offers'
 import { guides } from '../lib/guides'
 import { meta } from '../lib/meta'
 export const metadata = meta(
@@ -32,15 +33,15 @@ export default function Home() {
               <em>Automate more.</em>
             </h1>
             <p>
-              Explore digital products, free AI tools, and practical automation
-              guides for freelancers and creators.
+              Find templates, software and AI workflows for client work, or
+              share your own digital products.
             </p>
             <div className="actions">
               <Link href="/library" className="btn primary">
                 Explore products <ArrowRight size={18} />
               </Link>
-              <Link href="/tools" className="btn secondary">
-                <Wrench size={17} /> Free tools
+              <Link href="/studio" className="btn secondary">
+                <Store size={17} /> Start selling
               </Link>
             </div>
           </div>
@@ -55,6 +56,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <CategoryStrip />
       <section className="frame band featured">
         <Heading
           title="Featured products"
@@ -66,6 +68,20 @@ export default function Home() {
             <ResourceCard key={item.slug} item={item} />
           ))}
         </div>
+      </section>
+      <section className="pale">
+        <div className="frame band">
+          <Heading
+            title="AI tools · plan previews"
+            href="/ai-tools"
+            action="Preview plans"
+          />
+          <OfferCards kind="ai" />
+        </div>
+      </section>
+      <section className="frame band">
+        <Heading title="Services" href="/services" action="Explore services" />
+        <OfferCards kind="service" />
       </section>
       <section className="pale">
         <div className="frame band">

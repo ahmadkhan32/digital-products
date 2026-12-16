@@ -5,6 +5,8 @@ export default function sitemap() {
   return [
     '',
     '/library',
+    '/services',
+    '/ai-tools',
     '/agents',
     '/tools',
     '/blog',

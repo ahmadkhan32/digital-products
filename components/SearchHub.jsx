@@ -4,7 +4,10 @@ import Link from 'next/link'
 import { Search, ArrowRight } from 'lucide-react'
 import { resources, tools } from '../lib/catalog'
 import { guides } from '../lib/guides'
+import { plans, services } from '../lib/market'
 const groups = [
+  ['Service', '/services', services],
+  ['AI plan', '/ai-tools', plans],
   ['Download', '/library', resources],
   ['Tool', '/tools', tools],
   ['Guide', '/blog', guides],
@@ -40,7 +43,11 @@ export default function SearchHub() {
           <Link
             className="related"
             key={path + item.slug}
-            href={path + '/' + item.slug}
+            href={
+              path +
+              (['Service', 'AI plan'].includes(label) ? '?offer=' : '/') +
+              item.slug
+            }
           >
             <span>
               <small>{label}</small>

@@ -1,6 +1,7 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { resources, categories } from '../lib/catalog'
+import { Community } from './Offers'
 import { ResourceCard, GuideCard } from './Cards'
 export function Filters({ options, active, onChange, label }) {
   return (
@@ -20,12 +21,30 @@ export function Filters({ options, active, onChange, label }) {
 }
 export default function Shelf() {
   const [active, setActive] = useState('All products')
+  useEffect(() => {
+    const sync = () => {
+      const choice = new URLSearchParams(location.search).get('category')
+      setActive(categories.includes(choice) ? choice : 'All products')
+    }
+    sync()
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
   return (
     <>
       <Filters
         options={['All products', ...categories]}
         active={active}
-        onChange={setActive}
+        onChange={(c) => {
+          setActive(c)
+          history.replaceState(
+            null,
+            '',
+            c === 'All products'
+              ? '/library'
+              : '/library?category=' + encodeURIComponent(c),
+          )
+        }}
         label="Product categories"
       />
       <div className="resourcegrid" aria-live="polite">
@@ -35,6 +54,7 @@ export default function Shelf() {
             <ResourceCard key={item.slug} item={item} />
           ))}
       </div>
+      <Community active={active} />
     </>
   )
 }

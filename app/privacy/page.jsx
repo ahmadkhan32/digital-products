@@ -23,6 +23,26 @@ export default function Privacy() {
           AI model providers. Your browser displays the result until you edit
           the form or leave the page.
         </p>
+        <h2>Seller accounts and files</h2>
+        <p>
+          Signing up creates a private record with your handle, a salted
+          password hash and a random account ID. When Google sign-in is enabled
+          we retain the Google account identifier. An essential sign-in cookie
+          lasts up to 12 hours. A new login replaces the previous session.
+        </p>
+        <p>
+          Vercel private storage holds account records, product files and
+          requests. Administrators can review submissions and messages. Only
+          approved listing details become public. Requests reach the seller or
+          service administrator. Use fictional project details and never submit
+          credentials or personal client data.
+        </p>
+        <p>
+          Close requests, withdraw products or delete your account in Seller
+          studio. Withdrawal removes the file and related requests. Active
+          records remain until you or an administrator remove them. A dashboard
+          demo keeps edits in page memory until reload.
+        </p>
         <h2>Saved resources</h2>
         <p>
           When you bookmark something, this browser stores a list of its page
@@ -41,8 +61,9 @@ export default function Privacy() {
         </p>
         <h2>Cookies and advertising</h2>
         <p>
-          This edition has no advertising or analytics scripts and requires no
-          account. Fonts and downloadable resources are served with the site.
+          This edition has no advertising or analytics scripts. Browsing and
+          editorial downloads are open to everyone. Fonts and downloadable
+          resources are served with the site.
         </p>
         <h2>Public feedback</h2>
         <p>

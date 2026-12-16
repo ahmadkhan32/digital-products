@@ -3,6 +3,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Braces,
+  CodeXml,
+  PanelsTopLeft,
   Clock3,
   Bot,
   Workflow,
@@ -33,6 +35,17 @@ const covers = {
   automation: 'automation',
 }
 export function Art({ style }) {
+  if (['software', 'portfolio'].includes(style))
+    return (
+      <div className={'art paper ' + style} aria-hidden="true">
+        <div>
+          {style === 'software' ? <CodeXml /> : <PanelsTopLeft />}
+          <b>{style === 'software' ? 'Quote App' : 'Studio Folio'}</b>
+          <i />
+          <i />
+        </div>
+      </div>
+    )
   const cover = covers[style]
   if (cover)
     return (

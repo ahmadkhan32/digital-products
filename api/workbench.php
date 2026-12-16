@@ -72,6 +72,43 @@ switch ($request['tool']) {
         $payback = $net > 0 ? number_format($setup / $net, 2) . ' weeks' : 'No payback at these inputs';
         $result = "Net weekly time saved\n" . number_format($net, 2) . " minutes\n\nBreak-even time\n$payback\n\nCalculation\n($before − $after) × $runs − $upkeep = " . number_format($net, 2) . " minutes per week.\nOne-time setup: $setup minutes.";
         break;
+    case 'validate-product':
+        $title = field($input, 'title');
+        $description = field($input, 'description');
+        $category = field($input, 'category');
+        $price = $input['price'] ?? null;
+        if (strlen($title) < 4 || strlen($title) > 80 || strlen($description) < 24 || strlen($description) > 650) {
+            respond(422, ['error' => 'Use 4–80 bytes for the title and 24–650 for the description.']);
+        }
+        if (!in_array($category, ['Templates', 'Software', 'Prompt packs', 'AI & automation'], true) ||
+            !is_int($price) || $price < 0 || $price > 100000 || ($input['rights'] ?? false) !== true) {
+            respond(422, ['error' => 'Choose a category, confirm ownership and enter a whole PKR price between 0 and 100,000.']);
+        }
+        respond(200, ['product' => compact('title','description','category','price')]);
+        break;
+    case 'plan-preview':
+        $brief = field($input, 'brief');
+        switch (field($input, 'plan')) {
+            case 'proposal':
+                $result = "Project request\n$brief\n\nDeliverables\n1. A first draft based on approved content\n2. A review copy with feedback recorded\n3. Final files after sign-off\n\nBefore quoting\nWho supplies the source material? Which formats and date are essential? How many revisions should the estimate cover?";
+                break;
+            case 'reply':
+                $result = "Thanks for your request. I’ve noted the following.\n\n“$brief”\n\nI’ll check the agreed scope and the impact on timing. Which part is most important for the first delivery? I’ll send any changes to the estimate for your approval before starting.";
+                break;
+            case 'flow':
+                $result = "Goal\n$brief\n\n01  Capture a new record and assign a unique ID.\n02  Skip repeated IDs and flag missing fields.\n03  Prepare a draft of the requested output.\n04  Ask the project owner to review before sending.\n05  Test with one duplicate and one incomplete record.";
+                break;
+            default: respond(422, ['error' => 'Choose a tool.']);
+        }
+        break;
+    case 'service-brief':
+        $services = ['template' => 'Template setup', 'workflow' => 'n8n automation', 'agent' => 'AI agent setup'];
+        $service = $services[field($input, 'service')] ?? null;
+        if (!$service) respond(422, ['error' => 'Choose a service.']);
+        $goal = field($input, 'goal');
+        $date = field($input, 'date');
+        $result = "$service\n\nGoal\n$goal\n\nTarget delivery\n$date\n\nPlease confirm the deliverables, dependencies, revisions and final price before work begins.";
+        break;
     case 'workflow-planner':
         $trigger = field($input, 'trigger');
         $task = field($input, 'task');
