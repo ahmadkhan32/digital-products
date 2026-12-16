@@ -46,7 +46,10 @@ if (!is_array($request) || !is_array($request['fields'] ?? null)) {
     respond(400, ['error' => 'The tool needs a JSON object with fields.']);
 }
 $input = $request['fields'];
-switch ($request['tool'] ?? null) {
+if (!is_string($request['tool'] ?? null)) {
+    respond(400, ['error' => 'Specify a tool name.']);
+}
+switch ($request['tool']) {
     case 'prompt-builder':
         $task = field($input, 'task');
         $audience = field($input, 'audience');
@@ -68,6 +71,53 @@ switch ($request['tool'] ?? null) {
         $net = ($before - $after) * $runs - $upkeep;
         $payback = $net > 0 ? number_format($setup / $net, 2) . ' weeks' : 'No payback at these inputs';
         $result = "Net weekly time saved\n" . number_format($net, 2) . " minutes\n\nBreak-even time\n$payback\n\nCalculation\n($before − $after) × $runs − $upkeep = " . number_format($net, 2) . " minutes per week.\nOne-time setup: $setup minutes.";
+        break;
+    case 'workflow-planner':
+        $trigger = field($input, 'trigger');
+        $task = field($input, 'task');
+        $reviewer = field($input, 'reviewer');
+        $result = "1. Trigger\n$trigger\nRecord a unique event ID. Stop if this event has already run.\n\n2. Check input\nHold incomplete records for $reviewer. Use a sample record for the first run.\n\n3. Prepare a draft\n$task\nMark missing facts as unconfirmed. Keep the original record with the draft.\n\n4. Review\n$reviewer checks the output against its source before any external action.\n\n5. Test\nRun one complete record, one missing a field and one duplicate. Expect a single draft, a review request and a skipped duplicate.";
+        break;
+    case 'inbox-simulator':
+        $message = field($input, 'message');
+        $route = 'Needs review';
+        $why = 'No single category matched.';
+        $draft = 'Ask the project lead to check the original message.';
+        $schedule = preg_match('/\b(reschedule|move|meeting|appointment|call)\b/i', $message);
+        $status = preg_match('/\b(update|progress|status|delivered|finished|ready)\b/i', $message);
+        if (preg_match('/\b(payments?|invoices?|billing|bank|refunds?|price|rates?|transfer)\b/i', $message)) {
+            $why = 'Payment or pricing terms need a person.';
+        } elseif (preg_match('/\b(add|additional|extra|more|another|increase|new version)\b/i', $message)) {
+            $route = 'Scope review';
+            $why = 'A possible change in deliverables takes priority over dates.';
+            $draft = 'Could you confirm what should change? I’ll check the impact on the existing brief.';
+        } elseif ($schedule && $status) {
+            $why = 'The message contains both schedule and status terms.';
+        } elseif ($schedule) {
+            $route = 'Schedule';
+            $why = 'Meeting or rescheduling terms matched.';
+            $draft = 'Which times and time zone would work for you? I’ll check availability.';
+        } elseif ($status) {
+            $route = 'Status';
+            $why = 'A progress or delivery term matched.';
+            $draft = 'I’ll compare this request with the latest project record before confirming.';
+        }
+        $result = "Suggested route\n$route\n\nReason\n$why\n\nFor review\n$draft\n\nThis simulation uses English keywords. It can miss context or negation. Nothing has been sent.";
+        break;
+    case 'api-cost-calculator':
+        $inTokens = amount($input, 'input', 10000000);
+        $outTokens = amount($input, 'output', 10000000);
+        $runs = amount($input, 'requests', 100000000);
+        if (floor($inTokens) !== $inTokens || floor($outTokens) !== $outTokens || floor($runs) !== $runs) {
+            respond(422, ['error' => 'Use whole numbers for token and request counts.']);
+        }
+        $inCost = $inTokens * amount($input, 'inPrice', 100000) / 1000000;
+        $outCost = $outTokens * amount($input, 'outPrice', 100000) / 1000000;
+        $result = "Estimated monthly cost\nUSD " . number_format(($inCost + $outCost) * $runs, 4) .
+            "\n\nPer request\nUSD " . number_format($inCost + $outCost, 8) .
+            "\n\nMonthly breakdown\nInput USD " . number_format($inCost * $runs, 4) .
+            "\nOutput USD " . number_format($outCost * $runs, 4) .
+            "\n\nUses the rates you entered. Example rates are illustrative. Excludes hosting, separate tool fees, taxes and cache discounts.";
         break;
     default:
         respond(404, ['error' => 'Unknown tool.']);

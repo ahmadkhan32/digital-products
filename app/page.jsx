@@ -1,129 +1,116 @@
 import Link from 'next/link'
 import {
   ArrowRight,
-  ArrowUpRight,
-  Command,
-  Download,
-  BookOpen,
+  Sparkles,
   Wrench,
+  Bot,
+  Inbox,
+  CircleCheck,
 } from 'lucide-react'
-import Shelf from '../components/Shelf'
-import { GuideCard, ToolCard } from '../components/Cards'
-import { tools } from '../lib/catalog'
+import { GuideCard, ToolCard, ResourceCard, Heading } from '../components/Cards'
+import { resources, tools } from '../lib/catalog'
 import { guides } from '../lib/guides'
 import { meta } from '../lib/meta'
 export const metadata = meta(
-  'AI tools, agents and automation workflows',
-  'Explore workflow templates, prompt packs, free AI planning tools, and practical guides for freelance client work.',
+  'AI tools, digital products & automation for freelancers',
+  'Download prompt packs and n8n workflows, try free productivity tools, and learn to build AI agents for freelance client work.',
   '/',
 )
 export default function Home() {
   return (
     <>
-      <div className="frame hero">
-        <div className="herocopy">
-          <span className="eyebrow">
-            <i />
-            AI TOOLS &amp; PRODUCTIVITY
-          </span>
-          <h1>
-            Work smarter.
-            <br />
-            <em>Automate with AI.</em>
-          </h1>
-          <p>
-            Discover AI agent playbooks, digital products, free productivity tools and practical automation guides.
-          </p>
-          <div className="actions">
-            <Link href="/library" className="btn primary">
-              Explore the library <ArrowRight size={18} />
-            </Link>
-            <Link className="btn secondary" href="/tools">
-              <Command size={16} /> Free tools
-            </Link>
+      <section className="hero">
+        <div className="frame herogrid">
+          <div className="herocopy">
+            <span className="eyebrow">
+              <Sparkles size={15} fill="currentColor" /> AI TOOLS &amp;
+              PRODUCTIVITY
+            </span>
+            <h1>
+              Work smarter.
+              <br />
+              <em>Automate more.</em>
+            </h1>
+            <p>
+              Explore digital products, free AI tools, and practical automation
+              guides for freelancers and creators.
+            </p>
+            <div className="actions">
+              <Link href="/library" className="btn primary">
+                Explore products <ArrowRight size={18} />
+              </Link>
+              <Link href="/tools" className="btn secondary">
+                <Wrench size={17} /> Free tools
+              </Link>
+            </div>
           </div>
-          <div className="inventory">
-            <span>
-              <Download />4 downloads
-            </span>
-            <span>
-              <Wrench />3 free tools
-            </span>
-            <span>
-              <BookOpen />{guides.length} guides
-            </span>
-          </div>
-        </div>
-        <Link href="/library/client-onboarding-kit" className="feature">
-          <div className="featureimage">
+          <div className="heroart">
             <img
-              src="/art/onboarding-kit.webp"
-              alt="Plum spiral-bound Client Onboarding Kit beside an orange workflow planner and intake worksheet"
-              width="1350"
-              height="900"
+              alt="Friendly robot surrounded by connected app icons"
+              width="1320"
+              height="880"
               fetchPriority="high"
+              src="/art/hero.webp"
             />
           </div>
-          <div className="featurecaption">
-            <div>
-              <span className="micro">
-                <i /> FEATURED KIT
-              </span>
-              <strong>Client Onboarding Kit</strong>
-            </div>
-            <span className="circle">
-              <ArrowUpRight size={19} />
-            </span>
-          </div>
-        </Link>
-      </div>
-      <div className="collectionband">
-        <div className="frame">
-          <Shelf home />
         </div>
-      </div>
-      <section className="frame homesection">
-        <div className="sectionhead">
-          <div>
-            <span className="sectionlabel">
-              <i />
-              THE WORKBENCH
-            </span>
-            <h2>
-              Free tools<span>.</span>
-            </h2>
-          </div>
-          <Link className="textlink" href="/tools">
-            Open workbench <ArrowRight size={17} />
-          </Link>
-        </div>
-        <div className="toolgrid">
-          {tools.map((t) => (
-            <ToolCard key={t.slug} item={t} />
+      </section>
+      <section className="frame band featured">
+        <Heading
+          title="Featured products"
+          href="/library"
+          action="View all products"
+        />
+        <div className="resourcegrid">
+          {resources.slice(0, 4).map((item) => (
+            <ResourceCard key={item.slug} item={item} />
           ))}
         </div>
       </section>
-      <section className="journalband">
-        <div className="frame journalgrid">
-          <div>
-            <span className="sectionlabel">
-              <i />
-              FROM THE BLOG
-            </span>
-            <h2>
-              Field notes<span>.</span>
-            </h2>
-            <p>Walk through a real task, one decision at a time.</p>
-            <Link className="textlink" href="/blog">
-              Read all guides <ArrowRight size={17} />
-            </Link>
-          </div>
-          <div>
-            {[guides[guides.length - 1], ...guides.slice(0, 2)].map((g) => (
-              <GuideCard key={g.slug} item={g} />
+      <section className="pale">
+        <div className="frame band">
+          <Heading title="Free tools" href="/tools" action="View all tools" />
+          <div className="toolgrid">
+            {tools.slice(0, 3).map((item) => (
+              <ToolCard key={item.slug} item={item} />
             ))}
           </div>
         </div>
+      </section>
+      <section className="frame band">
+        <div className="callout">
+          <div>
+            <span className="micro">AI AGENTS</span>
+            <h2>Give your inbox a test run.</h2>
+            <p>
+              Try a client request, see how a routing rule handles it, and
+              decide when a person should step in.
+            </p>
+            <Link className="btn" href="/agents">
+              Explore AI agents <ArrowRight size={17} />
+            </Link>
+          </div>
+          <div className="flow" aria-label="Request, triage, review">
+            {[
+              [Inbox, 'Request'],
+              [Bot, 'Triage'],
+              [CircleCheck, 'Review'],
+            ].map(([Icon, label]) => (
+              <span key={label}>
+                <i>
+                  <Icon size={28} />
+                </i>
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="frame band latest">
+        <Heading title="Latest guides" href="/blog" action="Read the blog" />
+        {guides.slice(0, 3).map((item) => (
+          <GuideCard key={item.slug} item={item} />
+        ))}
       </section>
     </>
   )

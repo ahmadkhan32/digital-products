@@ -1,0 +1,25 @@
+Path,Intent,Primary keyword,Related keyword
+/,Discover,AI automation for freelancers,AI productivity resources for creators
+/agents,Learn,AI agent templates for freelancers,how to plan an inbox assistant
+/library,Download,digital products for freelancers,free productivity templates for client work
+/tools,Use,free AI productivity tools,freelance automation planning tools
+/library/n8n-starter-kit,Download,free n8n workflow templates,n8n email routing workflow JSON
+/library/freelance-ai-prompt-pack,Download,ChatGPT prompts for freelancers,freelance proposal prompt pack
+/library/inbox-triage-agent,Download,AI email triage agent template,inbox routing test cases
+/library/client-onboarding-kit,Download,freelance client onboarding kit,client intake questionnaire template
+/library/meeting-to-action-prompts,Download,meeting notes prompt pack,client follow up email prompt
+/library/weekly-status-template,Download,weekly client update template,freelance project status report example
+/tools/prompt-builder,Use,free AI prompt builder,task audience format prompt generator
+/tools/agent-brief,Use,AI agent instructions generator,AI agent brief template
+/tools/workflow-planner,Use,free automation workflow planner,how to map a client workflow
+/tools/inbox-simulator,Use,inbox triage simulator,test email classification rules
+/tools/api-cost-calculator,Calculate,AI API cost calculator,monthly token cost estimator
+/tools/savings-calculator,Calculate,automation time savings calculator,automation break even calculator
+/blog/n8n-ai-automation-for-beginners,Learn,n8n workflow tutorial for beginners,how to route client emails in n8n
+/blog/test-an-ai-email-agent,Learn,how to test an AI email agent,email agent evaluation examples
+/blog/write-a-freelance-proposal-with-ai,Learn,how to write a freelance proposal with AI,AI proposal scope checklist
+/blog/estimate-ai-api-costs,Learn,how to estimate AI API costs,calculate token usage for automation
+/blog/freelance-client-onboarding,Learn,how to onboard a freelance client,turn client intake notes into a brief
+/blog/meeting-notes-to-action-items,Learn,turn meeting notes into action items,extract decisions and owners from meeting notes
+/blog/build-a-draft-only-inbox-agent,Learn,how to build an inbox triage agent,draft only AI email assistant
+/blog/estimate-automation-time-savings,Learn,how to calculate automation time savings,estimate manual review time for automation

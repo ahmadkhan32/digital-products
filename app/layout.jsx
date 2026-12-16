@@ -1,3 +1,4 @@
+import { SavedProvider } from '../components/Saves'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/manrope'
 import './style.css'
@@ -14,9 +15,11 @@ export default function Layout({ children }) {
         <a href="#main" className="skip">
           Skip to content
         </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        <SavedProvider>
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+        </SavedProvider>
       </body>
     </html>
   )

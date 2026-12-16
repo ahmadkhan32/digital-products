@@ -4,79 +4,51 @@ import {
   ArrowUpRight,
   Braces,
   Clock3,
-  GitBranch,
-  LibraryBig,
+  Bot,
   Workflow,
   FileText,
+  Calculator,
+  Inbox,
+  ScrollText,
+  AudioLines,
+  MessageSquareText,
+  Sparkles,
+  LibraryBig,
 } from 'lucide-react'
-export const sign = { prompt: Braces, time: Clock3, agent: GitBranch }
+import { Save } from './Saves'
+const sign = {
+  prompt: MessageSquareText,
+  time: Clock3,
+  agent: Bot,
+  planner: Workflow,
+  cost: Calculator,
+  inbox: Inbox,
+  kit: LibraryBig,
+  status: ScrollText,
+}
+const covers = {
+  kit: 'onboarding',
+  agent: 'inbox',
+  prompt: 'prompts',
+  automation: 'automation',
+}
 export function Art({ style }) {
-  if (style === 'kit')
+  const cover = covers[style]
+  if (cover)
     return (
-      <div className="art kit" aria-hidden="true">
-        <div className="binder">
-          <span className="wire" />
-          <small>WARIS / WORKFLOW SERIES</small>
-          <b>
-            Client
-            <br />
-            Onboarding
-            <br />
-            Kit.
-          </b>
-          <i className="bindergrid" />
-        </div>
-        <div className="sheet">
-          <strong>Intake form</strong>
-          {[1, 2, 3, 4, 5].map((x) => (
-            <i key={x} />
-          ))}
-        </div>
-      </div>
-    )
-  if (style === 'prompt')
-    return (
-      <div className="art prompt" aria-hidden="true">
-        <div className="promptslip slipback" />
-        <div className="promptslip">
-          <small>PROMPT SERIES / FIELD NOTES</small>
-          <b>
-            Meeting
-            <br />
-            to Action.
-          </b>
-          <div className="slipline">
-            <span>↓</span>
-            <i />
-          </div>
-        </div>
-      </div>
-    )
-  if (style === 'agent')
-    return (
-      <div className="art agent" aria-hidden="true">
-        <div className="flowpaper">
-          <small>AGENT SYSTEMS</small>
-          <b>Inbox Triage</b>
-          <div className="flowmap">
-            <i>01 / INPUT</i>
-            <em />
-            <i>02 / ROUTE</i>
-            <em />
-            <i>03 / REVIEW</i>
-          </div>
-        </div>
-      </div>
+      <img
+        className="art"
+        src={'/art/' + cover + '.webp'}
+        width="764"
+        height="508"
+        alt=""
+      />
     )
   return (
-    <div className="art status" aria-hidden="true">
-      <div className="weekpaper">
-        <small>PROJECT WORKSHEET</small>
-        <b>
-          Weekly
-          <br />
-          Status.
-        </b>
+    <div className={'art paper ' + style} aria-hidden="true">
+      <div>
+        {style === 'meeting' ? <AudioLines /> : <FileText />}
+        <b>{style === 'meeting' ? 'Meeting Notes' : 'Weekly Status'}</b>
         <i />
         <i />
         <i />
@@ -85,63 +57,92 @@ export function Art({ style }) {
   )
 }
 export function ResourceCard({ item }) {
+  const url = '/library/' + item.slug
   return (
-    <Link className="resourcecard" href={'/library/' + item.slug}>
-      <Art style={item.style} />
-      <div className="cardbody">
-        <span className="micro">{item.category}</span>
-        <h3>{item.title}</h3>
-        <p>{item.description}</p>
-        <div className="cardfoot">
-          <span>{item.format}</span>
-          <ArrowUpRight size={17} />
+    <article className="resourcecard">
+      <Link href={url}>
+        <Art style={item.style} />
+        <div className="cardbody">
+          <span className={'tag ' + item.style}>{item.category}</span>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+          <div className="cardfoot">
+            <b>Free</b>
+            <span>{item.format}</span>
+            <ArrowUpRight size={17} />
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+      <Save id={url} title={item.title} />
+    </article>
   )
 }
 export function ToolCard({ item }) {
-  const Icon = sign[item.icon]
+  const Icon = sign[item.icon],
+    url = '/tools/' + item.slug
   return (
-    <Link className="toolcard" href={'/tools/' + item.slug}>
-      <div className="toolicon">
-        <Icon size={23} />
-      </div>
-      <h3>{item.title}</h3>
-      <p>{item.description}</p>
-      <ArrowUpRight size={18} />
-    </Link>
+    <article className="toolcard">
+      <Link href={url}>
+        <span className={'toolicon ' + item.icon}>
+          <Icon size={24} />
+        </span>
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+        <span className="textlink">
+          Open tool <ArrowRight size={15} />
+        </span>
+      </Link>
+      <Save id={url} title={item.title} />
+    </article>
   )
 }
 export function GuideCard({ item }) {
-  const Icon = {
-    kit: LibraryBig,
-    agent: Workflow,
-    prompt: Braces,
-    status: FileText,
-  }[item.art]
+  const Icon = sign[item.art] || Braces,
+    url = '/blog/' + item.slug
+  const count = item.sections
+    .map((s) => [s.body, s.example, ...(s.list || [])].join(' '))
+    .join(' ')
+    .trim()
+    .split(/\s+/).length
   return (
-    <Link className="guiderow" href={'/blog/' + item.slug}>
-      <span className={'guideicon ' + item.art}>
-        <Icon size={23} />
-      </span>
-      <div>
-        <span className="micro">{item.category}</span>
-        <h3>{item.title}</h3>
-      </div>
-      <ArrowRight size={19} />
-    </Link>
+    <article className="guiderow">
+      <Link href={url}>
+        <span className={'toolicon ' + item.art}>
+          <Icon size={23} />
+        </span>
+        <div>
+          <span className="micro">
+            {item.category}{' '}
+            <span>· {Math.max(1, Math.ceil(count / 200))} min read</span>
+          </span>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+        </div>
+        <ArrowUpRight size={20} />
+      </Link>
+      <Save id={url} title={item.title} />
+    </article>
   )
 }
 export function PageIntro({ label, title, description }) {
   return (
     <div className="pageintro">
       <span className="eyebrow">
-        <i />
+        <Sparkles size={15} />
         {label}
       </span>
       <h1>{title}</h1>
       <p>{description}</p>
+    </div>
+  )
+}
+export function Heading({ title, href, action }) {
+  return (
+    <div className="sectionhead">
+      <h2>{title}</h2>
+      <Link href={href} className="textlink">
+        {action} <ArrowRight size={17} />
+      </Link>
     </div>
   )
 }

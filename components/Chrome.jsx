@@ -1,35 +1,56 @@
+'use client'
 import Link from 'next/link'
-import { Asterisk, ArrowUpRight, Menu, Search } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { Bookmark, Menu, Search, X } from 'lucide-react'
+import { useSaved } from './Saves'
+import { useState, useEffect } from 'react'
 
 export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="Waris Digital Hub home">
-      <span className="brandmark">
-        <Asterisk strokeWidth={3.5} size={25} />
-      </span>
+      <img src="/mark.svg" width="36" height="36" alt="" />
       <span>
-        Waris<span className="brandlight"> Digital Hub</span>
+        Waris<span> Digital Hub</span>
       </span>
     </Link>
   )
 }
 const nav = [
-  ['/library', 'Library'],
-  ['/tools', 'Free tools'],
+  ['/', 'Home'],
+  ['/library', 'Digital Products'],
+  ['/tools', 'Free Tools'],
+  ['/agents', 'AI Agents'],
   ['/blog', 'Blog'],
-  ['/about', 'About'],
 ]
 export function Header() {
+  const path = usePathname(),
+    { items } = useSaved()
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    setOpen(false)
+  }, [path])
+  const links = nav.map(([url, label]) => (
+    <Link
+      key={url}
+      aria-current={
+        path === url || path.startsWith(url + '/') ? 'page' : undefined
+      }
+      href={url}
+      onClick={() => setOpen(false)}
+    >
+      {label}
+    </Link>
+  ))
   return (
-    <header>
+    <header
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setOpen(false)
+      }}
+    >
       <div className="frame navrow">
         <Brand />
         <nav className="desktopnav" aria-label="Main navigation">
-          {nav.map(([url, label]) => (
-            <Link key={url} href={url}>
-              {label}
-            </Link>
-          ))}
+          {links}
         </nav>
         <div className="navright">
           <Link
@@ -37,25 +58,34 @@ export function Header() {
             className="searchicon"
             aria-label="Search the hub"
           >
-            <Search size={19} />
+            <Search size={21} />
           </Link>
-          <Link href="/library" className="navcta">
-            Browse library <ArrowUpRight size={16} />
+          <Link
+            href="/saved"
+            className="navcta"
+            aria-label={'Saved items, ' + items.length}
+          >
+            <Bookmark size={17} fill={items.length ? 'currentColor' : 'none'} />
+            <span>Saved</span>
+            {items.length > 0 && <b>{items.length}</b>}
           </Link>
-          <details className="mobilenav">
-            <summary aria-label="Open navigation">
-              <Menu size={22} />
-            </summary>
-            <nav aria-label="Mobile navigation">
-              {nav.map(([url, label]) => (
-                <a key={url} href={url}>
-                  {label}
-                </a>
-              ))}
-            </nav>
-          </details>
+          <button
+            type="button"
+            className="menu"
+            aria-label={open ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={open}
+            aria-controls="mobilenav"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
       </div>
+      {open && (
+        <nav id="mobilenav" aria-label="Mobile navigation">
+          {links}
+        </nav>
+      )}
     </header>
   )
 }
@@ -68,6 +98,7 @@ export function Footer() {
           <p>AI tools and templates for freelance client work.</p>
         </div>
         <nav aria-label="Footer navigation">
+          <Link href="/library">Products</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>

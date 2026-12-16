@@ -23,6 +23,12 @@ export default function Privacy() {
           AI model providers. Your browser displays the result until you edit
           the form or leave the page.
         </p>
+        <h2>Saved resources</h2>
+        <p>
+          When you bookmark something, this browser stores a list of its page
+          paths in local storage. You can remove items on the Saved page or
+          clear the site’s storage. Bookmarks do not sync across devices.
+        </p>
         <h2>Hosting and downloads</h2>
         <p>
           Reading a page or downloading a file makes a request to the hosting

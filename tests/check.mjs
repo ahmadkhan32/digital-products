@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import { resources, tools } from '../lib/catalog.js'
+import { origin } from '../lib/meta.js'
+import { readFileSync } from 'node:fs'
+
+const base = new URL(process.argv[2] || 'http://127.0.0.1:3000').origin
+const fetchPath = (path, init) => fetch(new URL(path, base), init)
+const map = await (await fetchPath('/sitemap.xml')).text()
+const paths = [...map.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, href]) => {
+  assert.equal(new URL(href).origin, origin)
+  return new URL(href).pathname
+})
+assert(paths.includes('/agents'))
+for (const path of paths) {
+  const r = await fetchPath(path)
+  assert.equal(r.status, 200, path)
+  const html = await r.text()
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
+  assert(canonical, path)
+  assert.equal(new URL(canonical).href, new URL(path, origin).href, path)
+}
+for (const line of readFileSync(
+  new URL('../docs/keywords.csv', import.meta.url),
+  'utf8',
+)
+  .trim()
+  .split('\n')
+  .slice(1)) {
+  assert(paths.includes(line.split(',')[0]), line)
+}
+for (const r of resources) {
+  const file = await fetchPath('/downloads/' + r.file)
+  assert(file.ok, r.file)
+  assert.deepEqual(
+    Buffer.from(await file.arrayBuffer()),
+    readFileSync(new URL('../public/downloads/' + r.file, import.meta.url)),
+  )
+}
+const expected = {
+  'prompt-builder': 'Turn kickoff notes',
+  'savings-calculator': '75.00 minutes',
+  'agent-brief': 'The project lead',
+  'workflow-planner': 'A client submits',
+  'inbox-simulator': 'Scope review',
+  'api-cost-calculator': '6.2000',
+}
+const api = '/api/workbench.php'
+const post = (tool, fields) =>
+  fetchPath(api, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tool, fields }),
+  })
+for (const t of tools) {
+  const r = await post(
+    t.slug,
+    Object.fromEntries(t.fields.map((f) => [f.key, f.example])),
+  )
+  assert.equal(r.status, 200, t.slug)
+  assert((await r.json()).result.includes(expected[t.slug]), t.slug)
+}
+assert.equal((await fetchPath(api)).status, 405)
+assert.equal((await post('inbox-simulator', { message: ' ' })).status, 422)
+assert.equal((await post('unknown', {})).status, 404)
+assert(
+  (
+    await (
+      await post('inbox-simulator', {
+        message: 'Can we add a new payment method?',
+      })
+    ).json()
+  ).result.includes('Needs review'),
+)
+console.log(
+  'PASS',
+  paths.length,
+  'pages,',
+  resources.length,
+  'downloads,',
+  tools.length,
+  'tools, keyword paths and validation.',
+)

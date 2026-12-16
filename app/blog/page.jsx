@@ -1,9 +1,10 @@
-import { PageIntro, GuideCard } from '../../components/Cards'
+import { PageIntro } from '../../components/Cards'
+import { GuideList } from '../../components/Shelf'
 import { guides } from '../../lib/guides'
 import { meta } from '../../lib/meta'
 export const metadata = meta(
-  'Blog and field guides',
-  'Worked examples on client onboarding, AI prompts, draft-only inbox agents, and automation planning.',
+  'AI automation blog and practical guides',
+  'Learn to build and test AI agents, prompts and automation workflows with examples you can try.',
   '/blog',
 )
 export default function Blog() {
@@ -11,14 +12,10 @@ export default function Blog() {
     <div className="frame inner">
       <PageIntro
         label="THE BLOG"
-        title="Field notes."
-        description="Practical guides to the small decisions that make a freelance workflow work. Each guide includes an example you can try."
+        title="AI automation guides"
+        description="Try a workflow with sample data. Each guide includes a worked example, a free tool and a download."
       />
-      <div className="guidelist">
-        {guides.map((g) => (
-          <GuideCard key={g.slug} item={g} />
-        ))}
-      </div>
+      <GuideList guides={guides} />
     </div>
   )
 }

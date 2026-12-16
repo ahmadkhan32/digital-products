@@ -1,56 +1,60 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
-import { ArrowRight, Layers3, Braces, Workflow, GitBranch } from 'lucide-react'
 import { resources, categories } from '../lib/catalog'
-import { ResourceCard } from './Cards'
-const icons = [Layers3, Braces, Workflow, GitBranch]
-export default function Shelf({ home = false }) {
-  const [active, setActive] = useState('All resources')
-  const filtered =
-    active === 'All resources'
-      ? resources
-      : resources.filter((i) => i.category === active)
-  const items = home ? filtered.slice(0, 3) : filtered
+import { ResourceCard, GuideCard } from './Cards'
+export function Filters({ options, active, onChange, label }) {
   return (
-    <section className="shelf" aria-label="Resource library">
-      {home && (
-        <div className="sectionhead">
-          <div>
-            <span className="sectionlabel">
-              <i />
-              THE COLLECTION
-            </span>
-            <h2>
-              Resource library<span>.</span>
-            </h2>
-          </div>
-          <Link href="/library" className="textlink">
-            View all resources <ArrowRight size={17} />
-          </Link>
-        </div>
-      )}
-      <div className="filters" aria-label="Resource categories">
-        {['All resources', ...categories].map((c, i) => {
-          const Icon = icons[i]
-          return (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={active === c}
-              onClick={() => setActive(c)}
-            >
-              <Icon size={15} />
-              {c}
-            </button>
-          )
-        })}
-      </div>
+    <div className="filters" aria-label={label} role="group">
+      {options.map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-pressed={active === c}
+          onClick={() => onChange(c)}
+        >
+          {c}
+        </button>
+      ))}
+    </div>
+  )
+}
+export default function Shelf() {
+  const [active, setActive] = useState('All products')
+  return (
+    <>
+      <Filters
+        options={['All products', ...categories]}
+        active={active}
+        onChange={setActive}
+        label="Product categories"
+      />
       <div className="resourcegrid" aria-live="polite">
-        {items.map((item) => (
-          <ResourceCard item={item} key={item.slug} />
-        ))}
+        {resources
+          .filter((i) => active === 'All products' || i.category === active)
+          .map((item) => (
+            <ResourceCard key={item.slug} item={item} />
+          ))}
       </div>
-    </section>
+    </>
+  )
+}
+export function GuideList({ guides }) {
+  const [active, setActive] = useState('All guides')
+  return (
+    <>
+      <Filters
+        options={['All guides', ...new Set(guides.map((g) => g.category))]}
+        active={active}
+        onChange={setActive}
+        label="Article topics"
+      />
+      <div className="guidelist" aria-live="polite">
+        {guides
+          .filter((i) => active === 'All guides' || i.category === active)
+          .map((item) => (
+            <GuideCard key={item.slug} item={item} />
+          ))}
+      </div>
+    </>
   )
 }

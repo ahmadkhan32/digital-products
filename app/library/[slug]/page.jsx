@@ -19,7 +19,7 @@ export default async function Product({ params }) {
     <div className="frame inner">
       <Link className="back" href="/library">
         <ArrowLeft size={16} />
-        Resource library
+        Digital products
       </Link>
       <div className="productlayout">
         <div>
@@ -36,16 +36,7 @@ export default async function Product({ params }) {
           <p className="fileinfo">{r.format} · Editable download</p>
         </div>
         <div className="productart">
-          {r.style === 'kit' ? (
-            <img
-              src="/art/onboarding-kit.webp"
-              alt="Client Onboarding Kit cover and worksheet"
-              width="1350"
-              height="900"
-            />
-          ) : (
-            <Art style={r.style} />
-          )}
+          <Art style={r.style} />
         </div>
       </div>
       <div className="reading">

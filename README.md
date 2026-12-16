@@ -2,42 +2,29 @@
 
 A Next.js and React library for freelance client work, with a PHP workbench, downloadable products, and original blog guides. The public demo is designed for the existing digital-products-website-teal Vercel project.
 
-## Demo walkthrough
+## Preview
 
-The preview follows the homepage, category filters, agent download, PHP calculator, and a field guide in a local production build.
-
-![Waris Digital Hub demo walkthrough](docs/demo.webp)
+![Waris Digital Hub homepage on desktop](docs/demo.webp)
 
 ## Product direction
 
-Start with the **Client Onboarding Kit for Freelancers**. A solo designer or studio can use one purchase to turn a vague inquiry into an approved brief. The free edition includes an intake form, a brief prompt, a kickoff agenda, and a first-week tracker. A future paid edition could add role-specific questionnaires, a filled proposal, revision logs, and walkthroughs. Validate demand with real users before choosing a price. All four products in this demo are free.
+Focus on **AI automation for freelancers and small studios**. Visitors can start with a client task, try a free calculator or simulation, and download a reusable file. The first product to test is the **n8n Workflow Starter Kit**. The two practice workflows use manual triggers and fictional records. Neither requires a model, email access or paid integration. The companion guide covers expected outputs and a failure case.
+
+All six downloads in this edition are free. A possible paid edition could bundle an onboarding workflow, a checked client brief, a revision tracker and an agent testing worksheet. Validate it with a few real client projects before selling it. There is no checkout or paid access in the demo.
 
 | Section | What visitors can do |
 | --- | --- |
-| Library | Filter prompt packs, workflow templates, and AI agent playbooks. Preview and download editable files. |
-| Free tools | Build a prompt, define a draft-only agent brief, or estimate automation payback. PHP runs the calculations and assembles the templates. |
-| Blog | Follow four worked examples, with links to the companion download and tool. |
-| Search | Find products, guides, and tools by task across the whole hub. |
+| Digital products | Filter six downloads across prompt packs, workflow templates, automation and AI agents. |
+| Free tools | Try six PHP tools for prompts, agent instructions, triage, workflow planning, time savings and API costs. |
+| AI agents | Learn a draft-only workflow, test English routing rules and download practice files. |
+| Blog | Explore eight worked guides with links to the relevant download and tool. |
+| Search and saved items | Find content across the site and store bookmarks in this browser. |
 
-## Search intent and page map
+## Search strategy
 
-Use the primary phrase as a topic focus and the related phrases as questions to answer in the page copy. These are editorial keyword suggestions. Search volume, keyword difficulty, and CPC have not been measured.
+[Download the keyword map](docs/keywords.csv) for 24 page topics with two queries each. These are editorial suggestions. Volume, CPC, traffic and keyword difficulty have not been measured.
 
-| Page | Primary keyword | Related query | Intent |
-| --- | --- | --- | --- |
-| /library/client-onboarding-kit | freelance client onboarding kit | freelance client intake questionnaire template | Download |
-| /blog/freelance-client-onboarding | how to onboard a freelance client | how to write a client brief from intake notes | Learn |
-| /library/meeting-to-action-prompts | meeting notes prompt pack | client follow-up email prompt | Download |
-| /blog/meeting-notes-to-action-items | turn meeting notes into action items | extract decisions and owners from meeting notes | Learn |
-| /tools/prompt-builder | free AI prompt builder for freelancers | task audience format prompt generator | Use a tool |
-| /library/inbox-triage-agent | inbox triage agent playbook | draft-only email assistant template | Download |
-| /blog/build-a-draft-only-inbox-agent | how to build an inbox triage agent | test an AI email triage workflow | Learn |
-| /tools/agent-brief | AI agent brief template generator | draft-only agent instructions builder | Use a tool |
-| /library/weekly-status-template | weekly client status update template | freelance project update example | Download |
-| /tools/savings-calculator | automation time savings calculator | automation break-even calculator | Calculate |
-| /blog/estimate-automation-time-savings | how to calculate automation time savings | include review time in automation ROI | Learn |
-
-After launch, use Search Console queries and page impressions to identify phrases the audience actually uses. Keep product pages focused on the download, tool pages on completing the task, and articles on the worked example.
+Prioritize a coherent journey. Start with the guide for a first n8n inbox workflow, then the simulator, then the downloadable workflow kit. Review live search queries in Search Console after indexing. Improve the examples when several people ask the same question. Avoid publishing duplicate pages for small variations in wording.
 
 ## AdSense preparation
 
@@ -64,15 +51,20 @@ For a production frontend build use `npm run build`. For a local end-to-end prod
 
 Connect the existing Vercel project's Git settings to **ahmadkhan32/digital-products** with **main** as its production branch. Use the repository root, Next.js preset, npm, and Node.js 22. The committed Vercel configuration sets the build and output directory. The PHP endpoint uses the pinned community runtime vercel-php 0.9.0. Its upstream repository is archived. The endpoint also works on a standard PHP host, which would require routing the frontend's API URL there.
 
-After deployment check the production homepage for “Put busywork on the shelf.” Open the calculator and use its worked example. The expected output is 75 minutes per week and 2 weeks to break even. Open the featured kit ZIP and confirm the four files below are present. Check /sitemap.xml for the canonical production origin.
+The GitHub repository and the production domain must be connected in the same Vercel project. A push alone does not confirm deployment. After deployment check the production homepage for “Work smarter. Automate more.” Open the calculator and use its worked example. The expected output is 75 minutes per week and 2 weeks to break even. Open the featured kit ZIP and confirm the four files below are present. Check /sitemap.xml for the canonical production origin.
 
 ## Editing the site
 
 - Change catalog items and form definitions in `lib/catalog.js`.
-- Edit guides and worked examples in `lib/guides.js`.
+- Edit guides and worked examples in `lib/guides.js` and `lib/automation.js`.
 - Replace download files under `public/downloads/`. The kit ZIP contains intake.md, brief-prompt.md, kickoff.md, and first-week.csv.
 - Edit PHP validation and tool output in `api/workbench.php`.
 - Change the production origin in `lib/meta.js` if the domain changes.
 - Update the public contact channel and privacy page when the operator or data use changes.
 
-The workbench produces structured drafts and calculations. It does not connect to a mailbox, send emails, or call a language model. The agent playbook explains how to test a human-reviewed workflow.
+The workbench produces rule-based drafts, simulations and calculations. It does not connect to a mailbox, send emails, or call a language model. The agent playbook explains how to test a human-reviewed workflow.
+
+
+## QA
+
+Run `node tests/check.mjs http://127.0.0.1:3000` against the local production frontend with the PHP server running. The script checks canonical URLs, example tool output, API errors and download availability. You can also supply the deployed origin to check the published site.

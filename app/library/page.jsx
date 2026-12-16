@@ -2,7 +2,7 @@ import Shelf from '../../components/Shelf'
 import { PageIntro } from '../../components/Cards'
 import { meta } from '../../lib/meta'
 export const metadata = meta(
-  'Resource library',
+  'Digital products',
   'Editable prompt packs, client workflow templates, and draft-only agent playbooks for freelancers.',
   '/library',
 )
@@ -11,7 +11,7 @@ export default function Library() {
     <div className="frame inner">
       <PageIntro
         label="DIGITAL PRODUCTS"
-        title="Resource library."
+        title="Digital products"
         description="Browse editable downloads by the kind of work on your desk. Every resource includes a worked example."
       />
       <Shelf />

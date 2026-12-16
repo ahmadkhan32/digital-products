@@ -20,7 +20,7 @@ export default async function Guide({ params }) {
     <article className="frame inner">
       <Link className="back" href="/blog">
         <ArrowLeft size={16} />
-        All field notes
+        All guides
       </Link>
       <div className="articleintro">
         <span className="eyebrow">
@@ -29,7 +29,7 @@ export default async function Guide({ params }) {
         </span>
         <h1>{g.title}</h1>
         <p className="lede">{g.description}</p>
-        <small>Waris Digital Hub editorial team</small>
+        <small>Waris Digital Hub</small>
       </div>
       <div className="reading">
         {g.sections.map((s) => (

@@ -11,7 +11,7 @@ export default function Tools() {
     <div className="frame inner">
       <PageIntro
         label="THE WORKBENCH"
-        title="Free tools."
+        title="Free tools"
         description="Choose a task, try the example, and take the result into your own workflow."
       />
       <div className="toolgrid">
