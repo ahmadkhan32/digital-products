@@ -81,7 +81,7 @@ export default function Home() {
       </section>
       <section className="frame band">
         <Heading title="Services" href="/services" action="Explore services" />
-        <OfferCards kind="service" />
+        <OfferCards kind="service" limit={3} />
       </section>
       <section className="pale">
         <div className="frame band">

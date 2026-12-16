@@ -105,12 +105,14 @@ export function Footer() {
         </div>
         <nav aria-label="Footer navigation">
           <Link href="/library">Products</Link>
+          <Link href="/requests">Product Requests</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/services">Services</Link>
           <Link href="/studio">Sell</Link>
           <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
         </nav>
       </div>
     </footer>

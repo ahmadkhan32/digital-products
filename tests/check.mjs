@@ -65,7 +65,7 @@ for (const plan of ['reply', 'proposal', 'flow']) {
   assert.equal(preview.status, 200, plan)
   assert((await preview.json()).result.includes(brief), plan)
 }
-for (const service of ['template', 'workflow', 'agent']) {
+for (const service of ['template', 'workflow', 'agent', 'ui-ux-design', 'api-integration', 'software-customization']) {
   const goal = 'Create a sample project'
   const brief = await post('service-brief', {
     service,

@@ -5,6 +5,7 @@ export default function sitemap() {
   return [
     '',
     '/library',
+    '/requests',
     '/services',
     '/ai-tools',
     '/agents',
@@ -13,6 +14,7 @@ export default function sitemap() {
     '/about',
     '/contact',
     '/privacy',
+    '/terms',
     ...resources.map((x) => '/library/' + x.slug),
     ...tools.map((x) => '/tools/' + x.slug),
     ...guides.map((x) => '/blog/' + x.slug),

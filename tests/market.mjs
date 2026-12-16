@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+
 const base = process.argv[2] || 'http://127.0.0.1:3000'
 const endpoint = base + '/api/market'
-const name = 'test_' + randomBytes(6).toString('hex'),
-  password = randomBytes(18).toString('hex')
+const name = 'test_' + randomBytes(6).toString('hex')
+const password = randomBytes(18).toString('hex')
+
 const client = (initial = '') => {
   let cookie = initial
   return async (data, status = 200, query = '') => {
@@ -27,59 +29,94 @@ const client = (initial = '') => {
           ' got ' +
           r.status +
           ' ' +
-          (await r.text()).slice(0, 140),
+          (await r.text()).slice(0, 180),
       )
     if (r.headers.has('set-cookie'))
       cookie = r.headers.get('set-cookie').split(';')[0]
-    if (query.startsWith('?file=') && status === 200)
+    if ((query.startsWith('?file=') || query.startsWith('?media=')) && status === 200)
       return Buffer.from(await r.arrayBuffer())
     return await r.json()
   }
 }
-const a = client(),
-  b = client(),
-  anon = client()
+
+const a = client()
+const b = client()
+const anon = client()
+
 const data = readFileSync(
   new URL('../public/downloads/quote-calculator.zip', import.meta.url),
 )
-function form(valid = true) {
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+function form(valid = true, shotsCount = 3) {
   const f = new FormData()
   for (const [k, v] of Object.entries({
     title: 'QA spreadsheet utility',
     category: 'Software',
+    subcategory: 'Utilities & Calculators',
     price: '499',
+    license: 'Commercial (single project)',
+    techStack: 'HTML, JavaScript',
+    problemSolved: 'Helps solo freelancers calculate accurate project quotes offline.',
+    installNotes: 'Unzip and open quote.html in any modern browser.',
+    liveDemoUrl: 'https://digital-products-website-teal.vercel.app',
     description:
-      'Test listing for a private upload check. Remove after testing.',
+      'Test listing for a private upload and screenshot gallery check. Remove after testing.',
     rights: 'on',
   }))
     f.set(k, v)
   f.set('file', new Blob([valid ? data : 'oops']), 'demo.zip')
+  f.set('cover', new Blob([png], { type: 'image/png' }), 'cover.png')
+  for (let i = 0; i < shotsCount; i++) {
+    f.append('screenshots', new Blob([png], { type: 'image/png' }), `screen${i + 1}.png`)
+    f.append('captions', `UI Screen ${i + 1}`)
+  }
   return f
 }
+
 assert.equal((await anon()).ready, true)
 await anon(form(), 401)
-let user, second, id
+let user, second, id, brId
+
 try {
   user = (await a({ action: 'signup', name, password })).user
   assert(!user.admin)
   assert.equal((await a()).user.name, name)
-  console.log('PASS sign-up, private session and anonymous upload gate')
-  await a(form(false), 422)
-  const p = (await a(form())).products[0]
+  await a({
+    action: 'profile',
+    headline: 'QA creator studio',
+    skills: 'PHP, Next.js',
+    bio: 'Automated marketplace test profile',
+  })
+  console.log('PASS sign-up, seller profile and anonymous upload gate')
+
+  await a(form(false, 3), 422)
+  await a(form(true, 1), 422)
+
+  const p = (await a(form(true, 3))).products[0]
   id = p.id
   assert.equal(p.status, 'Pending')
+  assert.equal(p.screenshots.length, 3)
   assert.deepEqual(await a(null, 200, '?file=' + id), data)
-  assert(!(await anon(null, 200, '?catalog=1')).items.some((p) => p.id === id))
+  const coverId = p.coverUrl.split('=')[1]
+  assert.deepEqual(await a(null, 200, '?media=' + coverId), png)
+  await anon(null, 403, '?media=' + coverId)
+  assert(!(await anon(null, 200, '?catalog=1')).items.some((x) => x.id === id))
   await a(
     { action: 'review', id, status: 'Approved', note: 'Self approval' },
     403,
   )
   console.log(
-    'PASS ZIP upload, retrieval, validation, private listing and admin gate',
+    'PASS ZIP + cover + 3 screenshots validation, media gating and admin gate',
   )
+
   await a({ action: 'logout' })
   assert.equal((await a()).user, null)
   await a({ action: 'login', name, password })
+
   if (base.startsWith('http://127.0.0.1') && process.env.LOCAL_TEST_ADMIN) {
     const admin = client('waris=' + process.env.LOCAL_TEST_ADMIN)
     second = (await b({ action: 'signup', name: name + 'b', password })).user
@@ -88,27 +125,66 @@ try {
       action: 'review',
       id,
       status: 'Approved',
-      note: 'Passed test review',
+      note: 'Passed screenshot and archive check',
     })
-    assert((await anon(null, 200, '?catalog=1')).items.some((p) => p.id === id))
+    assert((await anon(null, 200, '?catalog=1')).items.some((x) => x.id === id))
+    assert.deepEqual(await anon(null, 200, '?media=' + coverId), png)
+    const detail = await anon(null, 200, '?product=' + id)
+    assert.equal(detail.product.screenshots.length, 3)
+    const storefront = await anon(null, 200, '?seller=' + name)
+    assert.equal(storefront.products.length, 1)
+
     const req = (
       await b({ action: 'request', id, body: 'Does this work offline?' })
     ).requests[0]
     await a({ action: 'respond', id: req.id, answer: 'Works offline.' })
     assert.equal((await b()).requests[0].answer, 'Works offline.')
     await b({ action: 'close', id: req.id })
-    await admin({
-      action: 'review',
+
+    const brState = await b({
+      action: 'buyer-request',
+      title: 'Need offline PHP invoice app',
+      category: 'Software',
+      budget: 5000,
+      timeline: '5 days',
+      details: 'Looking for a simple invoice calculator with clean UI screenshots.',
+    })
+    brId = brState.buyerRequests[0].id
+    await a({
+      action: 'propose',
+      id: brId,
+      price: 4500,
+      deliveryDays: 3,
+      productId: id,
+      message: 'My approved utility matches your requirements and works offline.',
+    })
+    assert.equal((await anon(null, 200, '?requests=1')).items[0].proposals.length, 1)
+    await b({ action: 'close-buyer-request', id: brId, remove: true })
+    brId = null
+
+    await anon({
+      action: 'report',
       id,
-      status: 'Rejected',
-      note: 'Withdraw test listing',
+      reason: 'Copyright infringement',
+      details: 'Automated test report verifying admin report moderation.',
+    })
+    const adminWs = await admin()
+    const rep = adminWs.reports.find((r) => r.productId === id)
+    assert(rep)
+    await admin({
+      action: 'resolve-report',
+      id: rep.id,
+      status: 'Resolved',
+      rejectProduct: true,
+      note: 'Withdraw test listing after report check',
     })
     console.log(
-      'PASS owner isolation, admin approve/reject, buyer enquiry and reply',
+      'PASS owner isolation, public gallery, storefronts, requests, proposals and report moderation',
     )
   }
   console.log('PASS logout and login')
 } finally {
+  if (brId && second) await b({ action: 'close-buyer-request', id: brId, remove: true }).catch(() => {})
   if (second) await b({ action: 'delete-account' })
   if (id) await a({ action: 'withdraw', id })
   if (user) await a({ action: 'delete-account' })

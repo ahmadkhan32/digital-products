@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { useEffect, useState, useRef } from 'react'
 import {
   ArrowRight,
-  Bot,
   Package,
   CloudUpload,
   Plus,
@@ -14,46 +13,90 @@ import {
   X,
   ShieldCheck,
   ChevronRight,
+  Image as ImageIcon,
+  Flag,
+  ExternalLink,
+  Trash2,
 } from 'lucide-react'
 import { groups, market } from './Offers'
 import { money } from '../lib/market'
-import { categories } from '../lib/catalog'
+import { categories, subcategories, licenses } from '../lib/catalog'
+import { prepareImage, createDemoScreenshot } from '../lib/image-resize'
+
 const sample = [
   {
     id: '1',
     category: 'Templates',
+    subcategory: 'React & Next.js',
     title: 'Minimal Studio Portfolio',
     price: 799,
+    license: 'Commercial (single project)',
+    techStack: 'Next.js 16, React 19, CSS',
+    problemSolved:
+      'Gives design and AI freelancers a ready portfolio with intake and handover checklist.',
+    installNotes: 'Node.js 20+, npm install && npm run dev.',
+    liveDemoUrl: 'https://digital-products-website-teal.vercel.app',
     status: 'Pending',
     description:
       'One-page responsive portfolio with a project spotlight, editable colours and a handover checklist.',
     ext: 'zip',
+    coverUrl: '/art/onboarding.webp',
+    screenshots: [
+      { id: 'd1', url: '/art/hero.webp', caption: 'Hero section' },
+      { id: 'd2', url: '/art/automation.webp', caption: 'Workflow grid' },
+      { id: 'd3', url: '/art/prompts.webp', caption: 'Mobile layout' },
+    ],
   },
   {
     id: '2',
     category: 'AI & automation',
+    subcategory: 'n8n Workflows',
     title: 'Client Intake Workflow',
     price: 1200,
+    license: 'Commercial (single project)',
+    techStack: 'n8n v1+, JSON',
+    problemSolved:
+      'Sorts incoming client leads and flags missing dates before a human reply.',
+    installNotes: 'Import JSON into n8n and test with the included mock payloads.',
     status: 'Approved',
     description:
       'A guided workflow that sorts new client enquiries and prepares a review list.',
     ext: 'json',
+    coverUrl: '/art/automation.webp',
+    screenshots: [
+      { id: 'd4', url: '/art/inbox.webp', caption: 'Routing canvas' },
+      { id: 'd5', url: '/art/hero.webp', caption: 'Review queue' },
+      { id: 'd6', url: '/art/onboarding.webp', caption: 'Test output' },
+    ],
   },
   {
     id: '3',
     category: 'Prompt packs',
+    subcategory: 'Proposal & Sales Prompts',
     title: 'Product Copy Prompts',
     price: 499,
+    license: 'Extended (multi-client)',
+    techStack: 'Markdown, ChatGPT / Claude / Gemini',
+    problemSolved:
+      'Helps solo builders write clear feature descriptions and pricing FAQ sections fast.',
+    installNotes: 'Open the Markdown file and paste the context block.',
     status: 'Pending',
     description:
       'Twelve structured prompts for small store owners writing their first product descriptions.',
     ext: 'md',
+    coverUrl: '/art/prompts.webp',
+    screenshots: [
+      { id: 'd7', url: '/art/prompts.webp', caption: 'Prompt index' },
+      { id: 'd8', url: '/art/inbox.webp', caption: 'Sample brief' },
+      { id: 'd9', url: '/art/onboarding.webp', caption: 'QA checklist' },
+    ],
   },
 ]
+
 function Auth({ config, run, busy, review }) {
-  const [signup, toggle] = useState(false),
-    google = useRef(null),
-    handler = useRef(run)
+  const [signup, toggle] = useState(false)
+  const google = useRef(null)
+  const handler = useRef(run)
   useEffect(() => {
     handler.current = run
   })
@@ -83,6 +126,7 @@ function Auth({ config, run, busy, review }) {
     document.head.append(s)
     return () => s.remove()
   }, [config.google])
+
   return (
     <div className="authgrid">
       <div className="studiointro">
@@ -93,8 +137,8 @@ function Auth({ config, run, busy, review }) {
         <h1>{review ? 'Review submissions.' : 'Share what you build.'}</h1>
         <p>
           {review
-            ? 'Only the assigned administrator can review real listings and answer service requests.'
-            : 'List templates, software, prompts and automations. Track reviews and answer buyer questions in one place.'}
+            ? 'Inspect original cover photos, UI screenshots, deliverable files and user reports before publishing.'
+            : 'Upload templates, software, prompts and automations with original cover photos and UI screenshots.'}
         </p>
         <a
           className="textlink"
@@ -171,29 +215,163 @@ function Auth({ config, run, busy, review }) {
         {!config.ready && <p>Account storage is temporarily unavailable.</p>}
         <small>
           Review how we store your files and session in our{' '}
-          <Link href="/privacy">privacy notice</Link>.
+          <Link href="/privacy">privacy notice</Link> and{' '}
+          <Link href="/terms">terms</Link>.
         </small>
       </form>
     </div>
   )
 }
+
 function ProductForm({ onSend, close, busy, demo }) {
-  const [title, setTitle] = useState(''),
-    [price, setPrice] = useState('499'),
-    [category, setCategory] = useState('Templates'),
-    [fileName, setFile] = useState('')
+  const [title, setTitle] = useState('')
+  const [price, setPrice] = useState('499')
+  const [category, setCategory] = useState('Templates')
+  const [subcategory, setSubcategory] = useState(subcategories.Templates[0])
+  const [license, setLicense] = useState(licenses[0])
+  const [techStack, setTechStack] = useState('')
+  const [problemSolved, setProblemSolved] = useState('')
+  const [installNotes, setInstallNotes] = useState('')
+  const [liveDemoUrl, setLiveDemoUrl] = useState('')
+  const [description, setDescription] = useState('')
+  const [fileName, setFileName] = useState('')
+  const [deliverableFile, setDeliverableFile] = useState(null)
+  const [coverItem, setCoverItem] = useState(null)
+  const [shots, setShots] = useState([])
+  const [imgBusy, setImgBusy] = useState(false)
+  const [imgErr, setImgErr] = useState('')
+
+  useEffect(() => {
+    setSubcategory(subcategories[category]?.[0] || '')
+  }, [category])
+
+  useEffect(() => {
+    return () => {
+      if (coverItem?.preview) URL.revokeObjectURL(coverItem.preview)
+      shots.forEach((s) => URL.revokeObjectURL(s.preview))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const [, Icon, color] = groups.find((g) => g[0] === category)
+
+  async function handleCover(e) {
+    const raw = e.target.files?.[0]
+    if (!raw) return
+    setImgErr('')
+    setImgBusy(true)
+    try {
+      const file = await prepareImage(raw)
+      if (coverItem?.preview) URL.revokeObjectURL(coverItem.preview)
+      setCoverItem({ file, preview: URL.createObjectURL(file) })
+    } catch (err) {
+      setImgErr(err.message)
+    } finally {
+      setImgBusy(false)
+    }
+  }
+
+  async function handleScreenshots(e) {
+    const picked = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!picked.length) return
+    setImgErr('')
+    setImgBusy(true)
+    try {
+      const next = [...shots]
+      for (const raw of picked) {
+        if (next.length >= 5) break
+        const file = await prepareImage(raw)
+        next.push({
+          id: Math.random().toString(36).slice(2),
+          file,
+          preview: URL.createObjectURL(file),
+          caption: `UI Screen ${next.length + 1}`,
+        })
+      }
+      setShots(next)
+    } catch (err) {
+      setImgErr(err.message)
+    } finally {
+      setImgBusy(false)
+    }
+  }
+
+  async function fillDemoMedia() {
+    setImgErr('')
+    setImgBusy(true)
+    try {
+      const c = await createDemoScreenshot('Cover Art', '#007e69')
+      const s1 = await createDemoScreenshot('Dashboard View', '#1557bb')
+      const s2 = await createDemoScreenshot('Mobile Responsive', '#6541b9')
+      const s3 = await createDemoScreenshot('Settings & Export', '#b44916')
+      if (coverItem?.preview) URL.revokeObjectURL(coverItem.preview)
+      shots.forEach((x) => URL.revokeObjectURL(x.preview))
+      setCoverItem({ file: c, preview: URL.createObjectURL(c) })
+      setShots([
+        { id: 's1', file: s1, preview: URL.createObjectURL(s1), caption: 'Dashboard UI' },
+        { id: 's2', file: s2, preview: URL.createObjectURL(s2), caption: 'Mobile view' },
+        { id: 's3', file: s3, preview: URL.createObjectURL(s3), caption: 'Settings panel' },
+      ])
+    } finally {
+      setImgBusy(false)
+    }
+  }
+
+  function removeShot(id) {
+    setShots((prev) => {
+      const victim = prev.find((x) => x.id === id)
+      if (victim) URL.revokeObjectURL(victim.preview)
+      return prev.filter((x) => x.id !== id)
+    })
+  }
+
+  function submitForm(e) {
+    e.preventDefault()
+    setImgErr('')
+    if (!demo && !coverItem) {
+      setImgErr('Please add an original cover photograph or product artwork.')
+      return
+    }
+    if (!demo && shots.length < 3) {
+      setImgErr(
+        `Please upload at least 3 UI & design screenshots (${shots.length}/3 added) so buyers can preview the product.`,
+      )
+      return
+    }
+    const fd = new FormData(e.target)
+    fd.delete('cover')
+    fd.delete('screenshots')
+    fd.delete('captions')
+    if (coverItem) fd.set('cover', coverItem.file, coverItem.file.name)
+    shots.forEach((s) => {
+      fd.append('screenshots', s.file, s.file.name)
+      fd.append('captions', s.caption || 'UI screen')
+    })
+    if (deliverableFile) fd.set('file', deliverableFile, deliverableFile.name)
+    if (demo) {
+      fd.set('coverPreview', coverItem?.preview || '/art/onboarding.webp')
+      fd.set(
+        'shotPreviews',
+        JSON.stringify(
+          shots.length
+            ? shots.map((s, i) => ({
+                id: 'demo-' + i,
+                url: s.preview,
+                caption: s.caption,
+              }))
+            : sample[0].screenshots,
+        ),
+      )
+    }
+    onSend(fd)
+  }
+
   return (
     <div className="uploadgrid">
-      <form
-        className="marketform authpanel"
-        onSubmit={(e) => {
-          e.preventDefault()
-          onSend(new FormData(e.target))
-        }}
-      >
+      <form className="marketform authpanel" onSubmit={submitForm}>
         <div className="offerhead">
-          <h2>New product</h2>
+          <h2>New product listing</h2>
           <button type="button" aria-label="Cancel upload" onClick={close}>
             <X />
           </button>
@@ -207,7 +385,7 @@ function ProductForm({ onSend, close, busy, demo }) {
             maxLength={80}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Studio portfolio template"
+            placeholder="Freelance Studio Dashboard (Next.js + PHP)"
           />
         </label>
         <div className="pair">
@@ -224,90 +402,313 @@ function ProductForm({ onSend, close, busy, demo }) {
             </select>
           </label>
           <label>
+            Subcategory
+            <select
+              name="subcategory"
+              value={subcategory}
+              onChange={(e) => setSubcategory(e.target.value)}
+            >
+              {(subcategories[category] || []).map((sub) => (
+                <option key={sub}>{sub}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="pair">
+          <label>
             Price in PKR
             <input
               name="price"
               type="number"
               min="0"
-              max="100000"
+              max="500000"
               step="1"
               required
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
           </label>
+          <label>
+            Licence
+            <select
+              name="license"
+              value={license}
+              onChange={(e) => setLicense(e.target.value)}
+            >
+              {licenses.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="pair">
+          <label>
+            Tech stack / compatibility
+            <input
+              name="techStack"
+              maxLength={120}
+              value={techStack}
+              onChange={(e) => setTechStack(e.target.value)}
+              placeholder="React 19, Next.js, PHP 8.2, n8n"
+            />
+          </label>
+          <label>
+            Live demo URL (optional)
+            <input
+              name="liveDemoUrl"
+              type="url"
+              maxLength={200}
+              value={liveDemoUrl}
+              onChange={(e) => setLiveDemoUrl(e.target.value)}
+              placeholder="https://demo.example.com"
+            />
+          </label>
         </div>
         <label>
-          Description
+          Problem solved
+          <input
+            name="problemSolved"
+            required
+            minLength={10}
+            maxLength={300}
+            value={problemSolved}
+            onChange={(e) => setProblemSolved(e.target.value)}
+            placeholder="Helps freelancers turn client inquiries into structured quotes in 2 minutes."
+          />
+        </label>
+        <label>
+          Description &amp; included files
           <textarea
             required
             name="description"
-            minLength="24"
-            maxLength="650"
-            placeholder="Explain what is included, compatibility and licence terms."
+            minLength={24}
+            maxLength={1000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Explain features, pages/modules included, responsive views, and update/support policy."
           />
         </label>
+        <label>
+          Installation requirements &amp; support policy
+          <input
+            name="installNotes"
+            maxLength={400}
+            value={installNotes}
+            onChange={(e) => setInstallNotes(e.target.value)}
+            placeholder="PHP 8.2+, Node 22 or static HTML. 14-day bug-fix support via messages."
+          />
+        </label>
+
+        <div className="mediauploadblock">
+          <div className="mediahead">
+            <strong>1. Original Cover Photograph / Artwork *</strong>
+            {demo && (
+              <button
+                type="button"
+                className="textlink"
+                onClick={fillDemoMedia}
+                disabled={imgBusy}
+              >
+                Generate sample UI captures
+              </button>
+            )}
+          </div>
+          <label className="drop">
+            <ImageIcon />
+            {coverItem
+              ? `Cover ready: ${coverItem.file.name} (${Math.round(coverItem.file.size / 1024)} KB)`
+              : 'Choose original cover image (PNG, JPG or WebP)'}
+            <small>
+              Required · High-resolution cover photo or product UI hero banner (auto-optimized).
+            </small>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleCover}
+              disabled={imgBusy}
+            />
+          </label>
+        </div>
+
+        <div className="mediauploadblock">
+          <div className="mediahead">
+            <strong>
+              2. UI &amp; Design Screenshots ({shots.length}/5 · min 3 required) *
+            </strong>
+          </div>
+          <label className="drop">
+            <ImageIcon />
+            Add UI &amp; Design screenshots (Desktop, Mobile, Dashboard, Settings)
+            <small>
+              Upload 3 to 5 real product UI screenshots so visitors can inspect your design before contacting you.
+            </small>
+            <input
+              type="file"
+              multiple
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleScreenshots}
+              disabled={imgBusy || shots.length >= 5}
+            />
+          </label>
+          {shots.length > 0 && (
+            <div className="shotgrid">
+              {shots.map((s, idx) => (
+                <div className="shotthumb" key={s.id}>
+                  <img src={s.preview} alt={s.caption} />
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={s.caption}
+                    aria-label={`Caption for screenshot ${idx + 1}`}
+                    onChange={(e) => {
+                      const val = e.target.value
+                      setShots((prev) =>
+                        prev.map((x) =>
+                          x.id === s.id ? { ...x, caption: val } : x,
+                        ),
+                      )
+                    }}
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove screenshot"
+                    onClick={() => removeShot(s.id)}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <label className="drop">
           <CloudUpload />
-          {fileName || 'Choose product file'}
+          {fileName || '3. Choose private source / deliverable file *'}
           <small>
-            ZIP, MD, TXT, CSV or JSON · 2 MB max. Use ZIP for software source.
+            ZIP, MD, TXT, CSV or JSON · 2 MB max. Use ZIP for software source. Kept private until buyer deals directly.
           </small>
           <input
             required={!demo}
             type="file"
             accept=".zip,.md,.txt,.json,.csv"
             name="file"
-            onChange={(e) => setFile(e.target.files[0]?.name || '')}
+            onChange={(e) => {
+              const f = e.target.files?.[0] || null
+              setDeliverableFile(f)
+              setFileName(f?.name || '')
+            }}
           />
         </label>
+
+        {imgErr && (
+          <div className="alert" role="alert">
+            {imgErr}
+          </div>
+        )}
+
         <label className="rights">
           <input type="checkbox" name="rights" required />I own the rights to
-          share these files. They contain no private data, credentials or
-          installers.
+          this product and confirm the cover photograph and UI screenshots are
+          original captures of my work with no credentials or malware.
         </label>
-        <button className="btn primary" disabled={busy}>
+        <button className="btn primary" disabled={busy || imgBusy}>
           {demo ? 'Preview submission' : 'Submit for review'}
           <ArrowRight size={16} />
         </button>
       </form>
+
       <div className="sidecard">
-        <span className="micro">LISTING PREVIEW</span>
-        <div className={'previewtile ' + color}>
-          <Icon size={58} />
+        <span className="micro">PUBLIC CARD PREVIEW</span>
+        {coverItem ? (
+          <img
+            src={coverItem.preview}
+            alt="Cover preview"
+            className="previewcover"
+          />
+        ) : (
+          <div className={'previewtile ' + color}>
+            <Icon size={58} />
+          </div>
+        )}
+        <div className="tagrow">
+          <span className="tag">{category}</span>
+          {subcategory && <span className="tag neutral">{subcategory}</span>}
         </div>
-        <span className="tag">{category}</span>
         <h3>{title || 'Your product title'}</h3>
         <strong>{money(price)}</strong>
+        {problemSolved && <p>{problemSolved}</p>}
         <p>
-          Only approved listing details appear in the marketplace. Files stay
-          private. Purchases are disabled during the pilot.
+          {techStack ? `Stack: ${techStack} · ` : ''}
+          {license} · {shots.length} UI screenshot{shots.length === 1 ? '' : 's'}
+        </p>
+        {shots.length > 0 && (
+          <div className="miniStrip">
+            {shots.map((s) => (
+              <img key={s.id} src={s.preview} alt={s.caption} />
+            ))}
+          </div>
+        )}
+        <p>
+          Only approved listing metadata and your product gallery appear publicly.
+          Source files remain private.
         </p>
       </div>
     </div>
   )
 }
+
 export default function Studio({ review = false }) {
-  const [state, setState] = useState(null),
-    [demo, setDemo] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [tab, setTab] = useState('Products'),
-    [notice, setNotice] = useState('')
+  const [state, setState] = useState(null)
+  const [demo, setDemo] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [tab, setTab] = useState('Products')
+  const [notice, setNotice] = useState('')
+
   useEffect(() => {
     if (new URLSearchParams(location.search).get('demo') === '1') {
       setDemo(true)
       setState({
-        user: { name: 'demo_studio', admin: review },
+        user: {
+          name: 'demo_studio',
+          admin: review,
+          profile: {
+            headline: 'Full-stack Next.js & n8n creator',
+            skills: 'Next.js, PHP, n8n, UI Design',
+            bio: 'Building ready-to-deploy digital tools and automation workflows.',
+            portfolioUrl: 'https://digital-products-website-teal.vercel.app',
+            contactNote: 'Reply via Waris messages within 12 hours',
+          },
+        },
         products: sample.map((p) => ({ ...p, mine: !review })),
         requests: [
           {
             id: 'sample',
             incoming: true,
             title: 'Template setup',
+            senderName: 'ahmad_client',
             body: 'Can you adapt the portfolio layout for a small design studio?',
           },
         ],
+        reports: review
+          ? [
+              {
+                id: 'rep-1',
+                productTitle: 'Minimal Studio Portfolio',
+                productStatus: 'Pending',
+                reason: 'Copyright verification check',
+                details: 'Demo report row showing how admin verifies screenshots.',
+                status: 'Open',
+              },
+            ]
+          : [],
+        stats: {
+          users: 12,
+          products: 3,
+          openBuyerRequests: 2,
+          openReports: 1,
+        },
       })
       return
     }
@@ -315,11 +716,13 @@ export default function Studio({ review = false }) {
       .then(setState)
       .catch((e) => setError(e.message))
   }, [review])
+
   function change(value) {
     setTab(value)
     setError('')
     setNotice('')
   }
+
   async function run(data) {
     if (busy) return
     setError('')
@@ -329,19 +732,24 @@ export default function Studio({ review = false }) {
       const upload = data instanceof FormData
       let result
       if (demo) {
-        let { products, requests } = state
-        if (upload)
+        let { products, requests, reports, user } = state
+        if (upload) {
+          const obj = Object.fromEntries(data)
           products = [
             {
-              ...Object.fromEntries(data),
+              ...obj,
               file: undefined,
+              cover: undefined,
+              screenshots: JSON.parse(obj.shotPreviews || '[]'),
+              coverUrl: obj.coverPreview || '/art/onboarding.webp',
               id: String(Date.now()),
               status: 'Pending',
               mine: true,
-              ext: 'demo',
+              ext: 'zip',
             },
             ...products,
           ]
+        }
         if (data.action === 'withdraw')
           products = products.filter((p) => p.id !== data.id)
         if (data.action === 'review')
@@ -354,18 +762,31 @@ export default function Studio({ review = false }) {
           requests = requests.map((r) =>
             r.id === data.id ? { ...r, answer: data.answer } : r,
           )
-        result = { ...state, products, requests }
+        if (data.action === 'profile')
+          user = { ...user, profile: { ...data } }
+        if (data.action === 'resolve-report')
+          reports = reports.map((r) =>
+            r.id === data.id ? { ...r, status: data.status } : r,
+          )
+        result = { ...state, user, products, requests, reports }
       } else result = await market(data)
       setState(result)
       if (upload) {
         change('Products')
         setNotice(
           demo
-            ? 'Demo listing added to this page.'
-            : 'Submitted for review. Your file is private.',
+            ? 'Demo listing added to this page with UI screenshots.'
+            : 'Submitted for admin review. Your cover & screenshots will go public once approved.',
         )
       } else if (
-        ['review', 'respond', 'withdraw', 'close'].includes(data.action)
+        [
+          'review',
+          'respond',
+          'withdraw',
+          'close',
+          'profile',
+          'resolve-report',
+        ].includes(data.action)
       )
         setNotice(demo ? 'Demo updated.' : 'Changes saved.')
       else if (!result.user) change('Products')
@@ -377,12 +798,22 @@ export default function Studio({ review = false }) {
       setBusy(false)
     }
   }
-  const u = state?.user,
-    products = state?.products?.filter((p) => review || p.mine) || [],
-    requests =
-      state?.requests?.filter((r) =>
-        review ? !r.to : r.owner === u?.id || r.to === u?.id || demo,
-      ) || []
+
+  const u = state?.user
+  const products = state?.products?.filter((p) => review || p.mine) || []
+  const requests =
+    state?.requests?.filter((r) =>
+      review ? !r.to : r.owner === u?.id || r.to === u?.id || demo,
+    ) || []
+  const reports = state?.reports || []
+
+  const availableTabs = [
+    'Products',
+    'Requests',
+    ...(review ? ['Reports'] : []),
+    ...(demo ? [] : ['Account']),
+  ]
+
   return (
     <div className="studiobg">
       <div className="frame studio">
@@ -430,6 +861,9 @@ export default function Studio({ review = false }) {
                     Add product
                   </button>
                 )}
+                <Link className="btn secondary" href="/requests">
+                  Buyer requests
+                </Link>
                 {demo ? (
                   <a
                     className="btn secondary"
@@ -474,7 +908,14 @@ export default function Studio({ review = false }) {
                       'Approved',
                       'kit',
                     ],
-                    [Mail, requests.length, 'Requests', 'prompt'],
+                    review
+                      ? [
+                          Flag,
+                          reports.filter((r) => r.status === 'Open').length,
+                          'Open reports',
+                          'cost',
+                        ]
+                      : [Mail, requests.length, 'Requests', 'prompt'],
                   ].map(([Icon, num, label, color]) => (
                     <div key={label}>
                       <span className={'toolicon ' + color}>
@@ -488,17 +929,15 @@ export default function Studio({ review = false }) {
                   ))}
                 </div>
                 <div className="tabs">
-                  {['Products', 'Requests', ...(demo ? [] : ['Account'])].map(
-                    (t) => (
-                      <button
-                        key={t}
-                        aria-pressed={tab === t}
-                        onClick={() => change(t)}
-                      >
-                        {t}
-                      </button>
-                    ),
-                  )}
+                  {availableTabs.map((t) => (
+                    <button
+                      key={t}
+                      aria-pressed={tab === t}
+                      onClick={() => change(t)}
+                    >
+                      {t}
+                    </button>
+                  ))}
                 </div>
                 <div className="listbox">
                   {tab === 'Products' && (
@@ -513,49 +952,123 @@ export default function Studio({ review = false }) {
                           </h3>
                           <p>
                             {review
-                              ? 'New submissions will appear here.'
-                              : 'Choose Add product to upload a template, source ZIP or prompt pack.'}
+                              ? 'New seller submissions and their UI screenshots will appear here.'
+                              : 'Choose Add product to upload a template, source ZIP or AI workflow with UI screenshots.'}
                           </p>
                         </div>
                       )}
                       {products.map((p) => {
-                        const [, Icon, color] = groups.find(
-                          (g) => g[0] === p.category,
-                        )
+                        const [, Icon, color] =
+                          groups.find((g) => g[0] === p.category) || groups[0]
                         return (
                           <details key={p.id}>
                             <summary>
-                              <span className={'toolicon ' + color}>
-                                <Icon size={22} />
-                              </span>
+                              {p.coverUrl ? (
+                                <img
+                                  src={p.coverUrl}
+                                  alt=""
+                                  className="summarythumb"
+                                />
+                              ) : (
+                                <span className={'toolicon ' + color}>
+                                  <Icon size={22} />
+                                </span>
+                              )}
                               <div>
                                 <h3>{p.title}</h3>
                                 <p>
-                                  {p.category} · {p.ext.toUpperCase()}
+                                  {p.category}
+                                  {p.subcategory ? ` · ${p.subcategory}` : ''} ·{' '}
+                                  {p.ext?.toUpperCase()} ·{' '}
+                                  {(p.screenshots || []).length} screenshots
                                 </p>
                               </div>
                               <strong>{money(p.price)}</strong>
-                              <span className={'statuspill ' + p.status}>
+                              <span
+                                className={
+                                  'statuspill ' + p.status.replace(/\s+/g, '')
+                                }
+                              >
                                 {p.status}
                               </span>
                               <ChevronRight size={18} />
                             </summary>
                             <div className="detailsbody">
+                              {p.problemSolved && (
+                                <p>
+                                  <b>Problem solved:</b> {p.problemSolved}
+                                </p>
+                              )}
                               <p>{p.description}</p>
+                              <div className="metachips">
+                                {p.license && <span>{p.license}</span>}
+                                {p.techStack && <span>{p.techStack}</span>}
+                                {p.installNotes && <span>{p.installNotes}</span>}
+                                {p.liveDemoUrl && (
+                                  <a
+                                    href={p.liveDemoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer nofollow"
+                                  >
+                                    Live demo <ExternalLink size={13} />
+                                  </a>
+                                )}
+                              </div>
+                              {(p.coverUrl ||
+                                (p.screenshots && p.screenshots.length > 0)) && (
+                                <div className="reviewgallery">
+                                  {p.coverUrl && (
+                                    <a
+                                      href={p.coverUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <img src={p.coverUrl} alt="Cover" />
+                                      <small>Cover photo</small>
+                                    </a>
+                                  )}
+                                  {(p.screenshots || []).map((s, idx) => (
+                                    <a
+                                      key={s.id || idx}
+                                      href={s.url}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <img
+                                        src={s.url}
+                                        alt={s.caption || `Screen ${idx + 1}`}
+                                      />
+                                      <small>
+                                        {s.caption || `UI Screen ${idx + 1}`}
+                                      </small>
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
                               {p.note && <p>Review note — {p.note}</p>}
                               {!demo && (
                                 <>
                                   <p>
-                                    Private submission · Untrusted files require
-                                    independent scanning before use.
+                                    Private deliverable · Inspect and scan
+                                    submitted archives in an isolated setup.
                                   </p>
-                                  <a
-                                    className="textlink"
-                                    href={'/api/market?file=' + p.id}
-                                    download
-                                  >
-                                    Download private file
-                                  </a>
+                                  <div className="studioactions">
+                                    <a
+                                      className="textlink"
+                                      href={'/api/market?file=' + p.id}
+                                      download
+                                    >
+                                      Download private file
+                                    </a>
+                                    {p.status === 'Approved' && (
+                                      <Link
+                                        className="textlink"
+                                        href={'/marketplace/' + p.id}
+                                      >
+                                        View public listing →
+                                      </Link>
+                                    )}
+                                  </div>
                                 </>
                               )}
                               {review && !p.mine ? (
@@ -578,7 +1091,8 @@ export default function Studio({ review = false }) {
                                       minLength="3"
                                       maxLength="300"
                                       required
-                                      placeholder="Record your review or explain the changes required"
+                                      defaultValue={p.note || ''}
+                                      placeholder="Confirm UI screenshots match the archive, or explain changes needed"
                                     />
                                   </label>
                                   <div className="studioactions">
@@ -592,6 +1106,13 @@ export default function Studio({ review = false }) {
                                     <button
                                       disabled={busy}
                                       className="btn secondary"
+                                      value="Changes requested"
+                                    >
+                                      Request changes
+                                    </button>
+                                    <button
+                                      disabled={busy}
+                                      className="danger"
                                       value="Rejected"
                                     >
                                       Reject
@@ -605,7 +1126,7 @@ export default function Studio({ review = false }) {
                                   onClick={() => {
                                     if (
                                       confirm(
-                                        'Permanently remove this listing, file and related questions?',
+                                        'Permanently remove this listing, screenshots, file and related questions?',
                                       )
                                     )
                                       run({ action: 'withdraw', id: p.id })
@@ -627,14 +1148,19 @@ export default function Studio({ review = false }) {
                           <Mail />
                           <h3>No requests yet</h3>
                           <p>
-                            Service briefs, enquiries and replies will appear
-                            here.
+                            Buyer product enquiries, service briefs and replies
+                            appear here.
                           </p>
                         </div>
                       )}
                       {requests.map((r) => (
                         <div className="detailsbody" key={r.id}>
-                          <h3>{r.title}</h3>
+                          <h3>
+                            {r.title}{' '}
+                            {r.senderName && (
+                              <small>from @{r.senderName}</small>
+                            )}
+                          </h3>
                           <p>{r.body}</p>
                           {r.answer && <p>Reply — {r.answer}</p>}
                           {r.incoming ? (
@@ -679,6 +1205,87 @@ export default function Studio({ review = false }) {
                       ))}
                     </>
                   )}
+                  {tab === 'Reports' && review && (
+                    <>
+                      {!reports.length && (
+                        <div className="empty">
+                          <Flag size={30} />
+                          <h3>No reports submitted</h3>
+                          <p>
+                            Copyright claims or suspicious listing reports will
+                            appear here.
+                          </p>
+                        </div>
+                      )}
+                      {reports.map((rep) => (
+                        <div className="detailsbody" key={rep.id}>
+                          <div className="offerhead">
+                            <h3>
+                              {rep.productTitle} — {rep.reason}
+                            </h3>
+                            <span
+                              className={
+                                'statuspill ' +
+                                (rep.status === 'Open' ? 'Pending' : 'Approved')
+                              }
+                            >
+                              {rep.status}
+                            </span>
+                          </div>
+                          <p>{rep.details}</p>
+                          {rep.resolutionNote && (
+                            <p>Admin note — {rep.resolutionNote}</p>
+                          )}
+                          {rep.status === 'Open' && !demo && (
+                            <form
+                              className="marketform"
+                              onSubmit={(e) => {
+                                e.preventDefault()
+                                const actionBtn = e.nativeEvent.submitter.value
+                                run({
+                                  action: 'resolve-report',
+                                  id: rep.id,
+                                  status:
+                                    actionBtn === 'dismiss'
+                                      ? 'Dismissed'
+                                      : 'Resolved',
+                                  rejectProduct: actionBtn === 'takedown',
+                                  note: e.target.elements.note.value,
+                                })
+                              }}
+                            >
+                              <label>
+                                Resolution note
+                                <input
+                                  name="note"
+                                  required
+                                  minLength={3}
+                                  maxLength={300}
+                                  placeholder="Record moderation decision"
+                                />
+                              </label>
+                              <div className="studioactions">
+                                <button
+                                  className="danger"
+                                  value="takedown"
+                                  disabled={busy}
+                                >
+                                  Resolve &amp; reject listing
+                                </button>
+                                <button
+                                  className="btn secondary"
+                                  value="dismiss"
+                                  disabled={busy}
+                                >
+                                  Dismiss report
+                                </button>
+                              </div>
+                            </form>
+                          )}
+                        </div>
+                      ))}
+                    </>
+                  )}
                   {tab === 'Account' && (
                     <div className="detailsbody">
                       <h3>@{u.name}</h3>
@@ -687,6 +1294,79 @@ export default function Studio({ review = false }) {
                         Sign-in sessions last up to 12 hours. Each login
                         replaces the previous session.
                       </p>
+                      <Link
+                        className="textlink"
+                        href={'/sellers/' + encodeURIComponent(u.name)}
+                      >
+                        View your public seller storefront →
+                      </Link>
+                      <form
+                        className="marketform"
+                        onSubmit={(e) => {
+                          e.preventDefault()
+                          run({
+                            action: 'profile',
+                            ...Object.fromEntries(new FormData(e.target)),
+                          })
+                        }}
+                      >
+                        <h3>Public seller profile</h3>
+                        <div className="pair">
+                          <label>
+                            Headline
+                            <input
+                              name="headline"
+                              required
+                              minLength={2}
+                              maxLength={80}
+                              defaultValue={u.profile?.headline || ''}
+                              placeholder="Next.js & n8n Automation Creator"
+                            />
+                          </label>
+                          <label>
+                            Skills &amp; stack
+                            <input
+                              name="skills"
+                              maxLength={140}
+                              defaultValue={u.profile?.skills || ''}
+                              placeholder="React, PHP Laravel, n8n, UI Design"
+                            />
+                          </label>
+                        </div>
+                        <div className="pair">
+                          <label>
+                            Portfolio URL (optional)
+                            <input
+                              name="portfolioUrl"
+                              type="url"
+                              maxLength={200}
+                              defaultValue={u.profile?.portfolioUrl || ''}
+                              placeholder="https://portfolio.example.com"
+                            />
+                          </label>
+                          <label>
+                            Direct contact preference (optional)
+                            <input
+                              name="contactNote"
+                              maxLength={160}
+                              defaultValue={u.profile?.contactNote || ''}
+                              placeholder="Waris Messages or WhatsApp +92..."
+                            />
+                          </label>
+                        </div>
+                        <label>
+                          Bio
+                          <textarea
+                            name="bio"
+                            maxLength={400}
+                            defaultValue={u.profile?.bio || ''}
+                            placeholder="Share what kinds of digital products and custom services you deliver."
+                          />
+                        </label>
+                        <button className="btn primary" disabled={busy}>
+                          Save public profile
+                        </button>
+                      </form>
                       {u.admin ? (
                         <Link
                           className="textlink"

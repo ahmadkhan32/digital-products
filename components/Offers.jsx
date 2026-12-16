@@ -14,21 +14,33 @@ import {
   Check,
   Download,
   Send,
+  Palette,
+  Plug,
+  Images,
+  Scale,
+  Search,
+  ExternalLink,
 } from 'lucide-react'
 import { plans, services, money } from '../lib/market'
+
 export const groups = [
   ['Templates', PanelsTopLeft, 'kit'],
   ['Software', CodeXml, 'agent'],
   ['Prompt packs', MessagesSquare, 'prompt'],
   ['AI & automation', Workflow, 'automation'],
 ]
+
 const icons = {
   layout: PanelsTopLeft,
   workflow: Workflow,
   bot: Bot,
   pencil: PenLine,
   mail: Mail,
+  palette: Palette,
+  plug: Plug,
+  code: CodeXml,
 }
+
 export function CategoryStrip() {
   return (
     <div className="strip">
@@ -49,36 +61,42 @@ export function CategoryStrip() {
     </div>
   )
 }
-export function OfferCards({ kind, selected, choose }) {
+
+export function OfferCards({ kind, selected, choose, limit }) {
   const ai = kind === 'ai'
+  const list = ai ? plans : limit ? services.slice(0, limit) : services
   return (
     <div className="offergrid">
-      {(ai ? plans : services).map((o, i) => {
-        const Icon = icons[o.icon],
-          body = (
-            <>
-              <div className="offerhead">
-                <i className={'toolicon ' + ['prompt', 'kit', 'automation'][i]}>
-                  <Icon size={24} />
-                </i>
-                {selected === o.slug ? (
-                  <Check size={21} />
-                ) : (
-                  <ArrowUpRight size={20} />
-                )}
-              </div>
-              <h3>{o.title}</h3>
-              <p>{o.description}</p>
-              <div className="price">
-                {!ai && <small>From </small>}
-                {money(o.price)}{' '}
-                <small>{ai ? ' / ' + o.runs + ' drafts' : ' / project'}</small>
-              </div>
-              <span className="textlink">
-                {ai ? 'Try preview' : 'Build a brief'} <ArrowRight size={16} />
-              </span>
-            </>
-          )
+      {list.map((o, i) => {
+        const Icon = icons[o.icon] || Workflow
+        const body = (
+          <>
+            <div className="offerhead">
+              <i
+                className={
+                  'toolicon ' + ['prompt', 'kit', 'automation'][i % 3]
+                }
+              >
+                <Icon size={24} />
+              </i>
+              {selected === o.slug ? (
+                <Check size={21} />
+              ) : (
+                <ArrowUpRight size={20} />
+              )}
+            </div>
+            <h3>{o.title}</h3>
+            <p>{o.description}</p>
+            <div className="price">
+              {!ai && <small>From </small>}
+              {money(o.price)}{' '}
+              <small>{ai ? ' / ' + o.runs + ' drafts' : ' / project'}</small>
+            </div>
+            <span className="textlink">
+              {ai ? 'Try preview' : 'Build a brief'} <ArrowRight size={16} />
+            </span>
+          </>
+        )
         const cls = 'offer ' + (selected === o.slug ? 'active' : '')
         return choose ? (
           <button
@@ -105,6 +123,7 @@ export function OfferCards({ kind, selected, choose }) {
     </div>
   )
 }
+
 export async function market(payload, query = '') {
   const form = payload instanceof FormData
   const r = await fetch(
@@ -126,6 +145,7 @@ export async function market(payload, query = '') {
   if (!r.ok || result.error) throw Error(result.error || 'Please try again.')
   return result
 }
+
 function SendRequest({ id, body }) {
   const [status, setStatus] = useState('')
   async function send() {
@@ -166,20 +186,23 @@ function SendRequest({ id, body }) {
     </div>
   )
 }
+
 export function Preview({ kind }) {
-  const ai = kind === 'ai',
-    options = ai ? plans : services
-  const [slug, setSlug] = useState(options[0].slug),
-    [input, setInput] = useState(''),
-    [date, setDate] = useState(''),
-    [result, setResult] = useState(''),
-    [error, setError] = useState(''),
-    [busy, setBusy] = useState(false)
-  const offer = options.find((o) => o.slug === slug)
+  const ai = kind === 'ai'
+  const options = ai ? plans : services
+  const [slug, setSlug] = useState(options[0].slug)
+  const [input, setInput] = useState('')
+  const [date, setDate] = useState('')
+  const [result, setResult] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const offer = options.find((o) => o.slug === slug) || options[0]
+
   useEffect(() => {
     const v = new URLSearchParams(location.search).get('offer')
     if (options.some((o) => o.slug === v)) setSlug(v)
   }, [options])
+
   function choose(v) {
     if (busy) return
     setSlug(v)
@@ -190,6 +213,7 @@ export function Preview({ kind }) {
     history.replaceState(null, '', '?offer=' + v + '#preview')
     document.getElementById('preview').scrollIntoView({ behavior: 'smooth' })
   }
+
   async function submit(e) {
     e.preventDefault()
     setError('')
@@ -215,6 +239,7 @@ export function Preview({ kind }) {
       setBusy(false)
     }
   }
+
   return (
     <>
       <OfferCards kind={kind} selected={slug} choose={choose} />
@@ -238,7 +263,7 @@ export function Preview({ kind }) {
               maxLength={600}
               placeholder={
                 offer.example ||
-                'Describe the result you need and the apps you use.'
+                'Describe the result you need, features, and tools you use.'
               }
               value={input}
               onChange={(e) => {
@@ -299,7 +324,7 @@ export function Preview({ kind }) {
               <p>
                 {ai
                   ? 'Interested in the paid plan? Send a request for access when it opens.'
-                  : 'Send this brief to the studio for review. Sign in first and leave out private details.'}
+                  : 'Send this brief to the studio for a custom quote. Sign in first and leave out private details.'}
               </p>
               <SendRequest
                 key={slug + result}
@@ -325,60 +350,257 @@ export function Preview({ kind }) {
     </>
   )
 }
+
 export function Community({ active }) {
-  const [items, setItems] = useState([]),
-    [message, setMessage] = useState(''),
-    [id, setId] = useState(''),
-    [error, setError] = useState('')
+  const [items, setItems] = useState([])
+  const [message, setMessage] = useState('')
+  const [id, setId] = useState('')
+  const [query, setQuery] = useState('')
+  const [compare, setCompare] = useState([])
+  const [showCompare, setShowCompare] = useState(false)
+  const [error, setError] = useState('')
+
   useEffect(() => {
     market(null, '?catalog=1')
       .then((d) => setItems(d.items))
       .catch(() => setError('Creator listings are temporarily unavailable.'))
   }, [])
-  const list = items.filter(
-    (p) => active === 'All products' || p.category === active,
-  )
+
+  const q = query.trim().toLowerCase()
+  const list = items
+    .filter((p) => active === 'All products' || p.category === active)
+    .filter(
+      (p) =>
+        !q ||
+        `${p.title} ${p.description} ${p.subcategory || ''} ${p.techStack || ''}`
+          .toLowerCase()
+          .includes(q),
+    )
+
+  function toggleCompare(pid) {
+    setCompare((prev) =>
+      prev.includes(pid)
+        ? prev.filter((x) => x !== pid)
+        : prev.length < 3
+          ? [...prev, pid]
+          : prev,
+    )
+  }
+
+  const compared = items.filter((p) => compare.includes(p.id))
+
   return (
     <section className="community">
-      <h2>Creator marketplace</h2>
-      {list.map((p) => (
-        <article className="listing" key={p.id}>
-          <span className="tag">{p.category}</span>
-          <h3>{p.title}</h3>
-          <p>{p.description}</p>
-          <strong>{money(p.price)}</strong>
-          <button
-            className="textlink"
-            onClick={() => {
-              setId(id === p.id ? '' : p.id)
-              setMessage('')
-            }}
-          >
-            Ask the seller <ArrowRight size={15} />
-          </button>
-          {id === p.id && (
-            <div className="marketform">
-              <label>
-                Ask about compatibility or a licence
-                <textarea
-                  maxLength="700"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Use at least 10 characters. Leave out private details."
-                />
-              </label>
-              {message.trim().length >= 10 && (
-                <SendRequest id={p.id} body={message} />
+      <div className="sectionhead">
+        <div>
+          <h2>Creator marketplace</h2>
+          <p>
+            Verified seller products with original cover images and UI
+            screenshots.
+          </p>
+        </div>
+        <div className="studioactions">
+          <Link className="btn secondary" href="/requests">
+            Post a product request
+          </Link>
+          <Link className="btn primary" href="/studio">
+            Sell your product <ArrowRight size={16} />
+          </Link>
+        </div>
+      </div>
+
+      {items.length > 0 && (
+        <div className="mpcontrols">
+          <label className="searchfield">
+            <Search size={18} />
+            <input
+              type="search"
+              placeholder="Search seller templates, PHP scripts, n8n workflows…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          {compare.length > 0 && (
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={() => setShowCompare((v) => !v)}
+            >
+              <Scale size={16} />
+              {showCompare ? 'Hide comparison' : `Compare (${compare.length}/3)`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {showCompare && compared.length > 0 && (
+        <div className="comparebox">
+          <table>
+            <thead>
+              <tr>
+                <th>Attribute</th>
+                {compared.map((p) => (
+                  <th key={p.id}>
+                    <Link href={'/marketplace/' + p.id}>{p.title}</Link>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Price</td>
+                {compared.map((p) => (
+                  <td key={p.id}>{money(p.price)}</td>
+                ))}
+              </tr>
+              <tr>
+                <td>Category</td>
+                {compared.map((p) => (
+                  <td key={p.id}>
+                    {p.category}
+                    {p.subcategory ? ` · ${p.subcategory}` : ''}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td>Tech stack</td>
+                {compared.map((p) => (
+                  <td key={p.id}>{p.techStack || 'Standard files'}</td>
+                ))}
+              </tr>
+              <tr>
+                <td>Licence</td>
+                {compared.map((p) => (
+                  <td key={p.id}>{p.license}</td>
+                ))}
+              </tr>
+              <tr>
+                <td>UI Gallery</td>
+                {compared.map((p) => (
+                  <td key={p.id}>{p.screenshots?.length || 0} screenshots</td>
+                ))}
+              </tr>
+              <tr>
+                <td>Seller</td>
+                {compared.map((p) => (
+                  <td key={p.id}>@{p.seller?.name}</td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="mpgrid">
+        {list.map((p) => (
+          <article className="listingcard" key={p.id}>
+            <Link href={'/marketplace/' + p.id} className="listingmedia">
+              {p.coverUrl ? (
+                <img src={p.coverUrl} alt={p.title} />
+              ) : (
+                <div className="art paper software">
+                  <div>
+                    <CodeXml />
+                    <b>{p.category}</b>
+                  </div>
+                </div>
+              )}
+              {p.screenshots?.length > 0 && (
+                <span className="shotbadge">
+                  <Images size={13} /> {p.screenshots.length} UI screens
+                </span>
+              )}
+            </Link>
+            <div className="listingbody">
+              <div className="tagrow">
+                <span className="tag">{p.category}</span>
+                {p.subcategory && (
+                  <span className="tag neutral">{p.subcategory}</span>
+                )}
+              </div>
+              <h3>
+                <Link href={'/marketplace/' + p.id}>{p.title}</Link>
+              </h3>
+              <p>{p.problemSolved || p.description}</p>
+              {p.screenshots?.length > 0 && (
+                <div className="miniStrip">
+                  {p.screenshots.slice(0, 4).map((s, idx) => (
+                    <img
+                      key={s.id || idx}
+                      src={s.url}
+                      alt={s.caption || 'UI screenshot'}
+                    />
+                  ))}
+                </div>
+              )}
+              <div className="listingmeta">
+                <strong>{money(p.price)}</strong>
+                <Link
+                  className="sellerlink"
+                  href={'/sellers/' + encodeURIComponent(p.seller?.name || '')}
+                >
+                  by @{p.seller?.name}
+                </Link>
+              </div>
+              <div className="listingactions">
+                <Link className="btn primary" href={'/marketplace/' + p.id}>
+                  View UI &amp; details <ArrowRight size={15} />
+                </Link>
+                {p.liveDemoUrl && (
+                  <a
+                    className="btn secondary"
+                    href={p.liveDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                  >
+                    Demo <ExternalLink size={14} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="textlink"
+                  onClick={() => {
+                    setId(id === p.id ? '' : p.id)
+                    setMessage('')
+                  }}
+                >
+                  Quick message
+                </button>
+                <label className="comparecheck">
+                  <input
+                    type="checkbox"
+                    checked={compare.includes(p.id)}
+                    onChange={() => toggleCompare(p.id)}
+                  />
+                  Compare
+                </label>
+              </div>
+              {id === p.id && (
+                <div className="marketform">
+                  <label>
+                    Ask @{p.seller?.name} about compatibility or a licence
+                    <textarea
+                      maxLength="700"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Use at least 10 characters. Leave out private details."
+                    />
+                  </label>
+                  {message.trim().length >= 10 && (
+                    <SendRequest id={p.id} body={message} />
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </article>
-      ))}
-      <p>
+          </article>
+        ))}
+      </div>
+
+      <p className="communityfoot">
         {error ||
           (!list.length
-            ? 'No reviewed listings in this selection yet. '
-            : 'Creator offers are enquiry-only. ')}
+            ? 'No reviewed seller listings in this selection yet. '
+            : 'Creator listings are direct B2C/C2C inquiries. ')}
         <Link className="textlink" href="/studio">
           Submit your product <ArrowRight size={16} />
         </Link>

@@ -78,14 +78,61 @@ switch ($request['tool']) {
         $description = field($input, 'description');
         $category = field($input, 'category');
         $price = $input['price'] ?? null;
-        if (strlen($title) < 4 || strlen($title) > 80 || strlen($description) < 24 || strlen($description) > 650) {
-            respond(422, ['error' => 'Use 4–80 bytes for the title and 24–650 for the description.']);
+        if (strlen($title) < 4 || strlen($title) > 80 || strlen($description) < 24 || strlen($description) > 1000) {
+            respond(422, ['error' => 'Use 4–80 bytes for the title and 24–1000 for the description.']);
         }
         if (!in_array($category, ['Templates', 'Software', 'Prompt packs', 'AI & automation'], true) ||
-            !is_int($price) || $price < 0 || $price > 100000 || ($input['rights'] ?? false) !== true) {
-            respond(422, ['error' => 'Choose a category, confirm ownership and enter a whole PKR price between 0 and 100,000.']);
+            !is_int($price) || $price < 0 || $price > 500000 || ($input['rights'] ?? false) !== true) {
+            respond(422, ['error' => 'Choose a category, confirm ownership and enter a whole PKR price between 0 and 500,000.']);
         }
-        respond(200, ['product' => compact('title','description','category','price')]);
+        $subcategory = is_string($input['subcategory'] ?? null) ? trim($input['subcategory']) : '';
+        if ($subcategory !== '' && strlen($subcategory) > 60) {
+            respond(422, ['error' => 'Subcategory must be 60 characters or fewer.']);
+        }
+        $license = is_string($input['license'] ?? null) && trim($input['license']) !== ''
+            ? trim($input['license'])
+            : 'Commercial (single project)';
+        $allowedLicenses = [
+            'Commercial (single project)',
+            'Extended (multi-client)',
+            'MIT / Open source',
+            'Personal use',
+        ];
+        if (!in_array($license, $allowedLicenses, true)) {
+            respond(422, ['error' => 'Choose a valid licence option.']);
+        }
+        $techStack = is_string($input['techStack'] ?? null) ? trim($input['techStack']) : '';
+        if (strlen($techStack) > 120) {
+            respond(422, ['error' => 'Tech stack must be 120 characters or fewer.']);
+        }
+        $problemSolved = is_string($input['problemSolved'] ?? null) ? trim($input['problemSolved']) : '';
+        if (strlen($problemSolved) > 300) {
+            respond(422, ['error' => 'Problem summary must be 300 characters or fewer.']);
+        }
+        $installNotes = is_string($input['installNotes'] ?? null) ? trim($input['installNotes']) : '';
+        if (strlen($installNotes) > 400) {
+            respond(422, ['error' => 'Installation requirements must be 400 characters or fewer.']);
+        }
+        $liveDemoUrl = is_string($input['liveDemoUrl'] ?? null) ? trim($input['liveDemoUrl']) : '';
+        if ($liveDemoUrl !== '') {
+            if (strlen($liveDemoUrl) > 200 || !preg_match('/^https?:\/\/[a-z0-9.-]+/i', $liveDemoUrl)) {
+                respond(422, ['error' => 'Enter a valid http:// or https:// live demo URL.']);
+            }
+        }
+        respond(200, [
+            'product' => compact(
+                'title',
+                'description',
+                'category',
+                'subcategory',
+                'price',
+                'license',
+                'techStack',
+                'problemSolved',
+                'installNotes',
+                'liveDemoUrl'
+            ),
+        ]);
         break;
     case 'plan-preview':
         $brief = field($input, 'brief');
@@ -103,7 +150,15 @@ switch ($request['tool']) {
         }
         break;
     case 'service-brief':
-        $services = ['template' => 'Template setup', 'workflow' => 'n8n automation', 'agent' => 'AI agent setup'];
+        $services = [
+            'template' => 'Website & Template Setup',
+            'workflow' => 'Business & n8n Automation',
+            'agent' => 'AI Chatbot & Agent Setup',
+            'ui-ux-design' => 'UI/UX Design & Figma Kit',
+            'api-integration' => 'API & Webhook Integration',
+            'software-customization' => 'PHP & Software Customization',
+            'wordpress-dev' => 'WordPress & Plugin Development',
+        ];
         $service = $services[field($input, 'service')] ?? null;
         if (!$service) respond(422, ['error' => 'Choose a service.']);
         $goal = field($input, 'goal');

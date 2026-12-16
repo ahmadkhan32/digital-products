@@ -14,15 +14,19 @@ All eight editorial downloads in this edition are free. A possible paid edition 
 
 | Section | What visitors can do |
 | --- | --- |
-| Digital products | Filter eight editorial downloads and approved listings across templates, software, prompts and AI automation. |
+| Digital products | Filter eight editorial downloads and approved multi-vendor listings with cover photos, UI screenshot galleries and side-by-side comparison. |
+| Product requests | Post custom software or automation requirements with a PKR budget on `/requests` and compare creator proposals. |
+| Services | Choose from six setup, UI/UX, API, automation and PHP customization services and generate a quote brief. |
 | Free tools | Try six PHP tools for prompts, agent instructions, triage, workflow planning, time savings and API costs. |
 | AI agents | Learn a draft-only workflow, test English routing rules and download practice files. |
-| Blog | Explore ten worked guides with links to the relevant download and tool. |
+| Blog | Explore twelve worked guides with links to the relevant download and tool. |
 | Search and saved items | Find content across the site and store bookmarks in this browser. |
 
-## Marketplace pilot
+## Marketplace 2.0 pilot
 
-- Open [Seller studio](https://digital-products-website-teal.vercel.app/studio) for username signup and uploads. Demo routes `/studio?demo=1` and `/admin?demo=1` use sample records in page memory only.
+- Open [Seller studio](https://digital-products-website-teal.vercel.app/studio) for username signup, public seller profile settings, and product submissions with **1 mandatory original cover photo + 3–5 UI/design screenshots**. Demo routes `/studio?demo=1` and `/admin?demo=1` use sample records in page memory only.
+- Approved creator listings appear on `/library` with full detail galleries at `/marketplace/[id]` and public storefronts at `/sellers/[handle]`. Visitors can compare up to 3 products, send direct enquiries, or submit copyright/scam reports to Admin review.
+- [SRS v2.0 specification](docs/SRS-v2.md) and [Pilot requirements and code map](docs/requirements.md) document functional requirements, media gating, moderation, and scaling gates.
 - Real roles are enforced in the Node.js marketplace API. Set **WARIS_ADMIN_ID** to the intended operator’s own ID from **Seller studio → Account**, using Vercel Production environment settings, then redeploy. Do not assign an ID supplied by another person. The first signup gets ordinary seller permissions.
 - Production requires a private Vercel Blob store and **BLOB_READ_WRITE_TOKEN**. Keep all credentials in the platform settings. The local adapter uses `.waris-dev` only when WARIS_LOCAL=1 outside Vercel. Its default origin is http://127.0.0.1:3000. Set WARIS_LOCAL_ORIGIN for another local origin. Keep PHP on localhost and serve only the API.
 - Google sign-in requires **GOOGLE_CLIENT_ID** from a Google web OAuth client with the exact production JavaScript origin. Redeploy after configuration. Google and password accounts remain separate. The server verifies a signed ID token before creating a session.
