@@ -59,6 +59,22 @@ for (const t of tools) {
   assert.equal(r.status, 200, t.slug)
   assert((await r.json()).result.includes(expected[t.slug]), t.slug)
 }
+for (const plan of ['reply', 'proposal', 'flow']) {
+  const brief = 'A fictional briefing for a café'
+  const preview = await post('plan-preview', { plan, brief })
+  assert.equal(preview.status, 200, plan)
+  assert((await preview.json()).result.includes(brief), plan)
+}
+for (const service of ['template', 'workflow', 'agent']) {
+  const goal = 'Create a sample project'
+  const brief = await post('service-brief', {
+    service,
+    goal,
+    date: 'Next week',
+  })
+  assert.equal(brief.status, 200, service)
+  assert((await brief.json()).result.includes(goal), service)
+}
 assert.equal((await fetchPath(api)).status, 405)
 assert.equal((await post('inbox-simulator', { message: ' ' })).status, 422)
 assert.equal((await post('unknown', {})).status, 404)
@@ -78,5 +94,5 @@ console.log(
   resources.length,
   'downloads,',
   tools.length,
-  'tools, keyword paths and validation.',
+  'tools, 3 plan previews, 3 service briefs, keyword paths and validation.',
 )

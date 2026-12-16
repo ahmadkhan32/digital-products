@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+ini_set("display_errors", "0");
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -93,7 +94,7 @@ switch ($request['tool']) {
                 $result = "Project request\n$brief\n\nDeliverables\n1. A first draft based on approved content\n2. A review copy with feedback recorded\n3. Final files after sign-off\n\nBefore quoting\nWho supplies the source material? Which formats and date are essential? How many revisions should the estimate cover?";
                 break;
             case 'reply':
-                $result = "Thanks for your request. I’ve noted the following.\n\n“$brief”\n\nI’ll check the agreed scope and the impact on timing. Which part is most important for the first delivery? I’ll send any changes to the estimate for your approval before starting.";
+                $result = "Thanks for your request. I’ve noted the following.\n\n“{$brief}”\n\nI’ll check the agreed scope and the impact on timing. Which part is most important for the first delivery? I’ll send any changes to the estimate for your approval before starting.";
                 break;
             case 'flow':
                 $result = "Goal\n$brief\n\n01  Capture a new record and assign a unique ID.\n02  Skip repeated IDs and flag missing fields.\n03  Prepare a draft of the requested output.\n04  Ask the project owner to review before sending.\n05  Test with one duplicate and one incomplete record.";
