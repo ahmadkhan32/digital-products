@@ -1,0 +1,23 @@
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/manrope'
+import './style.css'
+import { Header, Footer } from '../components/Chrome'
+import { origin } from '../lib/meta'
+export const metadata = {
+  metadataBase: new URL(origin),
+  title: { default: 'Waris Digital Hub', template: '%s | Waris Digital Hub' },
+}
+export default function Layout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <a href="#main" className="skip">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  )
+}
