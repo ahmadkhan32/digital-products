@@ -26,7 +26,6 @@ function wdh_purchase_box($p,$x){
             <p class="wh-note">One-time payment · <?php echo esc_html(implode(' or ',array_values($methods))); ?>. Review your full cart at checkout.</p>
         </form>
         <?php else: ?><p class="wh-status">Checkout is paused. Contact the store for availability.</p><?php endif; ?>
-    <?php elseif($x['download']):echo wdh_btn($x['download'],'Download free','fill'); ?>
     <?php elseif($x['state']==='preview'): ?><p class="wh-status">Preview only · <?php echo esc_html(wp_strip_all_tags($p->get_price_html())); ?></p>
     <?php else: ?><p class="wh-status">Sales are paused for this product.</p><?php endif; ?>
     </section>

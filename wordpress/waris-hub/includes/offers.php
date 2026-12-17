@@ -18,7 +18,7 @@ function wdh_plans($p){
     return $plans;
 }
 function wdh_store_name(){
-    return wp_strip_all_tags(get_bloginfo('name')) ?: 'Waris Digital Hub';
+    return wp_strip_all_tags(get_bloginfo('name')) ?: 'Urbannexcart';
 }
 function wdh_contact($p){
     $name=$p->get_meta('_wdh_public_name');
@@ -80,7 +80,7 @@ function wdh_read_offer($admin=false){
     return $d;
 }
 add_action('add_meta_boxes_product',function($post){
-    add_meta_box('wdh_release','Waris release and pricing',function($post){
+    add_meta_box('wdh_release','Urbannexcart release and pricing',function($post){
         $p=wc_get_product($post->ID);
         if(!$p || !current_user_can('manage_woocommerce'))return;
         $src=wdh_source($p);
@@ -88,13 +88,13 @@ add_action('add_meta_boxes_product',function($post){
         wp_nonce_field('wdh_approve_'.$post->ID,'wdh_approval');
         echo '<style>#wdh_release fieldset{padding:15px;border:1px solid #ccd0d4;margin:15px 0}#wdh_release legend,#wdh_release summary{font-weight:bold}#wdh_release label{display:block;margin:10px 0}#wdh_release input:not([type=checkbox]){display:block;width:100%}#wdh_release summary{cursor:pointer;padding:10px 0}</style>';
         if(!$p->get_meta('_wdh_source')&&!$p->get_meta('_wdh_seller')){
-            echo '<p><label><input name="wh_manage" type="checkbox" value="yes" '.checked($p->get_meta('_wdh_managed'),'yes',false).'> List this simple downloadable product in Waris</label></p><label>Waris category <select name="wh_category">';
+            echo '<p><label><input name="wh_manage" type="checkbox" value="yes" '.checked($p->get_meta('_wdh_managed'),'yes',false).'> List this simple downloadable product in Urbannexcart</label></p><label>Urbannexcart category <select name="wh_category">';
             foreach(wdh_tags() as $cat)echo '<option '.selected($p->get_meta('_wdh_category'),$cat,false).'>'.esc_html($cat).'</option>';
             echo '</select></label>';
         }
         if($p->get_meta('_wdh_seller'))echo '<p>Seller account #'.absint($p->get_meta('_wdh_seller')).'</p>';
         echo '<p>Clear both public contact fields to use the store contact. Review consent before publication.</p>'.wdh_offer_fields($p,true);
-        if($locked)echo '<p>This free file or AI credit preview cannot be sold. Create a separate paid edition.</p>';
+        if($locked)echo '<p>This sample project or AI credit preview cannot be sold. Create a separate paid edition.</p>';
         else echo '<p>Check files, rights, contact details and pricing. Set Simple, Virtual and Downloadable, attach the protected release and enter a price. Replace any sample claims before publishing.</p><label><input type="checkbox" name="wdh_approved" value="yes" '.checked($p->get_meta('_wdh_approved'),'yes',false).'> Approve for download sales</label>';
     },'product','normal','default');
 });

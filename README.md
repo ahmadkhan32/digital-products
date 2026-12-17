@@ -1,107 +1,31 @@
-# Waris Digital Hub
+# Urbannexcart
 
-A Next.js and React marketplace pilot for freelance client work, with a PHP workbench, downloadable products, and original blog guides. The public demo is designed for the existing digital-products-website-teal Vercel project.
+[Marketplace](https://digital-products-website-teal.vercel.app/store) · [Tech blog](https://digital-products-website-teal.vercel.app/blog) · [Seller studio](https://digital-products-website-teal.vercel.app/studio) · [Orders](https://digital-products-website-teal.vercel.app/orders)
 
-## Store release 2.0
+This repository contains a Next.js storefront with a PHP workbench, plus a separate WordPress edition. The two editions do not share users, orders or payment credentials. Existing internal names, the domain and database identifiers are preserved for upgrades. The [previous release notes](docs/previous-release.md) and historical specifications do not describe current payment access.
 
-The [WordPress installation guide](wordpress/waris-hub/README.md) and [implementation report](wordpress/waris-hub/docs/Waris-Implementation-Report.pdf) cover seller contacts, licence plans, Safepay, bank transfers and private review of receipts. The installer at the stable link below contains the full 2.0 package. WordPress must run on a separate PHP host with WooCommerce. Set WARIS_WP_URL to that site's HTTPS root after configuring the store. Vercel shows the public plans and seller contact from its catalogue. The customer chooses a plan on WordPress. Orders, uploads, banking details and credentials stay on the WordPress site. Until connected, the Ledgerleaf plan comparison is illustrative.
+## Vercel setup
 
-The [storefront](https://digital-products-website-teal.vercel.app/store) is linked from the homepage, main navigation and footer. The existing home, creator library, orders, account, request board, Seller Studio and PHP tools remain available. This revision incorporates the deployed marketplace updates that previously existed only on Vercel.
+1. Deploy the repository root with Node 22 and the included vercel.json. Keep a private Blob store connected through BLOB_READ_WRITE_TOKEN. Keep the production origin in lib/meta.js aligned with the customer domain. Never commit credentials, customer records, receipts or paid archives.
+2. Register the store owner at /studio. Copy the Account ID in the account panel. Set URBANNEXCART_ADMIN_ID in Vercel Production environment variables and redeploy. This is a single trusted reviewer account. Never promote an unknown account. WARIS_ADMIN_ID remains supported as a fallback.
+3. Use a separate account for each seller. Add a business WhatsApp number in international digits, consent to publication, and submit a private project ZIP up to 2 MB, a cover, 3–5 screenshots and a public HTTPS demo. Keep the combined request under 4 MB. Publish a separate demo with no source or archive links.
+4. The seller enters a bank account, a Stripe Payment Link matching the exact base PKR price, or both. An optional ZIP plus setup plan uses bank transfer. Hosted links must be fixed-price, with one item and no quantity changes. Check merchant eligibility, currency and live status with your provider.
+5. In /admin, check rights, files, demo, prices, payment recipient, refund policy and seller identity. Only check WhatsApp verification after establishing control of the number. Changed numbers need a new review. Sellers cannot approve their own submissions.
+6. On an approved listing, the buyer signs in, selects a plan, pays the seller directly and uploads a redacted receipt under /orders. A seller can request corrections. Only confirm after matching the transaction in the actual bank or merchant account. Links do not use automated webhooks. The buyer can then download the exact purchased ZIP. There is no platform escrow or automatic refund handling.
+7. This is a small-store deployment with a private, version-checked JSON manifest. It is capped at 250 products, 10 per seller and 2,000 orders. Resolve disputes, backups, account recovery, refunds and retention with an operator before scaling. The public catalog contains 16 preview projects until sellers are approved. Previously distributed public examples remain public in Git history. Use new private releases for sales.
 
-| Location | Purpose |
-| --- | --- |
-| [wordpress/Waris-Hub-WordPress.zip](wordpress/Waris-Hub-WordPress.zip) | Install this plugin on WordPress after WooCommerce. The theme is bundled. |
-| [wordpress/WP-Foundation-Waris.zip](wordpress/WP-Foundation-Waris.zip) | Standalone block theme for manual installation |
-| [wordpress/waris-hub](wordpress/waris-hub) and [wordpress/wp-foundation](wordpress/wp-foundation) | Editable plugin and theme sources |
-| [docs/Store-SRS.md](docs/Store-SRS.md) | Requirements and installation report captured before this deployment |
-| [app/store](app/store) and [app/api/waris-catalog](app/api/waris-catalog) | Next.js storefront and public Node catalogue endpoint |
-| [vite-store](vite-store) | Optional Vite entry using the same React components and product data |
+Optional NEXT_PUBLIC_BUSINESS_WHATSAPP adds a public contact to first-party previews. Enter only a business number the owner has authorized for publication. Each approved seller uses their own consented and verified number instead. No real number is bundled.
 
-Run npm ci, npm test, npm run build and npm start from the repository root using Node 22.14 or later in the 22.x line. For the separate Vite entry, run npm install and npm run dev under vite-store. A static Vite production host needs a same-origin /api/waris-catalog route. The main Vercel deployment uses Next.js.
+## Editorial advertising
 
-With WARIS_WP_URL unset, the store shows the ten free resources and six sample offers. Payments and credit grants are disabled for those previews. Once the WordPress site and gateway have been verified in staging, set WARIS_WP_URL on the server to the HTTPS WordPress site root, without wp-json, and redeploy. The live store then reads /wp-json/waris/v1/catalog and directs shoppers to the relevant WooCommerce products. If the configured feed fails, the store reports an error. Keep gateway credentials on the WordPress host. Publish seller numbers only with explicit permission.
+The ad component is rendered only on /blog/[slug] articles. It stays inactive when configuration is absent. Set ADSENSE_CLIENT to your approved ca-pub identifier and ADSENSE_SLOT to a numeric responsive display unit ID, then redeploy. Confirm ads.txt on the deployed domain. Turn off Auto ads and configure an appropriate consent management platform for your audience before launch. The article opt-in is a loading control. It does not replace a required certified consent solution. No ad unit runs in the marketplace, workbench, accounts, receipts or checkout.
 
-WordPress accounts and payments remain separate from the earlier Vercel demonstration orders. The optional /account backend requires NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and WARIS_DASHBOARD_URL. Never expose service-role or merchant keys to the frontend.
+## WordPress edition
 
-## Earlier project overview
+Install [Urbannexcart-WordPress-3.0.zip](wordpress/Urbannexcart-WordPress-3.0.zip) under Plugins on a WordPress site with WooCommerce. The theme, optional Safepay extension, English [report](wordpress/waris-hub/docs/Urbannexcart-Report.pdf), [setup guide](wordpress/waris-hub/README.md) and [optional daily reporting SQL](wordpress/waris-hub/docs/supabase.sql) are in one upload. The store administrator manages WooCommerce payment confirmation and file release. The WordPress edition does not run on Vercel.
 
-## Preview
+WARIS_WP_URL is optional. Setting it to the HTTPS WordPress base URL replaces the sample catalog with validated WordPress listings. WordPress purchases finish on that store. Vercel seller listings and orders remain independent.
 
-![Waris Digital Hub homepage on desktop](docs/demo.webp)
+## Verification
 
-## Product direction
-
-Focus on **AI automation for freelancers and small studios**. Visitors can start with a client task, try a free calculator or simulation, and download a reusable file. The first product to test is the **n8n Workflow Starter Kit**. The two practice workflows use manual triggers and fictional records. Neither requires a model, email access or paid integration. The companion guide covers expected outputs and a failure case.
-
-All ten editorial downloads in this edition are free. A possible paid edition could bundle an onboarding workflow, a checked client brief, a revision tracker and an agent testing worksheet. Validate it with a few real client projects before selling it. Demo checkout does not collect real payments or provision access.
-
-| Section | What visitors can do |
-| --- | --- |
-| Digital products | Filter ten starter downloads across 5 categories (`Templates`, `Software`, `Prompt packs`, `AI & automation`, `UI/UX Design`), try interactive Try-Before-You-Buy demos, use the PHP solution recommender, and browse approved creator listings with UI screenshot galleries and side-by-side comparison. |
-| Product requests | Post custom software or automation requirements with a PKR budget on `/requests` and compare creator proposals. |
-| Services | Choose from seven setup, UI/UX, API, automation, WordPress and PHP customization services and generate a quote brief. |
-| Free tools | Try six PHP tools for prompts, agent instructions, triage, workflow planning, time savings and API costs. |
-| AI agents | Learn a draft-only workflow, test English routing rules and download practice files. |
-| Blog | Explore twelve worked guides with links to the relevant download and tool. |
-| Search and saved items | Find content across the site and store bookmarks in this browser. |
-
-## Marketplace 2.0 pilot
-
-- Open [Seller studio](https://digital-products-website-teal.vercel.app/studio) for username signup, public seller profile settings, and product submissions with **1 mandatory original cover photo + 3–5 UI/design screenshots**. Demo routes `/studio?demo=1` and `/admin?demo=1` use sample records in page memory only.
-- Approved creator listings appear on `/library` with full detail galleries at `/marketplace/[id]` and public storefronts at `/sellers/[handle]`. Visitors can compare up to 3 products, send direct enquiries, or submit copyright/scam reports to Admin review.
-- [SRS v2.0 specification](docs/SRS-v2.md) and [Pilot requirements and code map](docs/requirements.md) document functional requirements, media gating, moderation, and scaling gates.
-- Real roles are enforced in the Node.js marketplace API. Set **WARIS_ADMIN_ID** to the intended operator’s own ID from **Seller studio → Account**, using Vercel Production environment settings, then redeploy. Do not assign an ID supplied by another person. The first signup gets ordinary seller permissions.
-- Production requires a private Vercel Blob store and **BLOB_READ_WRITE_TOKEN**. Keep all credentials in the platform settings. The local adapter uses `.waris-dev` only when WARIS_LOCAL=1 outside Vercel. Its default origin is http://127.0.0.1:3000. Set WARIS_LOCAL_ORIGIN for another local origin. Keep PHP on localhost and serve only the API.
-- Google sign-in requires **GOOGLE_CLIENT_ID** from a Google web OAuth client with the exact production JavaScript origin. Redeploy after configuration. Google and password accounts remain separate. The server verifies a signed ID token before creating a session.
-- **/services** generates a PHP brief with signed-in requests and replies. **/ai-tools** demonstrates proposed PKR prices and deterministic templates. No checkout, AI inference, paid credits or seller payouts are active.
-- [Pilot requirements and code map](docs/requirements.md) covers storage limits, review, risks and launch gates. The marketplace uses one private manifest with conditional writes for a small pilot. Rate limiting is per process. Before opening to scale add shared abuse controls, strong recovery, a database, independent malware scanning, backups and audit history.
-- Run `node tests/market.mjs http://127.0.0.1:3000` against a disposable local setup. It creates and removes a temporary test user and listing. Use `tests/check.mjs` for the public routes.
-
-## Search strategy
-
-[Download the keyword map](docs/keywords.csv) for 30 page topics with two queries each. These are editorial suggestions. Volume, CPC, traffic and keyword difficulty have not been measured.
-
-Prioritize a coherent journey. Start with the guide for a first n8n inbox workflow, then the simulator, then the downloadable workflow kit. Review live search queries in Search Console after indexing. Improve the examples when several people ask the same question. Avoid publishing duplicate pages for small variations in wording.
-
-## AdSense preparation
-
-Google reviews the submitted site and publisher. It asks for original, relevant content, policy compliance, and easy navigation. The demo includes worked examples, useful tools, About, Contact, Privacy, canonical URLs, robots.txt, and a sitemap. It does not contain an ad script or a fabricated publisher ID. Approval is Google's decision.
-
-Before applying, verify the production URL, replace illustrative examples with additional first-hand case studies where possible, and confirm the contact channel and privacy disclosures reflect your operation. Verify ownership through your own AdSense account. If ads are enabled later, update disclosures and configure the applicable consent requirements before serving them. Use the actual publisher ID supplied by your account.
-
-- [AdSense eligibility](https://support.google.com/adsense/answer/9724)
-- [Getting pages ready](https://support.google.com/adsense/answer/7299563)
-- [Site ownership](https://support.google.com/adsense/answer/91205)
-
-## Run locally
-
-Use Node.js 22, npm, and PHP 8.2 or later. The local pilot stores test accounts in a private working directory. Use fictional data.
-
-1. Run `npm ci`.
-2. In one terminal, run `npm run php:dev`.
-3. In another terminal, run `WARIS_LOCAL=1 npm run dev`.
-4. Open http://127.0.0.1:3000 and choose **Free tools**. The development server forwards workbench requests to PHP on port 8081.
-
-For a production frontend build use `npm run build`. For a local end-to-end production build, start the PHP server and run `LOCAL_PHP=1 npm run build`, then `WARIS_LOCAL=1 LOCAL_PHP=1 npm start`. The local rewrite is embedded at build time. Omit LOCAL_PHP on Vercel.
-
-## Vercel deployment
-
-Connect the existing Vercel project's Git settings to **ahmadkhan32/digital-products** with **main** as its production branch. Use the repository root, Next.js preset, npm, and Node.js 22. The committed Vercel configuration sets the build and output directory. The PHP endpoint uses the pinned community runtime vercel-php 0.9.0. Its upstream repository is archived. The endpoint also works on a standard PHP host, which would require routing the frontend's API URL there.
-
-The GitHub repository and the production domain must be connected in the same Vercel project. A push alone does not confirm deployment. After deployment check the production homepage for “Work smarter. Automate more.” Open the calculator and use its worked example. The expected output is 75 minutes per week and 2 weeks to break even. Open the featured kit ZIP and confirm the four files below are present. Check /sitemap.xml for the canonical production origin.
-
-## Editing the site
-
-- Change catalog items and form definitions in `lib/catalog.js`.
-- Edit guides and worked examples in `lib/guides.js` and `lib/automation.js` or `lib/seller-guides.js`.
-- Replace download files under `public/downloads/`. The kit ZIP contains intake.md, brief-prompt.md, kickoff.md, and first-week.csv.
-- Edit PHP validation and tool output in `api/workbench.php`.
-- Change the production origin in `lib/meta.js` if the domain changes.
-- Update the public contact channel and privacy page when the operator or data use changes.
-
-The workbench produces rule-based drafts, simulations and calculations. It does not connect to a mailbox, send emails, or call a language model. The agent playbook explains how to test a human-reviewed workflow.
-
-
-## QA
-
-Run `node tests/check.mjs http://127.0.0.1:3000` against the local production frontend with the PHP server running. The script checks canonical URLs, example tool output, API errors and download availability. You can also supply the deployed origin to check the published site.
+Run npm ci, npm test and npm run build. For a disposable local marketplace use WARIS_LOCAL=1 and build with LOCAL_PHP=1. Run npm run php:dev alongside npm start and use http://127.0.0.1:3000. The tests/check.mjs script checks the sitemap, tools, PHP and the retired file paths. Run node tests/market.mjs only against a disposable local store. Tests use synthetic data. Live checkout and ad serving depend on your merchant and publisher setup.

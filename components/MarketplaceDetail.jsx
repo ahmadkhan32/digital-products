@@ -12,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { market } from './Offers'
+import { Checkout } from './Purchase'
 import ProductGallery from './ProductGallery'
 import { money } from '../lib/market'
 
@@ -159,7 +160,7 @@ export default function MarketplaceDetail({ id }) {
               </div>
               <div>
                 <small>Support</small>
-                <b>{product.supportPeriod || '14 days via Waris messages'}</b>
+                <b>{product.supportPeriod || '14 days via Urbannexcart messages'}</b>
               </div>
               <div>
                 <small>UI gallery</small>
@@ -211,14 +212,15 @@ export default function MarketplaceDetail({ id }) {
             </Link>
           </div>
 
+          {status==="Approved"&&<Checkout product={product} key={product.id}/>}
           <div className="sidecard">
             <span className="micro">DIRECT B2C ENQUIRY</span>
             <h3>Contact seller or request customization</h3>
             <p>
-              Ask about setup, custom features or direct payment arrangement.
-              Waris Digital Hub does not collect payments or hold escrow.
+              Ask about setup, custom features or delivery.
+              Urbannexcart does not collect payments or hold escrow.
             </p>
-            {product.whatsapp&&<div className="stage-links"><small>WhatsApp opens outside Waris. Review your draft before sending. Keep receipts and payment details private.</small><a rel="noreferrer" target="_blank" href={'https://wa.me/'+product.whatsapp+'?text='+encodeURIComponent('Hi, can you quote for customizing '+product.title+'?')}>Open WhatsApp draft ↗</a></div>}
+            {product.whatsapp&&<div className="stage-links"><small>WhatsApp opens outside Urbannexcart. Review your draft before sending. Keep receipts and payment details private.</small><a rel="noreferrer" target="_blank" href={'https://wa.me/'+product.whatsapp+'?text='+encodeURIComponent('Hi, can you quote for customizing '+product.title+'?')}>Open WhatsApp draft ↗</a></div>}
             {inquiryState === 'Sent' ? (
               <p role="status">
                 Message sent!{' '}

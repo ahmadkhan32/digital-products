@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+
 
 const base = process.argv[2] || 'http://127.0.0.1:3000'
 const endpoint = base + '/api/market'
@@ -43,9 +43,7 @@ const a = client()
 const b = client()
 const anon = client()
 
-const data = readFileSync(
-  new URL('../public/downloads/quote-calculator.zip', import.meta.url),
-)
+const data = Buffer.from('UEsDBBQAAAAAAHMXkl0i7NMcCQAAAAkAAAALAAAAZXhhbXBsZS50eHRUZXN0IG9ubHlQSwECFAMUAAAAAABzF5JdIuzTHAkAAAAJAAAACwAAAAAAAAAAAAAAgAEAAAAAZXhhbXBsZS50eHRQSwUGAAAAAAEAAQA5AAAAMgAAAAAA','base64')
 const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',
@@ -57,6 +55,7 @@ function form(valid = true, shotsCount = 3) {
     title: 'QA spreadsheet utility',
     category: 'Software',
     subcategory: 'Utilities & Calculators',
+    bank:'Test Bank',holder:'Test Seller',account:'123456789',
     price: '499',
     license: 'Commercial (single project)',
     techStack: 'HTML, JavaScript',

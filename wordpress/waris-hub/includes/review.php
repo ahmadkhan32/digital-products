@@ -2,7 +2,7 @@
 defined('ABSPATH') || exit;
 add_action('admin_menu',function(){
     add_submenu_page('waris-hub','Bank transfer reviews','Payment slips','manage_woocommerce','wdh-slips','wdh_reviews');
-    add_submenu_page('woocommerce','Bank transfer reviews','Waris payment slips','manage_woocommerce','wdh-slips','wdh_reviews');
+    add_submenu_page('woocommerce','Bank transfer reviews','Urbannexcart payment slips','manage_woocommerce','wdh-slips','wdh_reviews');
 },20);
 function wdh_review_url($id=0){
     return admin_url('admin.php?page=wdh-slips'.($id?'&order_id='.absint($id):''));

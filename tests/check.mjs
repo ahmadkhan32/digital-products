@@ -30,11 +30,8 @@ for (const line of readFileSync(
 }
 for (const r of resources) {
   const file = await fetchPath('/downloads/' + r.file)
-  assert(file.ok, r.file)
-  assert.deepEqual(
-    Buffer.from(await file.arrayBuffer()),
-    readFileSync(new URL('../public/downloads/' + r.file, import.meta.url)),
-  )
+  assert.equal(file.status,404,r.file)
+  assert.equal((await fetchPath('/waris/free/'+r.file)).status,404,r.file)
 }
 const expected = {
   'prompt-builder': 'Turn kickoff notes',
@@ -97,7 +94,7 @@ console.log(
   paths.length,
   'pages,',
   resources.length,
-  'downloads,',
+  'blocked public downloads,',
   tools.length,
   'tools, 3 plan previews, 3 service briefs, keyword paths and validation.',
 )

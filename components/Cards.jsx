@@ -80,7 +80,7 @@ export function ResourceCard({ item }) {
           <h3>{item.title}</h3>
           <p>{item.description}</p>
           <div className="cardfoot">
-            <b>Free</b>
+            <b>Demo</b>
             <span>{item.format}</span>
             <ArrowUpRight size={17} />
           </div>

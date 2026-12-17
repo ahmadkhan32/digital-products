@@ -14,9 +14,10 @@ test('Public model omits private or paid file fields and ignores foreign product
   assert.equal(result.items[0].private,undefined)
   assert.equal(result.items[0].whatsapp,record.whatsapp)
 })
-test('Includes public free downloads only on the same store',async()=>{
+test('Removes all public file links, including same-origin legacy files',async()=>{
  const {items}=await readCatalog(site,mock({pages:1,items:[{...record,state:'free',price:0},{...record,state:'free',price:0,download:'https://outside.example/file'}]}))
- assert.equal(items[0].download,record.download)
+ assert.equal(items[0].download,'')
+ assert.equal(items[0].state,'preview')
  assert.equal(items[1].download,'')
 })
 test('Reads every catalogue page without forwarding cookies',async()=>{

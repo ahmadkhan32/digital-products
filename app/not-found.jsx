@@ -6,7 +6,7 @@ export default function Missing() {
       <PageIntro
         label="404"
         title="Page not found."
-        description="You can find the current downloads in the resource library."
+        description="You can find the current demos in the resource library."
       />
       <Link href="/library" className="btn primary">
         Browse library

@@ -233,7 +233,7 @@ function ProductForm({ onSend, close, busy, demo }) {
   const [license, setLicense] = useState(licenses[0])
   const [techStack, setTechStack] = useState('')
   const [version, setVersion] = useState('1.0.0')
-  const [supportPeriod, setSupportPeriod] = useState('14 days via Waris messages')
+  const [supportPeriod, setSupportPeriod] = useState('14 days via Urbannexcart messages')
   const [problemSolved, setProblemSolved] = useState('')
   const [installNotes, setInstallNotes] = useState('')
   const [liveDemoUrl, setLiveDemoUrl] = useState('')
@@ -258,7 +258,7 @@ function ProductForm({ onSend, close, busy, demo }) {
         setLicense(saved.license || licenses[0])
         setTechStack(saved.techStack || '')
         setVersion(saved.version || '1.0.0')
-        setSupportPeriod(saved.supportPeriod || '14 days via Waris messages')
+        setSupportPeriod(saved.supportPeriod || '14 days via Urbannexcart messages')
         setProblemSolved(saved.problemSolved || '')
         setInstallNotes(saved.installNotes || '')
         setLiveDemoUrl(saved.liveDemoUrl || '')
@@ -326,7 +326,7 @@ function ProductForm({ onSend, close, busy, demo }) {
     setLicense(licenses[0])
     setTechStack('')
     setVersion('1.0.0')
-    setSupportPeriod('14 days via Waris messages')
+    setSupportPeriod('14 days via Urbannexcart messages')
     setProblemSolved('')
     setInstallNotes('')
     setLiveDemoUrl('')
@@ -467,7 +467,7 @@ function ProductForm({ onSend, close, busy, demo }) {
     ['Detailed description (24+ chars)', description.trim().length >= 24],
     ['Tech stack & installation notes', !!techStack.trim() && !!installNotes.trim()],
     ['Deliverable archive / file', !!deliverableFile || demo],
-    ['Live demo URL (optional boost)', !!liveDemoUrl.trim()],
+    ['Live demo URL', !!liveDemoUrl.trim()],
   ]
   const score = Math.round(
     (completeness.filter(([, ok]) => ok).length / completeness.length) * 100,
@@ -534,7 +534,7 @@ function ProductForm({ onSend, close, busy, demo }) {
             <input
               name="price"
               type="number"
-              min="0"
+              min="1"
               max="500000"
               step="1"
               required
@@ -579,9 +579,9 @@ function ProductForm({ onSend, close, busy, demo }) {
         </div>
         <div className="pair">
           <label>
-            Live demo URL (optional)
+            Public demo URL *
             <input
-              name="liveDemoUrl"
+              name="liveDemoUrl" required={!demo}
               type="url"
               maxLength={200}
               value={liveDemoUrl}
@@ -608,7 +608,7 @@ function ProductForm({ onSend, close, busy, demo }) {
             maxLength={80}
             value={supportPeriod}
             onChange={(e) => setSupportPeriod(e.target.value)}
-            placeholder="14 days via Waris messages + bug-fix updates"
+            placeholder="14 days via Urbannexcart messages + bug-fix updates"
           />
         </label>
         <label>
@@ -729,16 +729,26 @@ function ProductForm({ onSend, close, busy, demo }) {
           )}
         </div>
 
+        {!demo&&<fieldset className="ucPay">
+          <legend>Receive payments directly</legend>
+          <p>Provide a bank account, a Stripe Payment Link or both. Only the review team and customers ordering this product can see payment details. Never enter passwords, secret keys or card numbers.</p>
+          <label>Bank name<input name="bank" maxLength={80}/></label>
+          <label>Account title<input name="holder" maxLength={100}/></label>
+          <label>Account number or IBAN<input name="account" maxLength={42}/></label>
+          <label>Stripe Payment Link for the base price<input type="url" name="gateway" placeholder="https://buy.stripe.com/…"/></label>
+          <label>Optional ZIP + one setup session · total PKR<input name="plus" type="number" min={Number(price)+1} max="500000" placeholder="Bank transfer only"/></label>
+          <p>Set your business WhatsApp number in your profile before submitting for review.</p>
+        </fieldset>}
         <label className="drop">
           <CloudUpload />
           {fileName || '3. Choose private source / deliverable file *'}
           <small>
-            ZIP, MD, TXT, CSV or JSON · 2 MB max. Use ZIP for software source. Kept private until buyer deals directly.
+            ZIP · 2 MB maximum. Buyers get access after you confirm payment.
           </small>
           <input
             required={!demo}
             type="file"
-            accept=".zip,.md,.txt,.json,.csv"
+            accept=".zip"
             name="file"
             onChange={(e) => {
               const f = e.target.files?.[0] || null
@@ -841,7 +851,7 @@ export default function Studio({ review = false }) {
             skills: 'Next.js, PHP, n8n, UI Design',
             bio: 'Building ready-to-deploy digital tools and automation workflows.',
             portfolioUrl: 'https://digital-products-website-teal.vercel.app',
-            contactNote: 'Reply via Waris messages within 12 hours',
+            contactNote: 'Reply via Urbannexcart messages within 12 hours',
           },
         },
         products: sample.map((p) => ({ ...p, mine: !review })),
@@ -1220,6 +1230,11 @@ export default function Studio({ review = false }) {
                                   ))}
                                 </div>
                               )}
+                              {p.payments&&<div className="ucBank">
+                                {p.payments.bank&&<><span>Bank transfer</span><strong>{p.payments.bank.bank} · {p.payments.bank.holder} · {p.payments.bank.account}</strong></>}
+                                {p.payments.gateway&&<><span>Checkout</span><a target="_blank" rel="noreferrer" href={p.payments.gateway}>Check Stripe link ↗</a></>}
+                                {p.setupPrice>0&&<><span>With setup</span><strong>PKR {p.setupPrice}</strong></>}
+                              </div>}
                               {p.note && <p>Review note — {p.note}</p>}
                               {!demo && (
                                 <>
@@ -1254,13 +1269,15 @@ export default function Studio({ review = false }) {
                                     run({
                                       action: 'review',
                                       id: p.id,
+                                      verifiedNumber:e.target.elements.verifiedNumber?.checked?p.reviewNumber:'',
                                       note: e.target.elements.note.value,
                                       status: e.nativeEvent.submitter.value,
                                     })
                                   }}
                                 >
                                   <label>
-                                    Review note to seller
+                                    {p.reviewNumber&&<span><input name="verifiedNumber" type="checkbox" style={{width:'auto'}}/> I verified seller control of WhatsApp +{p.reviewNumber} for publication.</span>}
+                                    Verify payment destination, price and demo before approval. Review note to seller
                                     <input
                                       name="note"
                                       minLength="3"
@@ -1359,7 +1376,7 @@ export default function Studio({ review = false }) {
                                             maxLength={80}
                                             defaultValue={
                                               p.supportPeriod ||
-                                              '14 days via Waris messages'
+                                              '14 days via Urbannexcart messages'
                                             }
                                           />
                                         </label>
@@ -1376,7 +1393,7 @@ export default function Studio({ review = false }) {
                                         <label>
                                           Live demo URL
                                           <input
-                                            name="liveDemoUrl"
+                                            name="liveDemoUrl" required={!demo}
                                             type="url"
                                             maxLength={200}
                                             defaultValue={p.liveDemoUrl || ''}
@@ -1653,7 +1670,7 @@ export default function Studio({ review = false }) {
                               name="contactNote"
                               maxLength={160}
                               defaultValue={u.profile?.contactNote || ''}
-                              placeholder="Waris Messages or WhatsApp +92..."
+                              placeholder="Urbannexcart Messages or WhatsApp +92..."
                             />
                           </label>
                         </div>

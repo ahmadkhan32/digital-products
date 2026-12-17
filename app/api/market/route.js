@@ -1,3 +1,4 @@
+import { setup, validateDemo, ordersFor, orderAction, proof, privateFile } from '../../../lib/server/purchases'
 import { NextResponse } from 'next/server'
 import { scrypt, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -69,7 +70,7 @@ function session(req, db) {
   return db.users.find((u) => u.session === digest && u.expires > Date.now())
 }
 
-const admin = (u) => !!u && u.id === process.env.WARIS_ADMIN_ID
+const admin = (u) => !!u && u.id === (process.env.URBANNEXCART_ADMIN_ID || process.env.WARIS_ADMIN_ID)
 
 function workspace(db, u) {
   const elevated = admin(u)
@@ -86,10 +87,13 @@ function workspace(db, u) {
         contactNote: '',
       },
     },
+    orders: ordersFor(db,u),
     products: db.products
       .filter((p) => elevated || p.owner === u.id)
       .map((p) => ({
         ...formatProduct(p, db),
+        payments:p.payments,
+        reviewNumber: elevated ? db.users.find(x=>x.id===p.owner&&x.profile?.whatsappOptIn)?.profile.whatsapp : undefined,
         status: p.status,
         note: p.note || '',
         reviewed: p.reviewed || null,
@@ -212,7 +216,7 @@ async function authenticate(input, db) {
     check(
       /^[a-z][a-z0-9_]{3,23}$/.test(name) &&
         !name.startsWith('creator_') &&
-        !['admin', 'administrator', 'waris', 'support', 'moderator'].includes(
+        !['admin', 'administrator', 'urbannexcart', 'waris', 'support', 'moderator'].includes(
           name,
         ),
       422,
@@ -349,6 +353,13 @@ export async function GET(req) {
         items: db.buyerRequests.map((br) => formatBuyerRequest(br)),
       })
     }
+    if (['file','receipt','download'].some(k=>params.has(k))) {
+      check(req.cookies.has(cookie),401,'Sign in to view private files.')
+      const {db}=await load()
+      const u=session(req,db)
+      check(u,401,'Sign in to view private files.')
+      if(!params.has('file')) return await privateFile(params,db,u,headers)
+    }
     if (!req.cookies.has(cookie))
       return reply({ user: null, google, ready: storageReady() })
     const { db } = await load()
@@ -403,10 +414,10 @@ async function submit(form, userId, initialDb, initialSave) {
   )
   const ext = file.name.split('.').at(-1).toLowerCase()
   check(
-    ['zip', 'md', 'txt', 'json', 'csv'].includes(ext) &&
+    ext==='zip' &&
       file.name.includes('.'),
     422,
-    'Use ZIP, MD, TXT, JSON or CSV for the deliverable file.',
+    'Upload the project as a ZIP.',
   )
   const bytes = Buffer.from(await file.arrayBuffer())
   safeTextCheck(ext, bytes)
@@ -454,7 +465,7 @@ async function submit(form, userId, initialDb, initialSave) {
     problemSolved: form.get('problemSolved') || '',
     installNotes: form.get('installNotes') || '',
     version: form.get('version') || '1.0.0',
-    supportPeriod: form.get('supportPeriod') || '14 days via Waris messages',
+    supportPeriod: form.get('supportPeriod') || '14 days via Urbannexcart messages',
     liveDemoUrl: form.get('liveDemoUrl') || '',
     demoVideoUrl: form.get('demoVideoUrl') || '',
     rights: form.get('rights') === 'on',
@@ -474,6 +485,7 @@ async function submit(form, userId, initialDb, initialSave) {
   check(r.ok && result.product, 422, result.error || 'Check your listing.')
 
   const id = randomUUID()
+  const payments=setup(form,result.product)
   const coverId = randomUUID()
   const shotMeta = screenshots.map((s) => ({
     id: randomUUID(),
@@ -489,7 +501,7 @@ async function submit(form, userId, initialDb, initialSave) {
   await Promise.all(shotMeta.map((s) => uploadMedia(s.id, s.bytes)))
 
   const record = {
-    ...result.product,
+    ...result.product, payments,
     id,
     ext,
     owner: userId,
@@ -567,6 +579,10 @@ export async function POST(req) {
       const { db, save } = await load()
       const u = session(req, db)
       check(u, 401, 'Sign in before uploading.')
+      if(form.get('action')==='proof'){
+        await proof(db,save,u,form)
+        return reply(workspace(db,u))
+      }
       return await submit(form, u.id, db, save)
     }
 
@@ -620,6 +636,12 @@ export async function POST(req) {
           })
           return res
         }
+        if(['checkout','confirm-payment','correct-payment','cancel-order'].includes(action)){
+          const old=orderAction(db,u,input)
+          await save()
+          if(old) await remove(old).catch(()=>{})
+          return reply(workspace(db,u))
+        }
         if (action === 'profile') {
           const whatsapp=typeof input.whatsapp==='string'?input.whatsapp.trim():''
           check((!whatsapp && input.whatsappOptIn!=='yes') || /^[1-9][0-9]{7,14}$/.test(whatsapp),422,'Enter a business number with country code and digits only.')
@@ -656,7 +678,7 @@ export async function POST(req) {
             installNotes: input.installNotes ?? item.installNotes ?? '',
             version: input.version ?? item.version ?? '1.0.0',
             supportPeriod:
-              input.supportPeriod ?? item.supportPeriod ?? '14 days via Waris messages',
+              input.supportPeriod ?? item.supportPeriod ?? '14 days via Urbannexcart messages',
             liveDemoUrl: input.liveDemoUrl ?? item.liveDemoUrl ?? '',
             demoVideoUrl: input.demoVideoUrl ?? item.demoVideoUrl ?? '',
             rights: true,
@@ -678,6 +700,8 @@ export async function POST(req) {
             422,
             validated.error || 'Check your updated product fields.',
           )
+          validateDemo(validated.product.liveDemoUrl)
+          check(validated.product.price>0 && (!(item.payments?.gateway||item.payments?.plus) || validated.product.price===item.price),422,'Create a new listing to change a hosted or multi-plan price.')
           Object.assign(item, validated.product)
           item.status = 'Pending'
           item.note = 'Resubmitted by seller for review.'
@@ -695,6 +719,8 @@ export async function POST(req) {
             422,
             'Choose a review decision.',
           )
+          const contact=db.users.find(x=>x.id===item.owner)?.profile
+          item.contactHash=contact?.whatsappOptIn && input.verifiedNumber===contact.whatsapp ? hash(item.owner+':'+contact.whatsapp) : ''
           item.status = input.status
           item.note = textField(input.note, 3, 300, 'review note')
           item.reviewed = Date.now()
@@ -703,6 +729,12 @@ export async function POST(req) {
             (p) => p.id === id && (p.owner === u.id || admin(u)),
           )
           check(item, 403, 'Select a product you manage.')
+          if(db.orders.some(o=>o.product===id)){
+            item.status='Retired'
+            item.note='Hidden from sale. Existing buyer access is preserved.'
+            await save()
+            return reply(workspace(db,u))
+          }
           db.products = db.products.filter((p) => p !== item)
           db.requests = db.requests.filter((r) => r.product !== id)
           db.reports = db.reports.filter((rep) => rep.productId !== id)
@@ -860,6 +892,7 @@ export async function POST(req) {
             }
           }
         } else if (action === 'delete-account') {
+          check(!db.orders.some(o=>o.buyer===u.id||o.seller===u.id),409,'Contact support to resolve stored orders before deleting this account.')
           check(
             !admin(u) && !db.products.some((p) => p.owner === u.id),
             409,

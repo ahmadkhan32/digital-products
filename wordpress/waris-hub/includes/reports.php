@@ -29,7 +29,7 @@ function wdh_daily_page(){
     $day=wdh_query('day')?:current_time('Y-m-d');
     echo '<div class="wrap"><h1>Daily sales</h1><p>Optional Supabase report. No customer data, credentials or payment slips are sent. Use the SQL Editor as the project owner.</p>';
     echo '<h2>1. Run once in Supabase</h2><textarea class="large-text code" rows="8" readonly>'.esc_textarea(file_get_contents(WDH_DIR.'docs/supabase.sql')).'</textarea>';
-    echo '<h2>2. Choose the payment date</h2><p>Uses the WordPress timezone. Counts paid Waris orders currently processing or completed. Sales include only Waris product lines after discounts and itemized refunds, excluding tax and fees. Re-export affected dates after refunds. This is a snapshot for one store.</p>';
+    echo '<h2>2. Choose the payment date</h2><p>Uses the WordPress timezone. Counts paid Urbannexcart orders currently processing or completed. Sales include only Urbannexcart product lines after discounts and itemized refunds, excluding tax and fees. Re-export affected dates after refunds. This is a snapshot for one store.</p>';
     echo '<form method="get"><input type="hidden" name="page" value="wdh-daily"><input type="date" name="day" required max="'.esc_attr(current_time('Y-m-d')).'" value="'.esc_attr($day).'"> <button class="button">Generate SQL</button></form>';
     echo '<h2>3. Run this daily update in Supabase</h2><textarea class="large-text code" rows="5" readonly>'.esc_textarea(wdh_sales_sql($day)?:'Choose a valid day.').'</textarea></div>';
 }

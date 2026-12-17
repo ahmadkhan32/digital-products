@@ -3,17 +3,17 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { getStore } from '../lib/waris-store.mjs'
 
-test('Unconfigured site serves the Waris catalogue without requesting payment', async () => {
+test('Unconfigured site serves the Urbannexcart catalogue without requesting payment', async () => {
   const {items, mode} = await getStore('', () => {throw Error('Unexpected network access')})
   assert.equal(mode, 'preview')
   assert.equal(items.length, 16)
   assert.equal(new Set(items.map(p=>p.slug)).size,16)
-  assert.equal(items.filter(p=>p.state==='free').length,10)
-  assert.equal(items.filter(p=>p.state==='preview').length,6)
+  assert.equal(items.filter(p=>p.state==='free').length,0)
+  assert.equal(items.filter(p=>p.state==='preview').length,16)
   for (const p of items) {
     assert.ok(p.description && p.contents.length && p.use && p.title && p.category)
     assert.ok(p.state!=='sale' && !p.whatsapp)
-    assert.equal(Boolean(p.download),p.state==='free')
+    assert.ok(!p.download && !p.file && p.demo)
     for (const file of [p.image,p.download,p.demo].filter(u=>u.startsWith('/waris/'))) {
       assert.ok(existsSync(new URL('../public'+file,import.meta.url)),file)
     }

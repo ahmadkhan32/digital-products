@@ -5,11 +5,12 @@ import './style.css'
 import './market.css'
 import '@fontsource-variable/plus-jakarta-sans'
 import './solutions.css'
+import './urban.css'
 import { Header, Footer } from '../components/Chrome'
 import { origin } from '../lib/meta'
 export const metadata = {
   metadataBase: new URL(origin),
-  title: { default: 'Waris Digital Hub', template: '%s | Waris Digital Hub' },
+  title: { default: 'Urbannexcart', template: '%s | Urbannexcart' },
 }
 export default function Layout({ children }) {
   return (

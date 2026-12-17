@@ -1,6 +1,8 @@
+import Sample from '../../../components/Sample'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Download, ArrowLeft, ArrowRight, Wrench } from 'lucide-react'
+import { PreviewPayment } from '../../../components/Purchase'
+import { CirclePlay, ArrowLeft, ArrowRight, Wrench } from 'lucide-react'
 import { resources, resourceBy, toolBy } from '../../../lib/catalog'
 import { Art } from '../../../components/Cards'
 import TryDemo from '../../../components/TryDemo'
@@ -69,23 +71,26 @@ export default async function Product({ params }) {
             {r.supportPolicy && <span>{r.supportPolicy}</span>}
           </div>
           <div className="actions">
-            <a className="btn primary" href={'/downloads/' + r.file} download>
-              <Download size={17} />
-              Download for free
+            <a className="btn primary" href="#demo">
+              <CirclePlay size={17} />
+              Try demo
             </a>
             <Link className="btn secondary" href="/services?offer=template#preview">
               <Wrench size={16} />
               Request setup / customization
             </Link>
           </div>
-          <p className="fileinfo">{r.format} · Editable download</p>
+          <p className="fileinfo">{r.format} · Demo access</p>
         </div>
         <div className="productart">
           <Art style={r.style} />
         </div>
       </div>
 
-      <TryDemo demoType={r.demoType} title={r.title} />
+      <div id="demo">
+        {r.demoType?<TryDemo demoType={r.demoType} title={r.title}/>:<Sample item={r}/>}
+      </div>
+      <PreviewPayment title={r.title}/>
 
       <div className="reading">
         {r.problemSolved && (
@@ -94,7 +99,7 @@ export default async function Product({ params }) {
             <p>{r.problemSolved}</p>
           </>
         )}
-        <h2>Inside the download</h2>
+        <h2>Project contents</h2>
         <ul>
           {r.contents.map((x) => (
             <li key={x}>{x}</li>
@@ -102,8 +107,7 @@ export default async function Product({ params }) {
         </ul>
         <h2>How to use it</h2>
         <p>{r.use}</p>
-        <h2>Worked example</h2>
-        <blockquote>{r.sample}</blockquote>
+        {r.demoType&&<><h2>Worked example</h2><blockquote>{r.sample}</blockquote></>}
         <h2>Put it into practice</h2>
         <Link className="related" href={'/blog/' + guide.slug}>
           {guide.title}

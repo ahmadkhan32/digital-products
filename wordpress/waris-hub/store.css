@@ -130,7 +130,7 @@ body.wh-foundation .wp-site-blocks>header>.wp-block-group{padding-block:14px!imp
 body.wh-foundation .wp-site-blocks>header .wp-block-group.alignwide{gap:18px}
 body.wh-foundation .wp-site-blocks>header .wp-block-site-title{margin-right:auto;font-weight:700;font-size:19px;letter-spacing:-.025em}
 body.wh-foundation:not(.wh-has-logo) .wp-site-blocks>header .wp-block-site-title a{display:flex;gap:8px;align-items:center}
-body.wh-foundation:not(.wh-has-logo) .wp-site-blocks>header .wp-block-site-title a:before{content:'';flex:none;width:32px;height:32px;background:url(art/mark.svg) center/contain no-repeat}
+body.wh-foundation:not(.wh-has-logo) .wp-site-blocks>header .wp-block-site-title a:before{content:'';flex:none;width:32px;height:32px;background:url(art/urbannexcart.webp) center/contain no-repeat}
 body.wh-foundation .wp-site-blocks>header .foundation-header{column-gap:23px}
 body.wh-foundation .foundation-header .wp-block-navigation-item__content[href*="/studio"]{padding:0 14px;background:#e9f8f2;border-radius:10px}
 body.wh-foundation .wp-site-blocks>header .wc-block-mini-cart{margin:0}
@@ -160,3 +160,14 @@ body.wh-foundation .wc-block-checkout .wc-block-components-checkout-place-order-
   body.wh-foundation .entry-content>section:has(h1.has-display-font-size){padding-block:22px!important}
   body.wh-foundation .entry-content>section:has(.wdh-grid){padding-block:15px!important}
 }
+
+body.wh-foundation{--wp--preset--color--action-primary:#0668e8;--wp--preset--color--action-primary-hover:#004fb7;--wp--preset--color--text-primary:#09182c}
+body.wh-foundation .wp-site-blocks>header{background:#040e20;color:white;--wp--preset--color--text-primary:white}
+body.wh-foundation .wp-site-blocks>header .wp-block-site-title a{color:white}
+body.wh-foundation .wp-site-blocks>header .foundation-header a{color:inherit}
+body.wh-foundation .wp-site-blocks>header .foundation-header a[href*="/studio"]{background:#0668e8;color:white}
+body.wh-foundation:not(.wh-has-logo) .wp-site-blocks>header .wp-block-site-title a:before{width:42px;height:42px;border-radius:50%;background:url(art/urbannexcart.webp) center 27%/168% auto no-repeat}
+body.wh-foundation .wp-block-navigation__responsive-container.is-menu-open{color:#09182c;background:white}
+body.wh-foundation .wh-next{background:#0668e8;color:#fff}
+body.wh-foundation .wh-demo,body.wh-foundation .wdh-kicker{color:#005ec9}
+body.wh-foundation .wh-plan:has(input:checked){background:#eaf3ff;border-color:#0668e8}

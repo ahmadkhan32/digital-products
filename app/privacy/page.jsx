@@ -3,7 +3,7 @@ import { PageIntro } from '../../components/Cards'
 import { meta } from '../../lib/meta'
 export const metadata = meta(
   'Privacy',
-  'How Waris Digital Hub handles downloads, workbench inputs, hosting, and external links.',
+  'How Urbannexcart handles downloads, workbench inputs, hosting, and external links.',
   '/privacy',
 )
 export default function Privacy() {
@@ -39,10 +39,12 @@ export default function Privacy() {
         </p>
         <p>
           Close requests, withdraw products or delete your account in Seller
-          studio. Withdrawal removes the file and related requests. Active
+          studio. Listings with orders are retired to preserve existing buyer access. Accounts with orders require support for deletion. Active
           records remain until you or an administrator remove them. A dashboard
           demo keeps edits in page memory until reload.
         </p>
+        <h2>Payments and receipts</h2>
+        <p>Payment goes to the seller. A signed-in buyer can see the payment details for their chosen method. We share the payer name, contact email, transaction reference and receipt with the relevant seller. Receipt images are private and removed from the review queue after a decision. We retain order records for access and support. Redact unrelated financial information. A verified WhatsApp number appears publicly only if the seller opts in.</p>
         <h2>Saved resources</h2>
         <p>
           When you bookmark something, this browser stores a list of its page
@@ -61,9 +63,7 @@ export default function Privacy() {
         </p>
         <h2>Cookies and advertising</h2>
         <p>
-          This edition has no advertising or analytics scripts. Browsing and
-          editorial downloads are open to everyone. Fonts and downloadable
-          resources are served with the site.
+          When enabled, Google AdSense appears only on editorial blog articles. Google may use cookies or device identifiers to deliver and measure ads according to your choices. See the <a href="https://policies.google.com/technologies/partner-sites">Google partner privacy notice</a>. Store, account and checkout pages have no advertising.
         </p>
         <h2>Public feedback</h2>
         <p>

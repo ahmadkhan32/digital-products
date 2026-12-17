@@ -3,7 +3,7 @@ import { PageIntro } from '../../components/Cards'
 import { meta } from '../../lib/meta'
 export const metadata = meta(
   'About',
-  'How Waris Digital Hub creates practical templates, tools, and editorial guides for freelance client work.',
+  'How Urbannexcart creates practical templates, tools, and editorial guides for freelance client work.',
   '/about',
 )
 export default function About() {
@@ -12,13 +12,13 @@ export default function About() {
       <PageIntro
         label="ABOUT THE HUB"
         title="A library for client work."
-        description="Waris Digital Hub publishes small, editable resources for freelancers and independent studios."
+        description="Urbannexcart publishes small, editable resources for freelancers and independent studios."
       />
       <div className="reading">
         <h2>What goes on the shelf</h2>
         <p>
           We start with one task, such as turning a vague request into a brief.
-          Each download includes a worked example. The companion guide explains
+          Each demo includes a worked example. The companion guide explains
           where the example can go wrong, and the workbench lets you try it with
           your own inputs.
         </p>
@@ -31,7 +31,7 @@ export default function About() {
         </p>
         <h2>Corrections and feedback</h2>
         <p>
-          When a formula, instruction, or download needs attention, include the
+          When a formula, instruction, or example needs attention, include the
           page and the result you expected.{' '}
           <Link href="/contact">Contact the project.</Link>
         </p>

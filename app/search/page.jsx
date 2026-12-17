@@ -10,7 +10,7 @@ export default function Search() {
       <PageIntro
         label="DISCOVER"
         title="Search the hub."
-        description="Find downloads, tools, and guides in one place."
+        description="Find demos, tools, and guides in one place."
       />
       <SearchHub />
     </div>

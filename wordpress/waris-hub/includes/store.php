@@ -20,7 +20,7 @@ add_filter('woocommerce_get_price_html',function($html,$p){
     if(!wdh_managed($p))return $html;
     if($p->is_purchasable())return $html;
     $d=wdh_source($p);
-    if(!empty($d['file']))return 'Free download';
+    if(!empty($d['file']))return 'Try demo';
     if(!empty($d['price']))return 'Sample price · PKR '.number_format_i18n($d['price']).(empty($d['runs'])?'':' / '.absint($d['runs']).' drafts');
     return 'Sales paused';
 },20,2);
@@ -30,17 +30,18 @@ function wdh_info($p){
     if(!empty($d['demo']))$demo=WDH_URL.'demos/'.$d['demo'];
     if(!empty($d['offer']))$demo='https://digital-products-website-teal.vercel.app/ai-tools?offer='.rawurlencode($d['offer']).'#preview';
     if(!empty($d['tool']) && !empty($d['preview']))$demo='https://digital-products-website-teal.vercel.app/tools/'.rawurlencode($d['tool']);
-    $free=!empty($d['file']);
+    $sample=!empty($d['file']);
+    if($sample)$demo='https://digital-products-website-teal.vercel.app/library/'.rawurlencode($d['slug']).'#demo';
     $is_live=$p->is_purchasable() && $p->is_in_stock() && wdh_methods() && wc_get_page_id('checkout')>0;
     $pic=wp_get_attachment_image_url($p->get_image_id(),'large');
     $cost=$is_live?(float)wc_get_price_to_display($p,['price'=>min(array_map('floatval',array_column(wdh_plans($p),'price')))]):($d['price']??0);
     return wdh_contact($p)+['id'=>$id,'slug'=>$p->get_slug(),'title'=>$p->get_name(),'category'=>$p->get_meta('_wdh_category'),
       'description'=>wp_strip_all_tags($p->get_short_description()),'price'=>$cost,'runs'=>$d['runs']??0,
-      'state'=>$free?'free':($is_live?'sale':(isset($d['price']) && !$p->is_purchasable()?'preview':'paused')),
+      'state'=>$sample?'preview':($is_live?'sale':(isset($d['price']) && !$p->is_purchasable()?'preview':'paused')),
       'image'=>$pic?:'','url'=>$u,'demo'=>$demo?:'','plans'=>$is_live?array_values(wdh_plans($p)):[],
       'contents'=>$d['contents']??[$p->get_meta('_wdh_details')],'use'=>$d['use']??$p->get_meta('_wdh_requirements'),
       'support'=>$p->get_meta('_wdh_support'),'license'=>$p->get_meta('_wdh_licence'),'sample'=>$d['sample']??'',
-      'download'=>$free?WDH_URL.'free/'.$d['file']:'','format'=>$d['format']??$p->get_meta('_wdh_format')];
+      'download'=>'','format'=>$d['format']??$p->get_meta('_wdh_format')];
 }
 function wdh_find($query='',$category='',$mode='',$page=1,$limit=12){
     $args=['post_type'=>'product','post_status'=>'publish','has_password'=>false,'s'=>$query,'posts_per_page'=>$limit,'paged'=>max(1,$page),
@@ -85,7 +86,7 @@ add_shortcode('waris_shop',function($atts){
     foreach($data['items'] as $x){
         $u=esc_url($x['url']);$t=esc_html($x['title']);
         $label=match($x['state']){
-            'free'=>'Free download','paused'=>'Sales paused',default=>($x['state']==='preview'?'Sample · ':(count($x['plans'])>1?'From ':'')).'PKR '.number_format_i18n($x['price'],0).($x['runs']?' / '.$x['runs'].' drafts':'')
+            'preview'=>'Demo only','paused'=>'Sales paused',default=>($x['state']==='preview'?'Sample · ':(count($x['plans'])>1?'From ':'')).'PKR '.number_format_i18n($x['price'],0).($x['runs']?' / '.$x['runs'].' drafts':'')
         };
         $out.='<article class="wh-card">';
         if($x['image'])$out.='<a tabindex="-1" aria-hidden="true" href="'.$u.'"><img loading="lazy" src="'.esc_url($x['image']).'" alt=""></a>';

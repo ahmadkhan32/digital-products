@@ -69,7 +69,7 @@ function wdh_payment_setup(){
     }
     if(!defined('SAFEPAY_WC_VERSION'))echo '<p><a href="'.esc_url(admin_url('plugins.php')).'">Open installed plugins</a></p>';
     echo '<p>Select Sandbox. Enter the merchant API key and merchant secret. Register all events at the endpoint shown by the extension and enter its webhook secret. Test on a publicly reachable HTTPS staging site. Use production credentials only after testing.</p><p><code>'.esc_html(rest_url('safepay/v1/order-webhook')).'</code></p><p><a class="button" href="'.esc_url($base.'safepay_gateway').'">Safepay settings</a> <a href="https://wordpress.org/plugins/woo-safepay-gateway/">Official instructions</a></p></div>';
-    echo '<div class="card"><h2>3. Publish a paid product</h2><p>Under Products choose a simple product. Set a price, Virtual and Downloadable. Attach a protected file and open Waris release and pricing. Enable the listing, confirm public contact, add plans and approve sales. Test downloads after payment.</p></div></div>';
+    echo '<div class="card"><h2>3. Publish a paid product</h2><p>Under Products choose a simple product. Set a price, Virtual and Downloadable. Attach a protected file and open Urbannexcart release and pricing. Enable the listing, confirm public contact, add plans and approve sales. Test downloads after payment.</p></div></div>';
 }
 add_action('admin_post_wdh_gateway',function(){
     if(!current_user_can('install_plugins')||!current_user_can('manage_options'))wp_die('Administrator required.','',['response'=>403]);

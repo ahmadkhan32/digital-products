@@ -1,3 +1,4 @@
+import BlogAd from '../../../components/BlogAd'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
@@ -25,8 +26,8 @@ export default async function Guide({ params }) {
       '@type': 'Article',
       headline: g.title,
       description: g.description,
-      author: { '@type': 'Organization', name: 'Waris Digital Hub' },
-      publisher: { '@type': 'Organization', name: 'Waris Digital Hub' },
+      author: { '@type': 'Organization', name: 'Urbannexcart' },
+      publisher: { '@type': 'Organization', name: 'Urbannexcart' },
       mainEntityOfPage: origin + '/blog/' + slug,
     },
     {
@@ -66,7 +67,7 @@ export default async function Guide({ params }) {
         </span>
         <h1>{g.title}</h1>
         <p className="lede">{g.description}</p>
-        <small>Waris Digital Hub · Original practical guide</small>
+        <small>Urbannexcart · Original practical guide</small>
       </div>
       <div className="reading">
         {g.sections.map((s) => (
@@ -83,6 +84,7 @@ export default async function Guide({ params }) {
             {s.example && <blockquote>{s.example}</blockquote>}
           </section>
         ))}
+        <BlogAd client={process.env.ADSENSE_CLIENT} slot={process.env.ADSENSE_SLOT}/>
         <h2>Try this workflow</h2>
         <Link className="related" href={'/tools/' + g.tool}>
           {toolBy(g.tool).title}

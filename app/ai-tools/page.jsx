@@ -1,3 +1,4 @@
+import { PreviewPayment } from '../../components/Purchase'
 import { Preview } from '../../components/Offers'
 import { PageIntro } from '../../components/Cards'
 import { meta } from '../../lib/meta'
@@ -15,6 +16,7 @@ export default function Page() {
         description="Preview three writing tools for free. These are proposed one-time prices in PKR. No payment or subscription is active."
       />
       <Preview kind="ai" />
+      <PreviewPayment title="AI tools"/>
     </div>
   )
 }

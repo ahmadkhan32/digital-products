@@ -12,7 +12,6 @@ import {
   Mail,
   PenLine,
   Check,
-  Download,
   Send,
   Palette,
   Plug,
@@ -246,7 +245,7 @@ export function Preview({ kind }) {
   return (
     <>
       <OfferCards kind={kind} selected={slug} choose={choose} />
-      {ai&&<section className="stage-links"><small>One credit per draft · Test checkout only</small><Link href={'/orders#'+({proposal:'proposal',reply:'inbox',flow:'workflow'}[offer.slug])}>Buy credits for {offer.title} · demo →</Link><Link href="/orders">Credit history</Link></section>}
+
       <div id="preview" className="previewbox">
         <form onSubmit={submit} className="marketform">
           <span className="micro">
@@ -255,7 +254,7 @@ export function Preview({ kind }) {
           <h2>{offer.title}</h2>
           <p>
             {ai
-              ? 'Try this free template. Use the demo checkout to see how credits work.'
+              ? 'Try the template with example data.'
               : offer.detail}
           </p>
           <label>
@@ -315,16 +314,7 @@ export function Preview({ kind }) {
           {result ? (
             <>
               <pre>{result}</pre>
-              <a
-                className="textlink"
-                href={
-                  'data:text/plain;charset=UTF-8,' + encodeURIComponent(result)
-                }
-                download={slug + '.txt'}
-              >
-                <Download size={16} />
-                Save text file
-              </a>
+
               <p>
                 {ai
                   ? 'Interested in the paid plan? Send a request for access when it opens.'
@@ -346,7 +336,7 @@ export function Preview({ kind }) {
             <p>
               {ai
                 ? 'Use the example or write a short request to see a draft here.'
-                : 'Create a brief to download it or send it to the studio. Prices are estimates. Work starts only after you agree a quote.'}
+                : 'Create a brief to send it to the studio. Prices are estimates. Work starts only after you agree a quote.'}
             </p>
           )}
         </div>

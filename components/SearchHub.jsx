@@ -8,7 +8,7 @@ import { plans, services } from '../lib/market'
 const groups = [
   ['Service', '/services', services],
   ['AI plan', '/ai-tools', plans],
-  ['Download', '/library', resources],
+  ['Demo', '/library', resources],
   ['Tool', '/tools', tools],
   ['Guide', '/blog', guides],
 ]

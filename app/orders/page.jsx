@@ -1,12 +1,3 @@
-import Marketplace from '../../components/Marketplace'
-export const metadata = {
-  title: 'Orders and credits',
-  robots: { index: false, follow: false },
-}
-export default function Page() {
-  return (
-    <div id="waris41">
-      <Marketplace embedded initial="orders" />
-    </div>
-  )
-}
+import Orders from '../../components/Purchase'
+export const metadata={title:'My orders',robots:{index:false,follow:false}}
+export default function Page(){return <Orders/>}

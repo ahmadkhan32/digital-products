@@ -8,7 +8,7 @@ export function filterProducts(items,q,cat,sort){
 }
 function offer(item){
   if(item.state==='paused')return 'Sales paused'
-  if(item.state==='free')return 'Free download'
+
   return (item.state==='preview'?'Sample · ':item.plans?.length>1?'From ':'')+'PKR '+item.price.toLocaleString('en-US')+(item.runs?' / '+item.runs+' drafts':'')
 }
 function Seller({item}) {
@@ -58,7 +58,7 @@ export default function Store({data,embedded=false,assets='/waris/'}){
   const seller=data.studio||old+'/studio'
   const route=href=>embedded ? href : local(href)
   const top=<div className="wh-wrap wh-top">
-    <a className="wh-logo" href="#products"><img src={assets+'mark.svg'} width="36" alt=""/>Waris Digital Hub</a>
+    <a className="wh-logo" href="#products"><img src={assets+'mark.svg'} width="36" alt=""/>Urbannexcart</a>
     <nav aria-label="Marketplace"><a href="#products">Products</a><a href={old+'/tools'}>Free tools</a><a href={old+'/blog'}>Guides</a>
     {data.account&&<a href={route(data.account)}>My account</a>}<a className="wh-btn wh-out" href={route(seller)}>Seller Studio</a></nav>
   </div>
@@ -82,7 +82,7 @@ export default function Store({data,embedded=false,assets='/waris/'}){
           {selected.state==='preview'&&!(data.mode==='preview'&&selected.slug==='stock')&&<p>Preview only. No payment, licence or credits will be issued.</p>}
           <div className="wh-actions">
             {selected.state==='sale'&&<a className="wh-btn" href={route(selected.url)}>{selected.plans?.length?'Choose a plan & buy':'Review & buy'}</a>}
-            {selected.download&&<a className="wh-btn" href={selected.download} download>Download free</a>}
+
             {selected.demo&&<a className={'wh-btn '+(selected.state!=='preview'?'wh-out':'')} href={selected.demo.startsWith('/waris/')?selected.demo:route(selected.demo)}>Open demo</a>}
           </div>
         </div>

@@ -10,7 +10,7 @@ import { guides } from '../../lib/guides'
 import { meta } from '../../lib/meta'
 export const metadata = meta(
   'AI agent templates and automation tools',
-  'Plan a draft-only assistant, try rule-based email triage, and download n8n workflow templates for client requests.',
+  'Plan a draft-only assistant, try rule-based email triage, and explore n8n workflow templates for client requests.',
   '/agents',
 )
 export default function Agents() {
@@ -34,7 +34,7 @@ export default function Agents() {
         .map((item) => (
           <GuideCard key={item.slug} item={item} />
         ))}
-      <Heading title="Downloads" action="All products" href="/library" />
+      <Heading title="Project demos" action="All products" href="/library" />
       <div className="resourcegrid">
         {['inbox-triage-agent', 'n8n-starter-kit'].map((slug) => (
           <ResourceCard item={resourceBy(slug)} key={slug} />

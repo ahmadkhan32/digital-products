@@ -10,7 +10,7 @@ function wdh_fields(){
         'summary'=>['Short description','textarea'],'details'=>['What is included and how it works','textarea'],
         'format'=>['File types and version','text'],'requirements'=>['Requirements and installation steps','textarea'],
         'licence'=>['Licence and usage rights','text'],'support'=>['Support and update policy','text'],
-        'demo'=>['Public demo URL (optional, HTTPS)','url']];
+        'demo'=>['Public demo URL (HTTPS)','url']];
 }
 function wdh_form_header($action,$id){
     return '<form class="wdh-form" method="post" enctype="multipart/form-data" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="wdh_seller"><input type="hidden" name="operation" value="'.$action.'"><input type="hidden" name="item" value="'.absint($id).'">'.wp_nonce_field('wdh_'.$action.'_'.$id,'_wdh',true,false);
@@ -52,7 +52,7 @@ add_shortcode('waris_studio',function(){
             foreach(wdh_tags() as $option)$s.='<option '.selected($option,$v,false).'>'.esc_html($option).'</option>';
             $s.='</select>';
         }elseif($type==='textarea')$s.='<textarea name="'.$k.'" maxlength="5000" rows="4" required>'.esc_textarea($v).'</textarea>';
-        else $s.='<input name="'.$k.'" type="'.$type.'" value="'.esc_attr($v).'" '.($type==='number'?'min="1" max="99999999" step="1"':($type==='url'?'maxlength="800"':'required maxlength="180"')).($type==='number'?' required':'').'>';
+        else $s.='<input name="'.$k.'" type="'.$type.'" value="'.esc_attr($v).'" '.($type==='number'?'min="1" max="99999999" step="1"':($type==='url'?'required maxlength="800"':'required maxlength="180"')).($type==='number'?' required':'').'>';
         $s.='</label>';
     }
     $s.='<p>Public images only. Use JPG, PNG or WebP up to 2 MB each. Upload one original cover and three to five screenshots. Leave an existing image blank to keep it.</p>';
@@ -86,9 +86,9 @@ add_action('admin_post_wdh_seller',function(){
     $data=wdh_read_offer();if(is_wp_error($data))wdh_error($data->get_error_message());
     foreach(wdh_fields() as $key=>[$label,$type]){
         $v=($type==='textarea' && isset($_POST[$key])&&is_string($_POST[$key]))?sanitize_textarea_field(wp_unslash($_POST[$key])):wdh_text($key);
-        if($v==='' && $key!=='demo')wdh_error('Required field missing. '.$label);
+        if($v==='')wdh_error('Required field missing. '.$label);
         if(strlen($v)>($type==='textarea'?20000:3200))wdh_error('Shorten this field. '.$label);
-        if($key==='demo' && $v!=='' && (!wp_http_validate_url($v)||wp_parse_url($v,PHP_URL_SCHEME)!=='https'))wdh_error('Enter a public HTTPS demo URL.');
+        if($key==='demo' && $v!=='' && (!wp_http_validate_url($v)||wp_parse_url($v,PHP_URL_SCHEME)!=='https'||preg_match('~\.(zip|7z|rar)(?:[?#]|$)~i',$v)))wdh_error('Enter a public HTTPS demo URL.');
         $data[$key]=$v;
     }
     if(!in_array($data['category'],wdh_tags(),true))wdh_error('Choose a product category.');

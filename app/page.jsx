@@ -1,103 +1,36 @@
-import Marketplace from '../components/Marketplace'
-import Link from 'next/link'
-import {
-  Bot,
-  ArrowRight,
-  Inbox,
-  CircleCheck,
-} from 'lucide-react'
-import { GuideCard, ToolCard, ResourceCard, Heading } from '../components/Cards'
-import { resources, tools } from '../lib/catalog'
-import { CategoryStrip, OfferCards } from '../components/Offers'
-import { guides } from '../lib/guides'
-import { meta } from '../lib/meta'
-export const metadata = meta(
-  'Software demos, website templates and AI tools in Pakistan',
-  'Compare ERP software, website templates and AI tools with interactive demos and PKR prices. Explore free resources or request developer customization.',
-  '/',
-)
-export default function Home() {
-  return (
-    <>
-      <div id="waris41"><Marketplace embedded /></div>
-      <section className="frame stage-links">
-        <small>Explore free downloads and approved listings from independent developers.</small>
-        <Link href="/store">Browse the store →</Link>
-        <Link href="/library">Product library →</Link>
-        <Link href="/requests">Browse buyer requests →</Link>
-      </section>
-      <CategoryStrip />
-      <section className="frame band featured">
-        <Heading
-          title="Free downloads"
-          href="/library"
-          action="View all products"
-        />
-        <div className="resourcegrid">
-          {resources.slice(0, 4).map((item) => (
-            <ResourceCard key={item.slug} item={item} />
-          ))}
+import {ArrowRight, BookOpen, CirclePlay, ArrowUpRight, Store} from 'lucide-react'
+import Chip from '../components/Chip'
+import {sampleCatalog} from '../lib/waris-store.mjs'
+import {guides} from '../lib/guides'
+import {meta} from '../lib/meta'
+export const metadata=meta('Digital tools and tech guides','Try live demos, buy ZIP projects directly from independent sellers and learn with practical tech guides.','/')
+export default function Home(){
+  const demos=sampleCatalog().items
+  return <>
+    <section className="ucHero">
+      <div className="ucWrap ucStage">
+        <div className="ucPitch">
+          <div className="ucKicker"><i/> Smarter tech. Better tomorrow.</div>
+          <h1>Try the tools.<br/><span>Learn the tech.</span></h1>
+          <p>Explore working demos, buy projects directly from creators and follow hands-on guides to build your own.</p>
+          <div className="ucButtons"><a href="/store" className="ucButton">Explore marketplace <ArrowRight size={18}/></a><a href="/blog" className="ucButton clear"><BookOpen size={18}/> Read the blog</a></div>
         </div>
-      </section>
-      <section className="pale">
-        <div className="frame band">
-          <Heading
-            title="AI tools · plan previews"
-            href="/ai-tools"
-            action="Preview plans"
-          />
-          <OfferCards kind="ai" />
-        </div>
-      </section>
-      <section className="frame band">
-        <Heading title="Services" href="/services" action="Explore services" />
-        <OfferCards kind="service" limit={3} />
-      </section>
-      <section className="pale">
-        <div className="frame band">
-          <Heading title="Free tools" href="/tools" action="View all tools" />
-          <div className="toolgrid">
-            {tools.slice(0, 3).map((item) => (
-              <ToolCard key={item.slug} item={item} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="frame band">
-        <div className="callout">
-          <div>
-            <span className="micro">AI AGENTS</span>
-            <h2>Give your inbox a test run.</h2>
-            <p>
-              Try a client request, see how a routing rule handles it, and
-              decide when a person should step in.
-            </p>
-            <Link className="btn" href="/agents">
-              Explore AI agents <ArrowRight size={17} />
-            </Link>
-          </div>
-          <div className="flow" aria-label="Request, triage, review">
-            {[
-              [Inbox, 'Request'],
-              [Bot, 'Triage'],
-              [CircleCheck, 'Review'],
-            ].map(([Icon, label]) => (
-              <span key={label}>
-                <i>
-                  <Icon size={28} />
-                </i>
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="frame band latest">
-        <Heading title="Latest guides" href="/blog" action="Read the blog" />
-        {guides.slice(0, 3).map((item) => (
-          <GuideCard key={item.slug} item={item} />
-        ))}
-      </section>
-    </>
-  )
+        <Chip/>
+      </div>
+    </section>
+    <section className="ucWrap ucSection">
+      <div className="ucRow"><h2>Featured demos</h2><a href="/store">All products <ArrowRight size={17}/></a></div>
+      <div className="ucGrid">
+        {['n8n-starter-kit','inbox-triage-agent','freelance-ai-prompt-pack'].map(slug=>demos.find(p=>p.slug===slug)).map(p=><a key={p.slug} className="ucCard" href={'/store#'+p.slug}>
+          <img alt="" src={p.image} width="480" height="300"/>
+          <div><span className="ucLabel">{p.category}</span><h3>{p.title}</h3><span className="ucLink"><CirclePlay size={17}/> View demo</span></div>
+        </a>)}
+      </div>
+    </section>
+    <section className="ucJournal"><div className="ucWrap ucSection">
+      <div className="ucRow"><h2>From the tech blog</h2><a href="/blog">All articles <ArrowRight size={17}/></a></div>
+      <div className="ucStories">{guides.slice(0,3).map((g,i)=><a href={'/blog/'+g.slug} key={g.slug}><img loading="lazy" width="184" height="113" src={'/art/'+['onboarding','hero','prompts'][i]+'.webp'} alt=""/><div><span className="ucLabel">{g.category}</span><h3>{g.title}</h3><p>{g.description}</p></div><ArrowUpRight/></a>)}</div>
+    </div></section>
+    <section className="ucWrap ucSection"><div className="ucSeller"><div><h2>Have a project to sell?</h2><p>Publish a demo, talk to buyers and confirm payments in your own account.</p></div><a className="ucButton" href="/studio"><Store size={18}/> Open seller studio</a></div></section>
+  </>
 }

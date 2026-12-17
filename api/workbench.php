@@ -121,7 +121,7 @@ switch ($request['tool']) {
         }
         $supportPeriod = is_string($input['supportPeriod'] ?? null) && trim($input['supportPeriod']) !== ''
             ? trim($input['supportPeriod'])
-            : '14 days via Waris messages';
+            : '14 days via Urbannexcart messages';
         if (strlen($supportPeriod) > 80) {
             respond(422, ['error' => 'Support period must be 80 characters or fewer.']);
         }

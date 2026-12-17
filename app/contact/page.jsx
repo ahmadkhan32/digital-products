@@ -4,7 +4,7 @@ import { meta } from '../../lib/meta'
 
 export const metadata = meta(
   'Contact',
-  'Report a broken resource, submit a copyright complaint, or enquire about marketplace support on Waris Digital Hub.',
+  'Report a broken resource, submit a copyright complaint, or enquire about marketplace support on Urbannexcart.',
   '/contact',
 )
 

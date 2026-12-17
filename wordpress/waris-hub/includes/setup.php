@@ -1,12 +1,12 @@
 <?php
 defined('ABSPATH') || exit;
 add_action('admin_menu',function(){
-    add_menu_page('Waris Hub','Waris Hub','manage_options','waris-hub','wdh_admin','dashicons-store');
+    add_menu_page('Urbannexcart','Urbannexcart','manage_options','waris-hub','wdh_admin','dashicons-store');
 });
 function wdh_admin(){
     if(!current_user_can('manage_options')) return;
     $pages=get_option('wdh_pages',[]);
-    echo '<div class="wrap"><h1>Waris Digital Hub</h1><p><a class="button button-primary" href="admin.php?page=wdh-payments">Set up payments</a> <a class="button" href="admin.php?page=wdh-slips">Review payment slips</a></p>';
+    echo '<div class="wrap"><h1>Urbannexcart</h1><p><a class="button button-primary" href="admin.php?page=wdh-payments">Set up payments</a> <a class="button" href="admin.php?page=wdh-slips">Review payment slips</a></p>';
     if(!wdh_active()){echo '<p>Install and activate WooCommerce first.</p></div>';return;}
     if(wdh_query('done')) echo '<div class="notice notice-success"><p>Settings saved. Check your page links and review the products below.</p></div>';
     echo '<h2>1. Prepare the store</h2><p>Start on staging. Use the WP Foundation theme and choose PKR in WooCommerce. Set up the cart, checkout and customer account in WooCommerce → Settings → Advanced.</p>';
@@ -23,11 +23,11 @@ function wdh_admin(){
     wp_nonce_field('wdh_setup');
     echo '<p><label>Public WhatsApp number including country code, digits only<br><input name="number" type="tel" pattern="[1-9][0-9]{7,14}" value="'.esc_attr(wdh_phone()).'"></label> Leave blank to hide WhatsApp.</p>';
     echo '<p><label>Public support email (optional)<br><input type="email" name="support_email" value="'.esc_attr(get_option('wdh_support_email','')).'"></label></p>';
-    foreach(['pages'=>'Create the Waris pages. Matching existing slugs are preserved.','home'=>'Use the generated Waris home as the site homepage.','products'=>'Publish ten free resources and six sample offers with payment disabled.','guides'=>'Publish the twelve supplied blog guides.'] as $key=>$label) echo '<p><label><input type="checkbox" name="'.$key.'" value="1"> '.esc_html($label).'</label></p>';
+    foreach(['pages'=>'Create the Urbannexcart pages. Matching existing slugs are preserved.','home'=>'Use the generated Urbannexcart home as the site homepage.','products'=>'Publish sixteen demo products with payment disabled.','guides'=>'Publish the twelve supplied blog guides.'] as $key=>$label) echo '<p><label><input type="checkbox" name="'.$key.'" value="1"> '.esc_html($label).'</label></p>';
     submit_button('Save and apply selected changes');
     echo '</form><p>Review local page links below. If a slug was occupied, WordPress gives the new page a unique address. Existing shop data and payment settings are retained.</p><ul>';
     foreach($pages as $key=>$id) echo '<li><a href="'.esc_url(get_edit_post_link($id)).'">'.esc_html(get_the_title($id)).'</a> · <a href="'.esc_url(get_permalink($id)).'">Open</a></li>';
-    echo '</ul><h2>3. Review sales before launch</h2><p>Assign trusted accounts the Waris Seller role under Users. Review pending products, screenshots, permissions, price and licence. Mark the item Virtual and Downloadable. Upload the final file through the WooCommerce product editor and confirm approval under Waris release. Publish only after testing.</p>';
+    echo '</ul><h2>3. Review sales before launch</h2><p>Assign trusted accounts the Urbannexcart Seller role under Users. Review pending products, screenshots, permissions, price and licence. Mark the item Virtual and Downloadable. Upload the final file through the WooCommerce product editor and confirm approval under Urbannexcart release. Publish only after testing.</p>';
     echo '<p><a href="'.esc_url(admin_url('edit.php?post_type=product&post_status=pending')).'">Pending products</a> · <a href="'.esc_url(admin_url('admin.php?page=wc-settings&tab=checkout')).'">Payment methods</a> · <a href="https://wordpress.org/plugins/woo-safepay-gateway/">Safepay Checkout for WooCommerce</a></p>';
     echo '<p>Check the actual currency ('.esc_html(get_woocommerce_currency()).'). Register the gateway webhook and test a sandbox purchase before enabling live transactions. Configure store policies separately.</p></div>';
 }
@@ -148,7 +148,7 @@ add_action('admin_post_wdh_setup',function(){
 });
 add_filter('render_block_data',function($block){
     if($block['blockName']!=='core/navigation'|| !empty($block['attrs']['ref']) || !empty($block['innerBlocks']))return $block;
-    $menus=['foundation-header'=>['library'=>'Products','ai-tools'=>'AI Tools','agents'=>'Agents','models'=>'Models','studio'=>'Seller Studio','account'=>'My account','cart'=>'Cart'],
+    $menus=['foundation-header'=>['library'=>'Products','ai-tools'=>'AI Tools','tools'=>'Tools','blog'=>'Tech blog','studio'=>'Seller Studio','account'=>'My account','cart'=>'Cart'],
         'foundation-footer'=>['tools'=>'Free tools','services'=>'Services','requests'=>'Requests','blog'=>'Guides','saved'=>'Saved','about'=>'About','contact'=>'Contact','orders'=>'Orders','search'=>'Search','privacy'=>'Privacy','terms'=>'Terms']];
     $chosen=$menus[$block['attrs']['className']??'']??[];
     foreach($chosen as $key=>$label){

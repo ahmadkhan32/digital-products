@@ -1,13 +1,13 @@
-import Store from '../../components/WarisStore'
+import Store from '../../components/Storefront'
 import { getStore } from '../../lib/waris-store.mjs'
 import { meta } from '../../lib/meta'
-import '../../components/waris.css'
+
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const metadata = meta(
   'Digital products, software demos and AI tools',
-  'Try inventory software and website templates, compare AI tools and download free resources for client work.',
+  'Try inventory software and website templates, compare AI tools and preview resources for client work.',
   '/store',
 )
 

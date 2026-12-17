@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { tools, toolBy } from '../../../lib/catalog'
 import { guides } from '../../../lib/guides'
 import { meta } from '../../../lib/meta'
+import {PreviewPayment} from '../../../components/Purchase'
 import Workbench from '../../../components/Workbench'
 import { PageIntro } from '../../../components/Cards'
 export const generateStaticParams = () => tools.map(({ slug }) => ({ slug }))
@@ -27,6 +28,7 @@ export default async function Tool({ params }) {
         description={t.description}
       />
       <Workbench tool={t} />
+      <PreviewPayment title={t.title}/>
       <p className="fileinfo">
         Use example or redacted inputs. Tools process your form on the server.
       </p>

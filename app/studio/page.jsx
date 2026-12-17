@@ -7,10 +7,8 @@ export default function Page() {
   return (
     <>
       <div className="stage-links frame">
-        <small>Explore order management with sample data.</small>
-        <a href="/orders#review">Receipt review demo →</a>
-        <a href="/orders#studio">Seller demo →</a>
-        <a href="/account">Staging account →</a>
+        <small>One account for buying and selling.</small>
+        <a href="/orders">Orders, receipts and downloads →</a>
       </div>
       <Studio />
     </>

@@ -141,7 +141,7 @@ export default function TryDemo({ demoType, title }) {
           </div>
           <div className="devicecontent">
             <div className="deviceside">
-              <strong>Waris UI</strong>
+              <strong>Urbannexcart UI</strong>
               <span>Overview</span>
               <span>Orders</span>
               <span>Messages</span>
