@@ -1,0 +1,176 @@
+[
+  {
+    "slug": "prompt-builder",
+    "title": "Prompt Builder",
+    "icon": "prompt",
+    "description": "Build a reusable prompt around your task, audience, and deliverable.",
+    "action": "Build my prompt",
+    "fields": [
+      {
+        "key": "task",
+        "label": "What needs doing?",
+        "example": "Turn kickoff notes into a dated action list."
+      },
+      {
+        "key": "audience",
+        "label": "Who is it for?",
+        "example": "A freelance designer and their client."
+      },
+      {
+        "key": "format",
+        "label": "Output format",
+        "example": "A table with action, owner, due date, and open questions."
+      }
+    ]
+  },
+  {
+    "slug": "agent-brief",
+    "title": "Agent Brief Builder",
+    "icon": "agent",
+    "description": "Define what a draft-only AI assistant can read, suggest, and send for review.",
+    "action": "Build my agent brief",
+    "fields": [
+      {
+        "key": "task",
+        "label": "What should the assistant draft?",
+        "example": "Label an incoming client email and draft a reply."
+      },
+      {
+        "key": "inputs",
+        "label": "Allowed inputs",
+        "example": "A redacted email and the approved project scope."
+      },
+      {
+        "key": "reviewer",
+        "label": "Who reviews the result?",
+        "example": "The project lead."
+      }
+    ]
+  },
+  {
+    "slug": "workflow-planner",
+    "title": "Automation Planner",
+    "icon": "planner",
+    "description": "Map a trigger, a task and a review step into a reusable automation plan.",
+    "action": "Create my workflow",
+    "fields": [
+      {
+        "key": "trigger",
+        "label": "What starts this workflow?",
+        "example": "A client submits the intake form."
+      },
+      {
+        "key": "task",
+        "label": "What should happen next?",
+        "example": "Group the answers into a brief and flag missing dates."
+      },
+      {
+        "key": "reviewer",
+        "label": "Who approves the draft?",
+        "example": "The project manager."
+      }
+    ]
+  },
+  {
+    "slug": "savings-calculator",
+    "title": "Automation Savings Calculator",
+    "icon": "time",
+    "description": "Estimate weekly time saved after review, upkeep, and initial setup.",
+    "action": "Calculate my estimate",
+    "fields": [
+      {
+        "key": "before",
+        "label": "Manual minutes per run",
+        "type": "number",
+        "example": "20",
+        "max": 10080
+      },
+      {
+        "key": "after",
+        "label": "Review minutes per run",
+        "type": "number",
+        "example": "5",
+        "max": 10080
+      },
+      {
+        "key": "runs",
+        "label": "Runs per week",
+        "type": "number",
+        "example": "6",
+        "max": 10000
+      },
+      {
+        "key": "upkeep",
+        "label": "Weekly upkeep (minutes)",
+        "type": "number",
+        "example": "15",
+        "max": 10080
+      },
+      {
+        "key": "setup",
+        "label": "One-time setup (minutes)",
+        "type": "number",
+        "example": "150",
+        "max": 100000
+      }
+    ]
+  },
+  {
+    "slug": "inbox-simulator",
+    "title": "Inbox Triage Simulator",
+    "icon": "inbox",
+    "description": "See which rule a sample message triggers and what a reviewer should check.",
+    "action": "Test the message",
+    "fields": [
+      {
+        "key": "message",
+        "label": "Fictional client message in English",
+        "example": "Can we add two pages and still print Friday?"
+      }
+    ]
+  },
+  {
+    "slug": "api-cost-calculator",
+    "title": "AI API Cost Calculator",
+    "icon": "cost",
+    "description": "Estimate monthly model costs using your token counts, rates and request volume.",
+    "action": "Calculate monthly cost",
+    "fields": [
+      {
+        "key": "input",
+        "label": "Input tokens per request",
+        "example": "1500",
+        "type": "number",
+        "max": 10000000
+      },
+      {
+        "key": "output",
+        "label": "Output tokens per request",
+        "example": "400",
+        "type": "number",
+        "max": 10000000
+      },
+      {
+        "key": "inPrice",
+        "label": "Input price in USD per million tokens",
+        "example": "2",
+        "type": "number",
+        "max": 100000
+      },
+      {
+        "key": "outPrice",
+        "label": "Output price in USD per million tokens",
+        "example": "8",
+        "type": "number",
+        "max": 100000
+      },
+      {
+        "key": "requests",
+        "label": "Monthly requests including retries",
+        "example": "1000",
+        "type": "number",
+        "max": 100000000
+      }
+    ]
+  }
+]

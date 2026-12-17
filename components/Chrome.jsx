@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bookmark, Menu, Search, X, Store } from 'lucide-react'
+import { Bookmark, ShoppingBag, Menu, Search, X, Store } from 'lucide-react'
 import { useSaved } from './Saves'
 import { useState, useEffect } from 'react'
 
@@ -16,7 +16,8 @@ export function Brand() {
   )
 }
 const nav = [
-  ['/library', 'Digital Products'],
+  ['/store', 'Store'],
+  ['/library', 'Library'],
   ['/requests', 'Requests'],
   ['/tools', 'Free Tools'],
   ['/ai-tools', 'AI Tools'],
@@ -71,6 +72,14 @@ export function Header() {
 
             {items.length > 0 && <b>{items.length}</b>}
           </Link>
+          <Link
+            className="ordersIcon"
+            aria-label="Orders and credits"
+            href="/orders"
+          >
+            <ShoppingBag size={19} />
+            <span>Orders</span>
+          </Link>
           <Link href="/studio" className="navcta" aria-label="Seller studio">
             <Store size={18} />
             <span>Seller studio</span>
@@ -90,6 +99,7 @@ export function Header() {
       {open && (
         <nav id="mobilenav" aria-label="Mobile navigation">
           {links}
+          <Link href="/orders">Orders and credits</Link>
           <Link href="/studio">Sign in / Seller studio</Link>
         </nav>
       )}
@@ -105,7 +115,8 @@ export function Footer() {
           <p>AI tools and templates for freelance client work.</p>
         </div>
         <nav aria-label="Footer navigation">
-          <Link href="/library">Products</Link>
+          <Link href="/store">Store</Link>
+          <Link href="/library">Product library</Link>
           <Link href="/requests">Product Requests</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/services">Services</Link>

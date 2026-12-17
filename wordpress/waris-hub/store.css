@@ -1,0 +1,22 @@
+.wdh {font-size:var(--wp--preset--font-size--body);overflow-wrap:anywhere}
+.wdh * {box-sizing:border-box;min-inline-size:0}
+.wdh :is(p,h2,h3,form) {margin:0}
+.wdh > * + * {margin-block-start:var(--wp--preset--spacing--space-4)}
+.wdh-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc((var(--wp--style--global--content-size) - var(--wp--preset--spacing--space-4))/2)),1fr));gap:var(--wp--preset--spacing--space-4)}
+.wdh-grid article {display:flex;flex-direction:column;gap:var(--wp--preset--spacing--space-3);align-items:flex-start;padding-block-end:var(--wp--preset--spacing--space-4);border-block-end:1px solid var(--wp--preset--color--border-default)}
+.wdh-grid article img {display:block;inline-size:100%;height:auto}
+.wdh-grid article :is(h2,h3) a {color:var(--wp--preset--color--text-primary);text-decoration:underline}
+.wdh-grid article .wdh-row {margin-block-start:auto}
+.wdh-kicker {font-size:var(--wp--preset--font-size--small);font-weight:700;color:var(--wp--preset--color--action-primary)}
+.wdh-row {display:flex;flex-wrap:wrap;align-items:center;gap:var(--wp--preset--spacing--space-2)}
+.wdh-form,.wdh label {display:grid;gap:var(--wp--preset--spacing--space-3);max-inline-size:100%}
+.wdh label {gap:var(--wp--preset--spacing--space-2);font-weight:700}
+.wdh label:has(input[type=checkbox]) {display:flex;align-items:center;min-block-size:44px}
+.wdh form.wdh-row {align-items:flex-end;gap:var(--wp--preset--spacing--space-3)}
+.wdh form.wdh-row label:first-of-type {flex:auto}
+.wdh :is(input:not([type=checkbox]),select,textarea) {inline-size:100%;font:inherit;font-weight:400;color:var(--wp--preset--color--text-primary);background:var(--wp--preset--color--surface-page);padding:var(--wp--preset--spacing--space-2) var(--wp--preset--spacing--space-3);min-block-size:44px;border:1px solid var(--wp--preset--color--border-default);border-radius:var(--wp--custom--radius--default)}
+.wdh :is(input,textarea)::placeholder {color:var(--wp--preset--color--text-secondary);opacity:1}
+.wdh textarea {resize:vertical}
+.wdh button {cursor:pointer}
+.wdh .wp-element-button {overflow-wrap:anywhere;white-space:normal}
+.wdh form.wdh-form {margin-block-start:var(--wp--preset--spacing--space-3)}

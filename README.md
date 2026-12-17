@@ -2,6 +2,27 @@
 
 A Next.js and React marketplace pilot for freelance client work, with a PHP workbench, downloadable products, and original blog guides. The public demo is designed for the existing digital-products-website-teal Vercel project.
 
+## Store release
+
+The [storefront](https://digital-products-website-teal.vercel.app/store) is linked from the homepage, main navigation and footer. The existing home, creator library, orders, account, request board, Seller Studio and PHP tools remain available. This revision incorporates the deployed marketplace updates that previously existed only on Vercel.
+
+| Location | Purpose |
+| --- | --- |
+| [wordpress/Waris-Hub-WordPress.zip](wordpress/Waris-Hub-WordPress.zip) | Install this plugin on WordPress after WooCommerce. The theme is bundled. |
+| [wordpress/WP-Foundation-Waris.zip](wordpress/WP-Foundation-Waris.zip) | Standalone block theme for manual installation |
+| [wordpress/waris-hub](wordpress/waris-hub) and [wordpress/wp-foundation](wordpress/wp-foundation) | Editable plugin and theme sources |
+| [docs/Store-SRS.md](docs/Store-SRS.md) | Requirements and installation report captured before this deployment |
+| [app/store](app/store) and [app/api/waris-catalog](app/api/waris-catalog) | Next.js storefront and public Node catalogue endpoint |
+| [vite-store](vite-store) | Optional Vite entry using the same React components and product data |
+
+Run npm ci, npm test, npm run build and npm start from the repository root using Node 22.14 or later in the 22.x line. For the separate Vite entry, run npm install and npm run dev under vite-store. A static Vite production host needs a same-origin /api/waris-catalog route. The main Vercel deployment uses Next.js.
+
+With WARIS_WP_URL unset, the store shows the ten free resources and six sample offers. Payments and credit grants are disabled for those previews. Once the WordPress site and gateway have been verified in staging, set WARIS_WP_URL on the server to the HTTPS WordPress site root, without wp-json, and redeploy. The live store then reads /wp-json/waris/v1/catalog and directs shoppers to the relevant WooCommerce products. If the configured feed fails, the store reports an error. Keep gateway credentials on the WordPress host. Only an approved store contact should be published.
+
+WordPress accounts and payments remain separate from the earlier Vercel demonstration orders. The optional /account backend requires NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and WARIS_DASHBOARD_URL. Never expose service-role or merchant keys to the frontend.
+
+## Earlier project overview
+
 ## Preview
 
 ![Waris Digital Hub homepage on desktop](docs/demo.webp)
@@ -10,7 +31,7 @@ A Next.js and React marketplace pilot for freelance client work, with a PHP work
 
 Focus on **AI automation for freelancers and small studios**. Visitors can start with a client task, try a free calculator or simulation, and download a reusable file. The first product to test is the **n8n Workflow Starter Kit**. The two practice workflows use manual triggers and fictional records. Neither requires a model, email access or paid integration. The companion guide covers expected outputs and a failure case.
 
-All eight editorial downloads in this edition are free. A possible paid edition could bundle an onboarding workflow, a checked client brief, a revision tracker and an agent testing worksheet. Validate it with a few real client projects before selling it. There is no checkout or paid access in the demo.
+All ten editorial downloads in this edition are free. A possible paid edition could bundle an onboarding workflow, a checked client brief, a revision tracker and an agent testing worksheet. Validate it with a few real client projects before selling it. Demo checkout does not collect real payments or provision access.
 
 | Section | What visitors can do |
 | --- | --- |

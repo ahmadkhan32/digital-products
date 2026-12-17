@@ -246,6 +246,7 @@ export function Preview({ kind }) {
   return (
     <>
       <OfferCards kind={kind} selected={slug} choose={choose} />
+      {ai&&<section className="stage-links"><small>One credit per draft · Test checkout only</small><Link href={'/orders#'+({proposal:'proposal',reply:'inbox',flow:'workflow'}[offer.slug])}>Buy credits for {offer.title} · demo →</Link><Link href="/orders">Credit history</Link></section>}
       <div id="preview" className="previewbox">
         <form onSubmit={submit} className="marketform">
           <span className="micro">
@@ -254,7 +255,7 @@ export function Preview({ kind }) {
           <h2>{offer.title}</h2>
           <p>
             {ai
-              ? 'This sample uses a writing template. AI credits and payment are planned.'
+              ? 'Try this free template. Use the demo checkout to see how credits work.'
               : offer.detail}
           </p>
           <label>

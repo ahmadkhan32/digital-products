@@ -1,0 +1,46 @@
+[
+  {
+    "id": "stock",
+    "slug": "inventory-erp-demo",
+    "category": "ERP & software",
+    "name": "Ledgerleaf Inventory",
+    "kind": "Inventory module",
+    "price": 4900,
+    "intro": "Find low stock, record a delivery and check what still needs ordering.",
+    "shots": ["Stock overview", "Inventory", "Reorders"],
+    "alt": [
+      "Overview showing total units and below-minimum stock",
+      "Warehouse search and minimum quantity for each item",
+      "Two low-stock products awaiting deliveries"
+    ],
+    "task": "Open Reorders and receive 20 paper rolls. Return to Overview. The low-stock count should drop from two to one.",
+    "files": "HTML, CSS and JavaScript with sample stock data",
+    "license": "One shop · editable source",
+    "support": "Sample terms · 14 days of setup help",
+    "limit": "This UI demo resets on refresh. It includes no database, accounting or payroll.",
+    "ask": "Can you quote for multiple warehouses, barcode scanning and a CSV import?",
+    "title": "Inventory ERP demo for small shops | Ledgerleaf"
+  },
+  {
+    "id": "folio",
+    "slug": "arc-portfolio-template",
+    "category": "Website templates",
+    "name": "Arc Studio Portfolio",
+    "kind": "Portfolio template",
+    "price": 1900,
+    "intro": "Show your studio’s work, introduce your services and let clients explore a featured project.",
+    "shots": ["Home", "Project", "Services"],
+    "alt": [
+      "Arc Studio homepage with orange abstract artwork",
+      "Orbit Press project and cover design",
+      "Studio services and handover details"
+    ],
+    "task": "Choose Work, open Our services, then return home. Resize the window to check the mobile layout.",
+    "files": "Single HTML file with editable CSS, artwork and JavaScript",
+    "license": "One website · editable source",
+    "support": "Sample terms · 7 days of setup help",
+    "limit": "This front-end template has no CMS, domain, hosting or contact form backend.",
+    "ask": "Could you adapt the colors, add two projects and connect my contact form?",
+    "title": "Portfolio website template with a live demo | Arc Studio"
+  }
+]

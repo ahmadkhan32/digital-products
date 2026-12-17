@@ -3,6 +3,8 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/manrope'
 import './style.css'
 import './market.css'
+import '@fontsource-variable/plus-jakarta-sans'
+import './solutions.css'
 import { Header, Footer } from '../components/Chrome'
 import { origin } from '../lib/meta'
 export const metadata = {

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Ledgerleaf • Inventory sandbox</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #213434;
+      background: #f4f6f5;
+      font:
+        15px Arial,
+        sans-serif;
+    }
+    header,
+    nav,
+    section > div:first-child,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header {
+      background: #132f32;
+      color: white;
+      padding: 20px 5%;
+      justify-content: space-between;
+    }
+    header b {
+      font-size: 22px;
+      letter-spacing: -0.8px;
+    }
+    header span {
+      font-size: 13px;
+      color: #cbddd6;
+    }
+    main {
+      max-width: 1250px;
+      margin: auto;
+      padding: 3% 5%;
+    }
+    button,
+    input {
+      font: inherit;
+      border: none;
+      border-radius: 7px;
+      padding: 11px 16px;
+      color: inherit;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    nav {
+      border-bottom: 1px solid #cddbd9;
+      padding-bottom: 14px;
+      gap: 6px;
+    }
+    nav button {
+      background: none;
+    }
+    button.on,
+    .solid {
+      background: #09745d;
+      color: white;
+    }
+    #reset {
+      margin-left: auto;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1px;
+      margin: 24px 0 16px;
+    }
+    section > div:first-child,
+    .bar {
+      justify-content: space-between;
+    }
+    article,
+    .stats div,
+    table {
+      border-radius: 14px;
+      background: white;
+      padding: 20px;
+      border: 1px solid #e2e9e8;
+    }
+    article {
+      margin: 18px 0;
+    }
+    .stats {
+      display: grid;
+      gap: 15px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .stats strong {
+      display: block;
+      font-size: 29px;
+      margin-top: 10px;
+      letter-spacing: -1px;
+    }
+    .stats div:last-child {
+      background: #ffefd8;
+    }
+    .chart {
+      display: flex;
+      align-items: end;
+      gap: 4%;
+      height: 150px;
+      padding: 10px 3% 0;
+      background: repeating-linear-gradient(
+        #e6efea 0 1px,
+        transparent 1px 32px
+      );
+      margin-top: 22px;
+    }
+    .chart div {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      text-align: center;
+      font-size: 13px;
+      gap: 5px;
+    }
+    .chart b {
+      background: #8ed4b8;
+      border-radius: 6px 6px 0 0;
+    }
+    .chart div:nth-child(5) b {
+      background: #147f69;
+    }
+    table {
+      width: 100%;
+      text-align: left;
+      border-spacing: 0;
+      padding: 4px 15px;
+    }
+    th,
+    td {
+      padding: 16px 8px;
+      border-bottom: 1px solid #edf1ee;
+    }
+    th {
+      color: #5b6f69;
+      font-size: 13px;
+    }
+    td button {
+      background: #e3f4eb;
+      color: #0b6b51;
+      padding: 7px 10px;
+    }
+    small {
+      font-size: 13px;
+      color: #55706c;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+    input {
+      width: 100%;
+      margin: 8px 0 16px;
+      border: 1px solid #dde5e0;
+    }
+    p {
+      line-height: 1.5;
+    }
+    section[hidden] {
+      display: none;
+    }
+    #status {
+      color: #19584c;
+    }
+    @media (max-width: 650px) {
+      header {
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 2px;
+      }
+      button {
+        padding: 9px;
+        font-size: 13px;
+      }
+      #reset {
+        margin-left: 0;
+      }
+      .stats {
+        gap: 6px;
+      }
+      .stats div {
+        padding: 10px;
+        font-size: 12px;
+      }
+      .stats strong {
+        font-size: 18px;
+      }
+      th,
+      td {
+        padding: 12px 3px;
+        font-size: 13px;
+      }
+      table {
+        padding: 4px;
+      }
+      .chart {
+        gap: 2%;
+      }
+      article {
+        padding: 14px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      td button {
+        padding: 6px;
+      }
+      .bar {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+  <header>
+    <b>Ledgerleaf</b
+    ><span>Demo warehouse &nbsp; / &nbsp; Fictional records</span>
+  </header>
+  <main>
+    <nav>
+      <button>Overview</button><button>Inventory</button
+      ><button>Reorders</button><button id="reset">Reset demo</button>
+    </nav>
+    <section>
+      <div>
+        <h1>Stock overview</h1>
+        <small>Week 12</small>
+      </div>
+      <div class="stats"></div>
+      <article>
+        <div class="bar">
+          <h2>Units dispatched</h2>
+          <small>Last seven days</small>
+        </div>
+        <div class="chart"></div>
+      </article>
+      <div class="bar">
+        <h2>Items to reorder</h2>
+        <button class="solid" id="low">Review stock →</button>
+      </div>
+      <p id="alert"></p>
+    </section>
+    <section hidden>
+      <h1>Inventory</h1>
+      <label
+        >Search the sample warehouse<input
+          id="find"
+          placeholder="Try typing Paper"
+      /></label>
+      <div id="items"></div>
+    </section>
+    <section hidden>
+      <h1>Reorders</h1>
+      <p>
+        Add 20 units to an item to simulate a delivery. The overview updates
+        immediately.
+      </p>
+      <div id="reorder"></div>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    const $ = (x) => document.getElementById(x),
+      buttons = [...document.querySelectorAll("nav button")],
+      start = [
+        ["Paper roll", 6, 12],
+        ["Desk mat", 48, 15],
+        ["Label set", 8, 10],
+        ["Ink refill", 30, 10],
+        ["Tape roll", 28, 20],
+      ];
+    let stock;
+    function go(n) {
+      document.querySelectorAll("section").forEach((s, i) => {
+        s.hidden = i !== n;
+        buttons[i].className = i === n ? "on" : "";
+      });
+      $("status").textContent = "";
+    }
+    buttons.slice(0, 3).forEach((b, i) => (b.onclick = () => go(i)));
+    $("low").onclick = () => go(2);
+    document.querySelector(".chart").innerHTML = [20, 38, 31, 46, 54, 42, 28]
+      .map(
+        (v, i) =>
+          "<div>" +
+          v +
+          '<b style="height:' +
+          v * 1.85 +
+          'px"></b>' +
+          ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i] +
+          "</div>",
+      )
+      .join("");
+    function render() {
+      const low = stock.filter((r) => r[1] < r[2]);
+      document.querySelector(".stats").innerHTML = [
+        ["Units on hand", stock.reduce((a, b) => a + b[1], 0)],
+        ["Product lines", stock.length],
+        ["Below minimum", low.length],
+      ]
+        .map((x) => "<div>" + x[0] + "<strong>" + x[1] + "</strong></div>")
+        .join("");
+      $("alert").textContent =
+        low.map((r) => r[0] + " (" + r[1] + " left)").join("   •   ") ||
+        "All items above minimum.";
+      function rows(where, list) {
+        $(where).innerHTML = list.length
+          ? "<table><thead><tr><th>Item</th><th>Stock</th><th>Min.</th><th>Receive</th></tr></thead><tbody>" +
+            list
+              .map(
+                (r) =>
+                  "<tr><td>" +
+                  r[0] +
+                  "</td><td>" +
+                  r[1] +
+                  "</td><td>" +
+                  r[2] +
+                  '</td><td><button data-n="' +
+                  stock.indexOf(r) +
+                  '">+20 units</button></td></tr>',
+              )
+              .join("") +
+            "</tbody></table>"
+          : where === "items"
+            ? "No matching items."
+            : "No outstanding reorders.";
+      }
+      rows(
+        "items",
+        stock.filter((r) =>
+          r[0].toLowerCase().includes($("find").value.trim().toLowerCase()),
+        ),
+      );
+      rows("reorder", low);
+      document.querySelectorAll("[data-n]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            let r = stock[b.dataset.n];
+            r[1] += 20;
+            render();
+            $("status").textContent =
+              "Received 20 units of " + r[0] + ". Stock is now " + r[1] + ".";
+          }),
+      );
+    }
+    $("find").oninput = render;
+    function reset() {
+      stock = structuredClone(start);
+      $("find").value = "";
+      render();
+      go(0);
+    }
+    $("reset").onclick = reset;
+    reset();
+  </script>
+</html>

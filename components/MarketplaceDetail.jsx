@@ -218,6 +218,7 @@ export default function MarketplaceDetail({ id }) {
               Ask about setup, custom features or direct payment arrangement.
               Waris Digital Hub does not collect payments or hold escrow.
             </p>
+            {product.whatsapp&&<div className="stage-links"><small>WhatsApp opens outside Waris. Review your draft before sending. Keep receipts and payment details private.</small><a rel="noreferrer" target="_blank" href={'https://wa.me/'+product.whatsapp+'?text='+encodeURIComponent('Hi, can you quote for customizing '+product.title+'?')}>Open WhatsApp draft ↗</a></div>}
             {inquiryState === 'Sent' ? (
               <p role="status">
                 Message sent!{' '}

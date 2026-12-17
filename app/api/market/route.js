@@ -621,7 +621,11 @@ export async function POST(req) {
           return res
         }
         if (action === 'profile') {
+          const whatsapp=typeof input.whatsapp==='string'?input.whatsapp.trim():''
+          check((!whatsapp && input.whatsappOptIn!=='yes') || /^[1-9][0-9]{7,14}$/.test(whatsapp),422,'Enter a business number with country code and digits only.')
           u.profile = {
+            whatsapp,
+            whatsappOptIn:input.whatsappOptIn==='yes',
             headline: textField(input.headline || 'Creator', 2, 80, 'headline'),
             bio:
               typeof input.bio === 'string'

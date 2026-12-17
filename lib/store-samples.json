@@ -1,0 +1,319 @@
+[
+  {
+    "slug": "stock",
+    "title": "Ledgerleaf Inventory",
+    "category": "Software",
+    "description": "Spot low stock, record a delivery and check what still needs ordering.",
+    "price": 4900,
+    "contents": [
+      "A stock dashboard, inventory table and reorder list",
+      "A browser demo with sample records that reset on refresh"
+    ],
+    "use": "Open Reorders and receive 20 paper rolls. Check how the low-stock total changes in Overview.",
+    "format": "HTML, CSS and JavaScript demo",
+    "sample": "No connected database, accounting or payroll.",
+    "demo": "stock.html",
+    "art": "stock",
+    "preview": true
+  },
+  {
+    "slug": "proposal",
+    "title": "Proposal Writer",
+    "description": "Shape a rough brief into scope, deliverables and follow-up questions.",
+    "price": 199,
+    "runs": 20,
+    "icon": "pencil",
+    "example": "A bakery needs a mobile menu with six items before Eid.",
+    "category": "AI Tools",
+    "art": "proposal",
+    "contents": [
+      "20 drafts in the sample plan",
+      "Preview only. No credits are charged or issued."
+    ],
+    "use": "Try the sample input and check the draft for omissions before sharing.",
+    "sample": "A bakery needs a mobile menu with six items before Eid.",
+    "format": "AI plan preview",
+    "offer": "proposal",
+    "preview": true
+  },
+  {
+    "slug": "folio",
+    "title": "Arc Studio Portfolio",
+    "category": "Templates",
+    "description": "Show your services and let a visitor explore a featured design project.",
+    "price": 1900,
+    "contents": [
+      "A studio homepage with a project gallery",
+      "An interactive project view and service details"
+    ],
+    "use": "Open the portfolio, select a project and try switching views. Replace the sample copy and artwork before using a template.",
+    "format": "Portfolio UI demo",
+    "demo": "folio.html",
+    "art": "folio",
+    "preview": true
+  },
+  {
+    "slug": "agent",
+    "title": "Lead Routing Agent",
+    "category": "AI Agents",
+    "description": "Sort a new enquiry and review the suggested next step before handing it to your team.",
+    "price": 950,
+    "contents": [
+      "A draft routing exercise using sample messages",
+      "A decision checklist for human review"
+    ],
+    "use": "Try a pricing enquiry, then a request involving a payment change. Check that sensitive decisions stay with a person.",
+    "format": "Agent preview",
+    "tool": "inbox-simulator",
+    "art": "hero",
+    "preview": true
+  },
+  {
+    "slug": "reply",
+    "title": "Inbox Copilot",
+    "description": "Draft replies that keep new requests and approved work separate.",
+    "price": 299,
+    "runs": 40,
+    "icon": "mail",
+    "example": "Can we add a second language to the menu this week?",
+    "category": "AI Tools",
+    "art": "inbox",
+    "contents": [
+      "40 drafts in the sample plan",
+      "Preview only. No credits are charged or issued."
+    ],
+    "use": "Try the sample input and check the draft for omissions before sharing.",
+    "sample": "Can we add a second language to the menu this week?",
+    "format": "AI plan preview",
+    "offer": "reply",
+    "preview": true
+  },
+  {
+    "slug": "flow",
+    "title": "Workflow Designer",
+    "description": "Map a repeat task into triggers, checks and a review step.",
+    "price": 399,
+    "runs": 50,
+    "icon": "workflow",
+    "example": "Each time a new lead arrives, prepare a weekly call list.",
+    "category": "AI Tools",
+    "art": "automation",
+    "contents": [
+      "50 drafts in the sample plan",
+      "Preview only. No credits are charged or issued."
+    ],
+    "use": "Try the sample input and check the draft for omissions before sharing.",
+    "sample": "Each time a new lead arrives, prepare a weekly call list.",
+    "format": "AI plan preview",
+    "offer": "flow",
+    "preview": true
+  },
+  {
+    "slug": "freelance-ai-prompt-pack",
+    "title": "Freelancer AI Prompt Pack",
+    "category": "Prompt packs",
+    "style": "prompt",
+    "format": "12 prompts · MD",
+    "description": "Draft proposals, check scope, and follow up with clients using 12 editable prompts.",
+    "contents": [
+      "12 prompts for discovery, proposals, delivery and handoff",
+      "A reusable context block for project details",
+      "A sample request with a draft and a quality checklist"
+    ],
+    "use": "Fill in the project context once and copy it above the prompt for your current task. Replace the brackets with redacted examples. Ask your assistant to mark unknowns and check every date before sharing the result.",
+    "sample": "A client requests a landing page by Friday. If the final copy is missing, use prompt 3 to identify the copy owner and the latest useful handoff date. Keep Friday as a requested date until those details are confirmed.",
+    "file": "freelance-prompts.md",
+    "guide": "write-a-freelance-proposal-with-ai",
+    "tool": "prompt-builder",
+    "art": "prompts"
+  },
+  {
+    "slug": "n8n-starter-kit",
+    "title": "n8n Workflow Starter Kit",
+    "category": "Automation",
+    "style": "automation",
+    "format": "2 workflows · ZIP",
+    "description": "Test inbox routing and weekly client reports with two editable n8n workflows.",
+    "contents": [
+      "Two n8n JSON files with manual triggers and sample records",
+      "A rule-based inbox sorter and a weekly report builder",
+      "Setup guide with expected results and checks before connecting any apps"
+    ],
+    "use": "Unzip the download. In an empty n8n workflow, choose Import from File and select one JSON file. Review the code nodes, then run manually with the supplied examples. Each workflow works without credentials or a model. Nothing leaves the workflow for email or a spreadsheet.",
+    "sample": "The sample inbox has five messages. The request for extra pages is routed to scope review. The payment change and the unclear question are held for a person.",
+    "file": "n8n-starter-kit.zip",
+    "guide": "n8n-ai-automation-for-beginners",
+    "tool": "workflow-planner",
+    "art": "automation"
+  },
+  {
+    "slug": "inbox-triage-agent",
+    "title": "Inbox Triage Agent Playbook",
+    "category": "AI Agents",
+    "subcategory": "AI Agents & Chatbots",
+    "style": "agent",
+    "format": "Markdown",
+    "version": "1.1.0",
+    "techStack": "Markdown, Rule Table, Draft Agent",
+    "demoType": "triage",
+    "description": "Design a draft-only assistant that sorts client requests and flags uncertain cases.",
+    "contents": [
+      "A routing table and a draft-only agent instruction",
+      "Five labeled test messages with expected outcomes",
+      "A reviewer checklist and a stop rule"
+    ],
+    "use": "Start with invented messages and a reviewer. Compare each suggested label to your expected label before using the worksheet on real work.",
+    "sample": "“Can we squeeze in two more pages?” belongs in scope review. The assistant can draft a clarifying question. Only the project owner can approve the change.",
+    "file": "inbox-triage-agent.md",
+    "guide": "build-a-draft-only-inbox-agent",
+    "tool": "agent-brief",
+    "art": "inbox"
+  },
+  {
+    "slug": "client-onboarding-kit",
+    "title": "Client Onboarding Kit",
+    "category": "Templates",
+    "style": "kit",
+    "format": "ZIP · Markdown + CSV",
+    "description": "Turn an inquiry into a clear project brief, kickoff agenda, and first week of work.",
+    "contents": [
+      "A six-question client intake form with an example response",
+      "A brief-building prompt and a kickoff agenda",
+      "An editable first-week tracker in CSV format"
+    ],
+    "use": "Send the intake questions after a client agrees to a discovery call. Paste their answers into the prompt, then bring the missing decisions to kickoff. Open the CSV in your spreadsheet app and assign an owner to each row.",
+    "sample": "A café needs a new menu by Friday. The owner supplies prices on Wednesday, but nobody has approved the print size. Put the size decision in the kickoff agenda and give it an owner before promising delivery.",
+    "file": "client-onboarding-kit.zip",
+    "guide": "freelance-client-onboarding",
+    "tool": "prompt-builder",
+    "art": "onboarding"
+  },
+  {
+    "slug": "quote-calculator",
+    "title": "Project Quote Calculator",
+    "category": "Software",
+    "style": "software",
+    "format": "HTML app · ZIP",
+    "description": "Estimate a fixed project price from hours, costs and a revision buffer. Runs offline.",
+    "contents": [
+      "A small HTML and JavaScript app with editable source",
+      "A printable estimate and a breakdown in PKR",
+      "Setup notes and a sample calculation"
+    ],
+    "use": "Unzip the package and open quote.html in a browser. Set the hourly rate, estimated hours and out-of-pocket costs. The buffer applies only to labour. Print a copy to check your estimate before quoting.",
+    "sample": "Ten hours at PKR 800, a 10% labour buffer and PKR 500 in expenses produce a total of PKR 9,300. A second round of edits is only included if you covered it in the hours or buffer.",
+    "file": "quote-calculator.zip",
+    "guide": "price-a-digital-product",
+    "tool": "savings-calculator",
+    "art": "quote"
+  },
+  {
+    "slug": "freelance-portfolio-template",
+    "title": "Studio Portfolio Template",
+    "category": "Templates",
+    "subcategory": "HTML & CSS",
+    "style": "portfolio",
+    "format": "HTML + CSS · ZIP",
+    "version": "1.3.0",
+    "techStack": "HTML5, Responsive CSS Variables",
+    "demoType": "layout",
+    "description": "Launch a responsive portfolio with a project spotlight, service cards and contact link.",
+    "contents": [
+      "A responsive single-page HTML template",
+      "Editable colours and type in a separate stylesheet",
+      "A launch checklist with a sample project"
+    ],
+    "use": "Open index.html and replace the studio name, project outcome and email address. Edit the colour variables in theme.css. Test the mail link and check the layout on a small screen before publishing.",
+    "sample": "A brand designer can replace the project spotlight with a menu redesign. Explain what the café needed, what changed and which files the owner received.",
+    "file": "portfolio-template.zip",
+    "guide": "package-a-website-template",
+    "tool": "prompt-builder",
+    "art": "portfolio"
+  },
+  {
+    "slug": "meeting-to-action-prompts",
+    "title": "Meeting-to-Action Prompts",
+    "category": "Prompt packs",
+    "style": "meeting",
+    "format": "Markdown",
+    "description": "Extract decisions and owners from messy meeting notes, then draft the follow-up.",
+    "contents": [
+      "Four copy-ready prompts for extraction, gap checks, follow-up, and revision",
+      "A worked example with an unresolved deadline",
+      "A final comparison checklist"
+    ],
+    "use": "Paste a short meeting excerpt into the first prompt. Use the gap check before sending a recap. Keep the original notes alongside the output so every commitment can be checked.",
+    "sample": "“Nadia will ask the printer” establishes an owner for an inquiry. It does not establish who will approve the proof. A good recap keeps these as two separate items.",
+    "file": "meeting-to-action-prompts.md",
+    "guide": "meeting-notes-to-action-items",
+    "tool": "prompt-builder",
+    "art": "prompts"
+  },
+  {
+    "slug": "weekly-status-template",
+    "title": "Weekly Status Template",
+    "category": "Templates",
+    "subcategory": "Notion Templates",
+    "style": "status",
+    "format": "Markdown",
+    "version": "1.1.0",
+    "techStack": "Markdown / Notion",
+    "description": "Write a client update that separates finished work, decisions, and next steps.",
+    "contents": [
+      "A reusable one-page update",
+      "A filled example for a design project",
+      "A five-minute editorial check"
+    ],
+    "use": "Fill in the evidence first. Include one named decision owner and a date for the next check-in. Remove empty sections before you send it.",
+    "sample": "“Homepage proof v2 is ready” tells the client what exists. “Approve headline A or B by Thursday” tells them how to move the project forward.",
+    "file": "weekly-status-template.md",
+    "guide": "estimate-automation-time-savings",
+    "tool": "savings-calculator",
+    "art": "onboarding"
+  },
+  {
+    "slug": "inventory-erp-demo",
+    "title": "Inventory & Reorder ERP Starter",
+    "category": "Software",
+    "subcategory": "CRM & ERP",
+    "style": "software",
+    "format": "SQL + Starter ZIP",
+    "version": "2.0.0",
+    "techStack": "SQL and CSV",
+    "demoType": "erp",
+    "description": "Inspect a stock movement schema and test it with a sample inventory CSV.",
+    "contents": [
+      "Relational SQL schema for products and stock_movements",
+      "Sample PKR product inventory CSV for local testing",
+      "Instructions and sample data for a local inventory test"
+    ],
+    "use": "Unpack the archive. Read the setup notes and inspect the SQL schema and CSV before importing into a test database.",
+    "file": "inventory-erp-starter.zip",
+    "guide": "price-a-digital-product",
+    "tool": "savings-calculator",
+    "art": "automation"
+  },
+  {
+    "slug": "saas-dashboard-ui-kit",
+    "title": "SaaS Dashboard UI Kit",
+    "category": "UI/UX Design",
+    "subcategory": "SaaS Dashboards",
+    "style": "portfolio",
+    "format": "HTML + CSS · ZIP",
+    "version": "1.2.0",
+    "techStack": "CSS Tokens, Responsive Grid, HTML5",
+    "demoType": "layout",
+    "description": "Explore a starter dashboard layout with editable CSS variables.",
+    "contents": [
+      "Editable CSS variables in tokens.css",
+      "A minimal HTML workspace starter",
+      "README with setup notes"
+    ],
+    "use": "Open layout.html in your browser. Change the surface and text variables in tokens.css and refresh to inspect your changes.",
+    "sample": "Change the background colour and check that the heading remains easy to read.",
+    "file": "saas-dashboard-kit.zip",
+    "guide": "package-a-website-template",
+    "tool": "prompt-builder",
+    "art": "dashboard"
+  }
+]

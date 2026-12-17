@@ -4,6 +4,7 @@ import { guides } from '../lib/guides'
 export default function sitemap() {
   return [
     '',
+    '/store',
     '/library',
     '/requests',
     '/services',

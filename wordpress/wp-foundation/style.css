@@ -1,0 +1,39 @@
+/*
+Theme Name: WP Foundation • Waris
+Description: Transferable block theme with Waris brand values. Store features live in a separate plugin.
+Version: 1.0.0
+Requires at least: 6.6
+Requires PHP: 7.4
+Text Domain: wp-foundation
+License: GPL-2.0-or-later
+*/
+:where(.wp-site-blocks,.editor-styles-wrapper) {overflow-wrap:anywhere}
+:where(.wp-site-blocks,.editor-styles-wrapper) img {max-width:100%;height:auto}
+.wp-site-blocks > * + * {margin-block-start:0}
+.foundation-reading {max-inline-size:65ch}
+:where(.has-display-font-size,.has-heading-large-font-size,.has-heading-medium-font-size,.has-heading-small-font-size) {font-family:var(--wp--preset--font-family--heading);line-height:var(--wp--custom--typography--heading-line)}
+.has-lead-font-size {font-family:var(--wp--preset--font-family--body);line-height:var(--wp--custom--typography--lead-line)}
+:is(.has-body-font-size,.has-small-font-size) {font-family:var(--wp--preset--font-family--body);line-height:var(--wp--custom--typography--body-line)}
+:where(a,summary,button,input,select,textarea,[tabindex]):focus-visible {outline:2px solid var(--wp--custom--color--focus-ring);outline-offset:2px}
+:where(p,li,figcaption) a {text-decoration:underline;text-underline-offset:.15em}
+.wp-block-site-title a {text-decoration:none}
+.wp-block-navigation .wp-block-navigation-item__content,.wp-block-navigation :is(button,.wp-block-navigation__responsive-container-open),.wp-block-details summary {min-block-size:44px;box-sizing:border-box;align-content:center}
+.wp-block-navigation button {min-inline-size:44px;justify-content:center;align-items:center}
+.wp-block-navigation .wp-block-navigation-item__content {display:inline-flex;align-items:center;text-decoration:none}
+.wp-block-navigation .wp-block-navigation-item__content:is(:hover,[aria-current=page]),.wp-block-navigation .current-menu-item a {text-decoration:underline}
+.wp-block-details summary {cursor:pointer}
+.wp-block-buttons {gap:var(--wp--preset--spacing--space-2);flex-wrap:wrap}
+.wp-block-button .wp-block-button__link, .wp-element-button {box-sizing:border-box;min-block-size:44px;align-content:center;font-family:var(--wp--preset--font-family--body);font-size:var(--wp--preset--font-size--body);padding:var(--wp--preset--spacing--space-2) var(--wp--preset--spacing--space-3);border:2px solid transparent;border-radius:var(--wp--custom--radius--default);text-decoration:none}
+.wp-block-button:not(.is-style-outline,.is-style-low-emphasis) .wp-block-button__link:is(:hover,:active),button.wp-element-button:enabled:hover {background:var(--wp--custom--color--action-hover);color:var(--wp--preset--color--on-action)}
+.wp-block-button:is(.is-style-low-emphasis,.is-style-outline) .wp-block-button__link {background:transparent;color:var(--wp--preset--color--action-primary)}
+.wp-block-button.is-style-outline .wp-block-button__link {border:2px solid currentColor;padding:var(--wp--preset--spacing--space-2) var(--wp--preset--spacing--space-3)}
+.wp-block-button:is(.is-style-low-emphasis,.is-style-outline) .wp-block-button__link:is(:hover,:active) {background:var(--wp--preset--color--surface-subtle)}
+.wp-block-button .wp-block-button__link:active,button:enabled:active {text-decoration:underline}
+button:disabled {color:var(--wp--preset--color--text-secondary);border:2px dashed var(--wp--preset--color--border-default);background:var(--wp--preset--color--surface-subtle)}
+.wp-block-group.is-style-grouped-surface,.wp-block-quote {background:var(--wp--preset--color--surface-subtle);color:var(--wp--preset--color--text-primary);padding:var(--wp--preset--spacing--space-4);border:0;border-radius:var(--wp--custom--radius--default)}
+.wp-block-pullquote {font-size:var(--wp--preset--font-size--lead);padding:var(--wp--preset--spacing--space-4)}
+.wp-block-quote {font-size:var(--wp--preset--font-size--body)}
+.wp-block-list {padding-inline-start:var(--wp--preset--spacing--space-4)}
+.wp-block-separator {color:var(--wp--preset--color--border-default)}
+:where(.wp-site-blocks,.editor-styles-wrapper) :is(figcaption,cite) {font-size:var(--wp--preset--font-size--small);color:var(--wp--preset--color--text-secondary)}
+@media (prefers-reduced-motion:reduce){:where(.wp-site-blocks,.editor-styles-wrapper) * {transition:none!important;animation:none!important;scroll-behavior:auto!important}}

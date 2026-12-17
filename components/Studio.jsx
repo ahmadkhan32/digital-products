@@ -1609,6 +1609,11 @@ export default function Studio({ review = false }) {
                         }}
                       >
                         <h3>Public seller profile</h3>
+                        <label>Business WhatsApp (optional)
+                          <input name="whatsapp" inputMode="numeric" pattern="[1-9][0-9]{7,14}" defaultValue={u.profile?.whatsapp||''} placeholder="Country code and digits only"/>
+                        </label>
+                        <label><input type="checkbox" name="whatsappOptIn" value="yes" style={{width:'auto'}} defaultChecked={u.profile?.whatsappOptIn===true||u.profile?.whatsappOptIn==='yes'}/> Share my number on approved listings after verification.</label>
+                        <small>Uncheck and save to remove public contact. Verification is tied to the exact number.</small>
                         <div className="pair">
                           <label>
                             Headline

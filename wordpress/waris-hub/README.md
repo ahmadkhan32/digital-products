@@ -1,0 +1,7 @@
+# Waris Digital Hub
+
+Use a staging site with PHP 8.1 or higher and a WordPress version supported by the installed WooCommerce and Safepay releases. Install WooCommerce first. Upload this plugin under Plugins, activate it and open Waris Hub. Use the included theme installer or extract package/wp-foundation.zip and upload that under Appearance. Activate the theme. Set your site name and logo, choose PKR, configure store pages and enter a public WhatsApp number and support email. Select the setup tasks you want and save. Page creation publishes content. The optional home switch changes the reading setting. The importer tracks its records and skips earlier imports.
+
+Do not keep a paid product under free/, art/ or demos/. These are public. The ten public downloads are permanent free samples. The six showcase offers start with checkout suppressed. Credit packs are locked previews. For actual sales assign a trusted user the Waris Seller role. Submit a new downloadable listing under Seller Studio. The administrator reviews it, attaches the approved private file in WooCommerce and sets Waris release approval. See the English report for payment setup and testing. Merchant payouts and hosted AI credit accounting are outside this package.
+
+Preserve backups of the database, media and private files. Deactivation does not delete imported data. Restore the previous home setting and theme before removing store code. WordPress content may depend on the plugin shortcodes. Never import on top of a live storefront without staging review.
