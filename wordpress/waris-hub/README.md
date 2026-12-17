@@ -1,7 +1,50 @@
-# Waris Digital Hub
+# Waris Digital Hub 2.0
 
-Use a staging site with PHP 8.1 or higher and a WordPress version supported by the installed WooCommerce and Safepay releases. Install WooCommerce first. Upload this plugin under Plugins, activate it and open Waris Hub. Use the included theme installer or extract package/wp-foundation.zip and upload that under Appearance. Activate the theme. Set your site name and logo, choose PKR, configure store pages and enter a public WhatsApp number and support email. Select the setup tasks you want and save. Page creation publishes content. The optional home switch changes the reading setting. The importer tracks its records and skips earlier imports.
+This is a single uploadable WordPress plugin project. It includes the WP Foundation block theme, the official Safepay Checkout for WooCommerce installer, public starter assets and an English report. WordPress and WooCommerce run on your host. The package contains no production database, end-user accounts, payment credentials or paid customer files.
 
-Do not keep a paid product under free/, art/ or demos/. These are public. The ten public downloads are permanent free samples. The six showcase offers start with checkout suppressed. Credit packs are locked previews. For actual sales assign a trusted user the Waris Seller role. Submit a new downloadable listing under Seller Studio. The administrator reviews it, attaches the approved private file in WooCommerce and sets Waris release approval. See the English report for payment setup and testing. Merchant payouts and hosted AI credit accounting are outside this package.
+## Quick start
 
-Preserve backups of the database, media and private files. Deactivation does not delete imported data. Restore the previous home setting and theme before removing store code. WordPress content may depend on the plugin shortcodes. Never import on top of a live storefront without staging review.
+1. Make a private HTTPS staging copy and back up files, database and WordPress salts. Use a WooCommerce-compatible WordPress installation, PHP 8.1 or newer, GD, OpenSSL and working mail and scheduled tasks. Enable WooCommerce first. Set PKR, your store address and timezone. Assign Cart, Checkout and My account under WooCommerce > Settings > Advanced. Save readable permalinks.
+2. Under Plugins > Add Plugin > Upload Plugin, upload the complete outer ZIP once. Activate Waris Digital Hub. For an earlier Waris Hub release, replace that plugin in staging after backing it up. Leave the existing theme in place if desired.
+3. Open Waris Hub. Install the bundled theme if needed, then activate it from Appearance > Themes. The automatic installer never overwrites an installed theme. If host permissions prevent installation, extract package/wp-foundation.zip locally and use Appearance > Themes > Add Theme > Upload Theme. Existing block edits can override templates.
+4. Enter a store support number using international digits only and a support email. Choose pages, optional previews, free files and guides. Select the homepage option only if you want to switch the site's homepage. Verify the generated URLs. Add the Products and Seller Studio pages to your menu if using a different theme. No original Vercel address or GitHub branch is changed.
+5. Under Waris Hub > Payments, use one or both methods below. Review assigned privacy, terms and refund pages. Exclude cart, checkout, account, Seller Studio, order confirmation, admin-post.php and gateway callbacks from caching. Product pages contain form tokens. Refresh the page cache regularly or exclude those pages too.
+6. Add a real product and test both unpaid and paid delivery before opening sales. Open docs/Waris-Implementation-Report.pdf for the walkthrough and verification results.
+
+## Bank transfer
+
+Go to WooCommerce > Settings > Payments > Take offline payments > Direct bank transfer. Enable it. Enter the verified store account title, bank name, and an account number or IBAN. Suggested checkout description: “Use your order number for the transfer. Upload your payment slip after placing the order. We release files after verifying the deposit.” Confirm the details in both the customer email and the order page.
+
+The customer chooses a plan, completes WooCommerce checkout and places the order. The bank instructions and payment slip form follow. A registered buyer can return under My account > Orders > View. Guests should use their private order confirmation link, complete the WooCommerce email verification if prompted, and enter their checkout email in the form. Do not share that link. Use the default order confirmation template with Additional information enabled, or the classic WooCommerce thank-you hooks.
+
+Under Waris Hub > Payment slips or WooCommerce > Waris payment slips, open Review and View private slip. Match the exact settled amount, transaction reference and date in your bank. Check the confirmation box and select Confirm payment and release order only after reconciliation. The store can request a replacement slip. A customer note includes the correction reason and order link. Review the queue even if email delivery fails. Never mark an unpaid order paid in the WooCommerce order editor. Staff with order permissions can override statuses outside this workflow.
+
+## Safepay
+
+In Waris Hub > Payments install the bundled extension if absent. Activate Safepay Checkout for WooCommerce from Plugins. Check for updates and avoid duplicate gateway plugins. Set Sandbox under WooCommerce > Settings > Payments > Safepay. Enter a matching API key, merchant secret and webhook secret. Register the exact HTTPS webhook URL displayed by the extension for all events. Enable the method. Confirm a real sandbox success, failure and cancellation plus the order amount, transaction record, delayed callback, customer email and file permissions. Production needs its own credentials and webhook registration. Never place keys in a file in this project, browser code or a chat.
+
+## Products and sellers
+
+- Give a trusted WordPress user the Waris Seller role. Sign in at Seller Studio. Provide a public business name, consent and international WhatsApp number, a price, product details, one original cover and three to five original screenshots with descriptions. Each image may be JPG, PNG or WebP up to 2 MB and 16 megapixels. Allow at least 16 MB for the entire POST. Deliver paid files privately to a reviewer.
+- A seller's edits pause sales pending review. Under Products, review rights, files, contact information and licence terms. Set Simple product, Virtual and Downloadable. Add a regular price and attach protected files in WooCommerce. In Waris release and pricing, approve and publish. For an existing ordinary simple product, tick List this simple downloadable product in Waris and choose the category first. Set the WooCommerce product category separately when relevant.
+- Choose a base name plus up to two optional plans, each with a unique name, full price and terms. Each licence delivers the same file set. Use separate products for different files. Existing cart items stay in the cart. Changing plans replaces the same product. Cart and order amounts use WooCommerce taxes and applicable discounts. Managed checkout accepts only bank transfer or Safepay, and requires a positive PKR total.
+- Seller WhatsApp is a public, buyer-initiated link with the product name and URL. It sends nothing automatically. An unconfigured listing falls back to the store contact. Payment goes to the store, with no automatic seller split or escrow. No recurring billing, AI metering or automatic seller signup is included.
+- Ten downloads are permanently public. The six sample listings start as previews. AI credit examples cannot accept payment. Create your own paid releases with rights and final delivery files. Never put paid files in this plugin's directories. Choose Force downloads or properly configured X-Accel-Redirect/X-Sendfile. Test direct URL blocking at the host.
+
+## Data and operations
+
+WooCommerce handles orders, accounts and downloads. Activation or upgrade creates one local table with your prefix and the name wdh_transfer_proofs. Do not run PostgreSQL against WordPress. Images are re-encoded, encrypted with the form details using AES-256-GCM and bound to the order. Keep the original WordPress secure-auth salts in a protected backup. Changing them makes older slips unreadable. The scheduled task clears private payloads 30 days after verification, rejection or closure. Pending cases remain available for review. Order ID, timestamps, state and reference fingerprint can remain until permanent order deletion. Review your privacy policy, backup retention and handling of access and erasure requests. Check hosting database packet limits if large images fail.
+
+Supabase is optional. Run docs/supabase.sql once in the project's SQL Editor as the owner. Use a fresh table name as supplied in a project dedicated to one store. In WordPress open Waris Hub > Daily sales, choose the payment date and Generate SQL. Copy the generated daily upsert into Supabase SQL Editor. It replaces the day's totals if repeated. No Supabase connection, key, scheduled sync, buyer records or receipts are needed. Re-export dates after itemized refunds. Reported sales exclude tax, shipping, fees and unallocated order-level refund adjustments.
+
+Optional staging check from the WordPress root with WP-CLI installed
+
+    wp eval-file wp-content/plugins/waris-hub/tests/staging-check.php
+
+For rollback, pause sales, reconcile open payments, preserve orders and restore the prior theme and navigation. Resolve or unpublish Waris products before deactivation because a standard WooCommerce listing may otherwise become purchasable without plan controls. Deactivation preserves data. Never overwrite newer orders when restoring backups.
+
+## Source and credits
+
+WordPress baseline from https://github.com/ahmadkhan32/digital-products/tree/9d37cf7b7c8c882a41cad5f0fd7127b2f3eafdd2/wordpress
+Waris code and WP Foundation are GPL-2.0-or-later. Bundled font licences are inside the theme. Public samples and artwork came from the supplied project. Review rights before redistribution.
+Official Safepay Checkout for WooCommerce 2.3.1, GPL-2.0-or-later, supplied unmodified in package/woo-safepay-gateway.zip. See https://wordpress.org/plugins/woo-safepay-gateway/ for updates and merchant documentation.

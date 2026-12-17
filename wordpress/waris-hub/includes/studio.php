@@ -6,7 +6,7 @@ function wdh_owned($id){
       && current_user_can('waris_sell') && (int)$p->get_meta('_wdh_seller')===get_current_user_id() ? $p:false;
 }
 function wdh_fields(){
-    return ['title'=>['Product name','text'],'category'=>['Category','select'],'price'=>['One-time price in PKR','number'],
+    return ['title'=>['Product name','text'],'category'=>['Category','select'],'price'=>['First plan price in PKR','number'],
         'summary'=>['Short description','textarea'],'details'=>['What is included and how it works','textarea'],
         'format'=>['File types and version','text'],'requirements'=>['Requirements and installation steps','textarea'],
         'licence'=>['Licence and usage rights','text'],'support'=>['Support and update policy','text'],
@@ -41,6 +41,7 @@ add_shortcode('waris_studio',function(){
     }
     $s.='<h2>'.($item?'Edit product':'New product').'</h2><p>Submit a downloadable product for review. Saving a published listing pauses sales until approval. Send the final product file to the reviewer through your agreed private transfer channel.</p>';
     $s.=wdh_form_header('save',$id);
+    $s.=wdh_offer_fields($item);
     foreach(wdh_fields() as $k=>[$title,$type]){
         $v=$item?(string)$item->get_meta('_wdh_'.$k):'';
         if($item && $k==='title')$v=$item->get_name();
@@ -82,7 +83,7 @@ add_action('admin_post_wdh_seller',function(){
         if(!wp_trash_post($id))wdh_error('The listing could not be removed.');
         wp_safe_redirect(add_query_arg('removed',1,$studio));exit;
     }
-    $data=[];
+    $data=wdh_read_offer();if(is_wp_error($data))wdh_error($data->get_error_message());
     foreach(wdh_fields() as $key=>[$label,$type]){
         $v=($type==='textarea' && isset($_POST[$key])&&is_string($_POST[$key]))?sanitize_textarea_field(wp_unslash($_POST[$key])):wdh_text($key);
         if($v==='' && $key!=='demo')wdh_error('Required field missing. '.$label);
@@ -143,19 +144,4 @@ add_action('admin_post_wdh_seller',function(){
     $saved=$p->save();
     if(!$saved)wdh_error('Unable to save this listing.');
     wp_safe_redirect(add_query_arg('saved',1,$studio));exit;
-});
-add_action('add_meta_boxes_product',function($post){
-    if(!get_post_meta($post->ID,'_wdh_category',true))return;
-    add_meta_box('wdh_release','Waris release',function($post){
-        $p=wc_get_product($post->ID);
-        if(!empty(wdh_source($p)['runs'])){echo '<p>AI credits are preview-only. This package does not provision credits.</p>';return;}
-        if(!empty(wdh_source($p)['file'])){echo '<p>This download is publicly available. Create a separate listing for paid editions.</p>';return;}
-        if($p->get_meta('_wdh_seller'))echo '<p>Seller ID '.absint($p->get_meta('_wdh_seller')).'</p>';
-        wp_nonce_field('wdh_approve_'.$post->ID,'wdh_approval');
-        echo '<p>Review all content, images, rights and price. Attach a protected file. Replace sample claims before selling.</p><label><input type="checkbox" name="wdh_approved" value="yes" '.checked($p->get_meta('_wdh_approved'),'yes',false).'> Approve for download sales</label>';
-    },'product','side','high');
-});
-add_action('woocommerce_admin_process_product_object',function($p){
-    if(current_user_can('manage_woocommerce') && current_user_can('edit_post',$p->get_id()) && wp_verify_nonce(wdh_text('wdh_approval'),'wdh_approve_'.$p->get_id()))
-        $p->update_meta_data('_wdh_approved',isset($_POST['wdh_approved'])?'yes':'no');
 });

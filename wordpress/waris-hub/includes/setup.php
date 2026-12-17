@@ -6,7 +6,7 @@ add_action('admin_menu',function(){
 function wdh_admin(){
     if(!current_user_can('manage_options')) return;
     $pages=get_option('wdh_pages',[]);
-    echo '<div class="wrap"><h1>Waris Digital Hub</h1>';
+    echo '<div class="wrap"><h1>Waris Digital Hub</h1><p><a class="button button-primary" href="admin.php?page=wdh-payments">Set up payments</a> <a class="button" href="admin.php?page=wdh-slips">Review payment slips</a></p>';
     if(!wdh_active()){echo '<p>Install and activate WooCommerce first.</p></div>';return;}
     if(wdh_query('done')) echo '<div class="notice notice-success"><p>Settings saved. Check your page links and review the products below.</p></div>';
     echo '<h2>1. Prepare the store</h2><p>Start on staging. Use the WP Foundation theme and choose PKR in WooCommerce. Set up the cart, checkout and customer account in WooCommerce → Settings → Advanced.</p>';
@@ -39,10 +39,10 @@ add_action('admin_post_wdh_install',function(){
     require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
     $installer=new Theme_Upgrader(new Automatic_Upgrader_Skin());
     $scratch=wp_tempnam('wp-foundation.zip');
-    if(!$scratch || !copy(WDH_DIR.'package/wp-foundation.zip',$scratch)) wp_die('Use Appearance → Themes → Upload Theme to install the separate ZIP.');
+    if(!$scratch || !copy(WDH_DIR.'package/wp-foundation.zip',$scratch)) wp_die('Use Appearance → Themes → Upload Theme to install the included package/wp-foundation.zip.');
     $result=$installer->install($scratch,['overwrite_package'=>false]);
     if(file_exists($scratch)) wp_delete_file($scratch);
-    if(!$result || is_wp_error($result)) wp_die('Automatic installation could not finish. Upload the separate theme ZIP under Appearance → Themes.');
+    if(!$result || is_wp_error($result)) wp_die('Automatic installation could not finish. Upload package/wp-foundation.zip under Appearance → Themes.');
     wp_safe_redirect(admin_url('themes.php')); exit;
 });
 function wdh_plain($s){return str_replace(['[',']'],['&#91;','&#93;'],esc_html($s));}

@@ -2,14 +2,38 @@
 import React,{useState,useEffect,useRef} from 'react'
 export function filterProducts(items,q,cat,sort){
   const words=q.toLowerCase().trim().split(/\s+/)
-  const filtered=items.filter(x=>(!cat||x.category===cat)&&words.every(word=>[x.title,x.description,x.category,x.format].join(' ').toLowerCase().includes(word)))
+  const filtered=items.filter(x=>(!cat||x.category===cat)&&words.every(word=>[x.title,x.description,x.category,x.format,x.seller].join(' ').toLowerCase().includes(word)))
   if(sort!=='featured')filtered.sort((a,b)=>(sort==='low'?1:-1)*(a.price-b.price))
   return filtered
 }
 function offer(item){
   if(item.state==='paused')return 'Sales paused'
   if(item.state==='free')return 'Free download'
-  return (item.state==='preview'?'Sample · ':'')+'PKR '+item.price.toLocaleString('en-US')+(item.runs?' / '+item.runs+' drafts':'')
+  return (item.state==='preview'?'Sample · ':item.plans?.length>1?'From ':'')+'PKR '+item.price.toLocaleString('en-US')+(item.runs?' / '+item.runs+' drafts':'')
+}
+function Seller({item}) {
+  if(!item.seller && !item.whatsapp) return null
+  return <div className="wh-merchant">
+    {item.seller&&<span><small>{item.direct?'Sold by':item.state==='sale'?'Store':'Published by'}</small><strong>{item.seller}</strong></span>}
+    {item.whatsapp&&<a rel="noopener noreferrer nofollow" target="_blank" href={item.whatsapp}>{item.direct?'WhatsApp seller':'Store WhatsApp'} ↗</a>}
+  </div>
+}
+const samplePlans = [
+  {label:'Personal', terms:'One personal project with setup notes.', price:4900},
+  {label:'Commercial', terms:'One client project with 30 days of email support.', price:7900},
+  {label:'Studio', terms:'Up to five people working on client projects.', price:12900}
+]
+function PlanList({item,preview}) {
+  const sample=preview && item.state==='preview' && item.slug==='stock'
+  const options=sample?samplePlans:item.plans
+  if(!options?.length)return null
+  return <section className="wh-tiers">
+    <h2>{sample?'Sample plans':'Compare plans'}</h2>
+    <p>{sample?'Illustrative pricing only. This demo does not accept payments.':'Select your one-time licence on the product page before checkout.'}</p>
+    {options.map((plan,i)=><div className="wh-tier" key={i}>
+      <strong>{plan.label}</strong><b>PKR {plan.price.toLocaleString('en-US')}</b><span>{plan.terms}</span>
+    </div>)}
+  </section>
 }
 const old='https://digital-products-website-teal.vercel.app'
 const local = path => path && path.startsWith('/') ? old + path : path
@@ -52,13 +76,14 @@ export default function Store({data,embedded=false,assets='/waris/'}){
           <p className="wh-tag">{selected.category}</p>
           <h1 ref={heading} tabIndex="-1">{selected.title}</h1>
           <p className="wh-intro">{selected.description}</p>
-          <p><strong>{offer(selected)}</strong></p>
-          {selected.state==='preview'&&<p>Preview only. No payment, licence or credits will be issued.</p>}
+          <Seller item={selected}/>
+          {!(selected.plans?.length || (data.mode==='preview'&&selected.slug==='stock'))&&<p><strong>{offer(selected)}</strong></p>}
+          <PlanList item={selected} preview={data.mode==='preview'}/>
+          {selected.state==='preview'&&!(data.mode==='preview'&&selected.slug==='stock')&&<p>Preview only. No payment, licence or credits will be issued.</p>}
           <div className="wh-actions">
-            {selected.state==='sale'&&<a className="wh-btn" href={route(selected.url)}>Review &amp; buy</a>}
+            {selected.state==='sale'&&<a className="wh-btn" href={route(selected.url)}>{selected.plans?.length?'Choose a plan & buy':'Review & buy'}</a>}
             {selected.download&&<a className="wh-btn" href={selected.download} download>Download free</a>}
             {selected.demo&&<a className={'wh-btn '+(selected.state!=='preview'?'wh-out':'')} href={selected.demo.startsWith('/waris/')?selected.demo:route(selected.demo)}>Open demo</a>}
-            {selected.whatsapp&&<a className="wh-btn wh-out" href={selected.whatsapp}>Ask on WhatsApp</a>}
           </div>
         </div>
         {selected.image&&<img className="wh-art" src={selected.image} alt={selected.title+' preview'}/>}
@@ -95,6 +120,7 @@ export default function Store({data,embedded=false,assets='/waris/'}){
         <p className="wh-tag">{x.category}</p>
         <h3><a href={'#'+encodeURIComponent(x.slug)} id={'item-'+x.slug} onClick={()=>last.current='item-'+x.slug}>{x.title}</a></h3>
         <p>{x.description}</p>
+        <Seller item={x}/>
         <div className="wh-between wh-price"><strong>{offer(x)}</strong><a href={'#'+encodeURIComponent(x.slug)} aria-label={'View '+x.title} onClick={()=>last.current='item-'+x.slug}>View details</a></div>
       </article>)}</div>
       {hits.length>limit&&<button className="wh-btn wh-out" onClick={()=>more(limit+6)}>Show more products</button>}

@@ -25,3 +25,14 @@ test('Reads every catalogue page without forwarding cookies',async()=>{
 })
 test('Refuses malformed feed',async()=>{await assert.rejects(readCatalog(site,mock({pages:'many',items:[]})))})
 test('Reports unavailable store',async()=>{await assert.rejects(readCatalog(site,async()=>new Response('',{status:503})))})
+test('Public v2 seller and licence data are limited to validated public fields',async()=>{
+ const plan={label:'Team',terms:'Five users',price:'7200',private:'omit'}
+ const product={...record,seller:'Studio',direct:true,plans:[plan,null,{...plan,price:-1}]}
+ const {items}=await readCatalog(site,mock({pages:1,items:[product,{...product,state:'paused',whatsapp:'https://wa.me/somebody'}]}))
+ assert.equal(items[0].seller,'Studio')
+ assert.equal(items[0].direct,true)
+ assert.deepEqual(items[0].plans,[{label:'Team',terms:'Five users',price:7200}])
+ assert.equal(items[1].direct,false)
+ assert.equal(items[1].whatsapp,'')
+ assert.deepEqual(items[1].plans,[])
+})

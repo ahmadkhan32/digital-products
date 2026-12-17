@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Waris Digital Hub
- * Description: Editable marketplace pages, seller studio, product previews and WooCommerce checkout.
- * Version: 1.0.0
+ * Description: Seller listings, licence plans, direct WhatsApp, Safepay setup and private transfer reviews for WooCommerce.
+ * Version: 2.0.0
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -53,8 +53,28 @@ function wdh_active(){
     return class_exists('WooCommerce') && function_exists('wc_get_product');
 }
 add_action('wp_enqueue_scripts',function(){
-    wp_enqueue_style('waris-hub',WDH_URL.'store.css',[],'1.0.0');
+    wp_enqueue_style('waris-hub',WDH_URL.'store.css',[],'2.0.0');
 });
 require WDH_DIR.'includes/setup.php';
 require WDH_DIR.'includes/store.php';
 require WDH_DIR.'includes/studio.php';
+require WDH_DIR.'includes/offers.php';
+require WDH_DIR.'includes/checkout.php';
+require WDH_DIR.'includes/payments.php';
+require WDH_DIR.'includes/proofs.php';
+require WDH_DIR.'includes/review.php';
+require WDH_DIR.'includes/reports.php';
+register_activation_hook(__FILE__, 'wdh_install_proofs');
+register_deactivation_hook(__FILE__,static function(){wp_clear_scheduled_hook('wdh_purge_proofs');});
+add_action('plugins_loaded',function(){
+    if(get_option('wdh_proof_version')!=='2.0') wdh_install_proofs();
+});
+add_action('wp_enqueue_scripts',static function(){
+    if(is_singular('product') || (function_exists('is_checkout') && (is_checkout() || is_account_page())))
+        wp_enqueue_script('waris-checkout',WDH_URL.'store.js',[],'2.0.0',true);
+});
+add_filter('body_class',static function($classes){
+    if(get_stylesheet()==='wp-foundation')$classes[]='wh-foundation';
+    if(has_custom_logo())$classes[]='wh-has-logo';
+    return $classes;
+});

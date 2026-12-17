@@ -2,7 +2,9 @@
 
 A Next.js and React marketplace pilot for freelance client work, with a PHP workbench, downloadable products, and original blog guides. The public demo is designed for the existing digital-products-website-teal Vercel project.
 
-## Store release
+## Store release 2.0
+
+The [WordPress installation guide](wordpress/waris-hub/README.md) and [implementation report](wordpress/waris-hub/docs/Waris-Implementation-Report.pdf) cover seller contacts, licence plans, Safepay, bank transfers and private review of receipts. The installer at the stable link below contains the full 2.0 package. WordPress must run on a separate PHP host with WooCommerce. Set WARIS_WP_URL to that site's HTTPS root after configuring the store. Vercel shows the public plans and seller contact from its catalogue. The customer chooses a plan on WordPress. Orders, uploads, banking details and credentials stay on the WordPress site. Until connected, the Ledgerleaf plan comparison is illustrative.
 
 The [storefront](https://digital-products-website-teal.vercel.app/store) is linked from the homepage, main navigation and footer. The existing home, creator library, orders, account, request board, Seller Studio and PHP tools remain available. This revision incorporates the deployed marketplace updates that previously existed only on Vercel.
 
@@ -17,7 +19,7 @@ The [storefront](https://digital-products-website-teal.vercel.app/store) is link
 
 Run npm ci, npm test, npm run build and npm start from the repository root using Node 22.14 or later in the 22.x line. For the separate Vite entry, run npm install and npm run dev under vite-store. A static Vite production host needs a same-origin /api/waris-catalog route. The main Vercel deployment uses Next.js.
 
-With WARIS_WP_URL unset, the store shows the ten free resources and six sample offers. Payments and credit grants are disabled for those previews. Once the WordPress site and gateway have been verified in staging, set WARIS_WP_URL on the server to the HTTPS WordPress site root, without wp-json, and redeploy. The live store then reads /wp-json/waris/v1/catalog and directs shoppers to the relevant WooCommerce products. If the configured feed fails, the store reports an error. Keep gateway credentials on the WordPress host. Only an approved store contact should be published.
+With WARIS_WP_URL unset, the store shows the ten free resources and six sample offers. Payments and credit grants are disabled for those previews. Once the WordPress site and gateway have been verified in staging, set WARIS_WP_URL on the server to the HTTPS WordPress site root, without wp-json, and redeploy. The live store then reads /wp-json/waris/v1/catalog and directs shoppers to the relevant WooCommerce products. If the configured feed fails, the store reports an error. Keep gateway credentials on the WordPress host. Publish seller numbers only with explicit permission.
 
 WordPress accounts and payments remain separate from the earlier Vercel demonstration orders. The optional /account backend requires NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and WARIS_DASHBOARD_URL. Never expose service-role or merchant keys to the frontend.
 
