@@ -1,4 +1,25 @@
-import { setup, validateDemo, ordersFor, orderAction, proof, privateFile } from '../../../lib/server/purchases'
+import {
+  active,
+  canSell,
+  requireSeller,
+  audit,
+  ids,
+  labels,
+  updateIdentity,
+  password,
+  register,
+  issue,
+  consume,
+  manage,
+} from '../../../lib/server/identity'
+import {
+  setup,
+  validateDemo,
+  ordersFor,
+  orderAction,
+  proof,
+  privateFile,
+} from '../../../lib/server/purchases'
 import { NextResponse } from 'next/server'
 import { scrypt, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -37,7 +58,9 @@ export const dynamic = 'force-dynamic'
 const local = !process.env.VERCEL && process.env.WARIS_LOCAL === '1'
 const site = local
   ? process.env.WARIS_LOCAL_ORIGIN || 'http://127.0.0.1:3000'
-  : origin
+  : process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
+    ? 'https://' + process.env.VERCEL_URL
+    : origin
 const google = process.env.GOOGLE_CLIENT_ID || ''
 const keys = createRemoteJWKSet(
   new URL('https://www.googleapis.com/oauth2/v3/certs'),
@@ -67,11 +90,16 @@ function session(req, db) {
   const token = req.cookies.get(cookie)?.value
   if (!token || token.length !== 64) return
   const digest = hash(token)
-  return db.users.find((u) => u.session === digest && u.expires > Date.now())
+  return db.users.find(
+    (u) => active(u) && u.session === digest && u.expires > Date.now(),
+  )
 }
 
-const admin = (u) => !!u && u.id === (process.env.URBANNEXCART_ADMIN_ID || process.env.WARIS_ADMIN_ID)
+const admin = (u) =>
+  !!u &&
+  u.id === (process.env.URBANNEXCART_ADMIN_ID || process.env.WARIS_ADMIN_ID)
 
+const moderator = (u) => admin(u) || u?.staffRole === 'moderator'
 function workspace(db, u) {
   const elevated = admin(u)
   return {
@@ -79,6 +107,15 @@ function workspace(db, u) {
       id: u.id,
       name: u.name,
       admin: elevated,
+      moderator: moderator(u),
+      staffRole: u.staffRole || '',
+      canSell: canSell(u),
+      identity: u.identity,
+      professionalRoleIds: ids(db, u),
+      accountType: u.accountType,
+      email: u.email,
+      sellerStatus: u.sellerStatus,
+      sellerNote: u.sellerNote,
       profile: u.profile || {
         headline: '',
         bio: '',
@@ -87,13 +124,30 @@ function workspace(db, u) {
         contactNote: '',
       },
     },
-    orders: ordersFor(db,u),
+    people: elevated
+      ? db.users
+          .filter((x) => !!x.verifiedAt && !admin(x))
+          .map((x) => ({
+            id: x.id,
+            name: x.name,
+            accountType: x.accountType,
+            roles: labels(db, x),
+            status: x.status,
+            sellerStatus: x.sellerStatus,
+            staffRole: x.staffRole || '',
+          }))
+      : undefined,
+    history: elevated ? db.history.slice(0, 50) : undefined,
+    orders: ordersFor(db, u),
     products: db.products
-      .filter((p) => elevated || p.owner === u.id)
+      .filter((p) => moderator(u) || p.owner === u.id)
       .map((p) => ({
         ...formatProduct(p, db),
-        payments:p.payments,
-        reviewNumber: elevated ? db.users.find(x=>x.id===p.owner&&x.profile?.whatsappOptIn)?.profile.whatsapp : undefined,
+        payments: elevated || p.owner === u.id ? p.payments : undefined,
+        reviewNumber: elevated
+          ? db.users.find((x) => x.id === p.owner && x.profile?.whatsappOptIn)
+              ?.profile.whatsapp
+          : undefined,
         status: p.status,
         note: p.note || '',
         reviewed: p.reviewed || null,
@@ -117,7 +171,7 @@ function workspace(db, u) {
         ...formatBuyerRequest(br),
         mine: br.owner === u.id,
       })),
-    reports: elevated
+    reports: moderator(u)
       ? db.reports.map((rep) => {
           const prod = db.products.find((p) => p.id === rep.productId)
           return {
@@ -203,22 +257,27 @@ async function authenticate(input, db) {
       throw new Problem(401, 'Google could not verify this sign-in.')
     }
     u = db.users.find((a) => a.sub === sub)
-    if (!u)
-      u = {
-        id: randomUUID(),
-        sub,
-        name: 'creator_' + randomBytes(6).toString('hex'),
-      }
+    check(
+      u,
+      403,
+      'Use Create account first. Google sign-in is available for previously linked accounts.',
+    )
   } else {
     const name = String(input.name || '')
       .trim()
       .toLowerCase()
     check(
-      /^[a-z][a-z0-9_]{3,23}$/.test(name) &&
-        !name.startsWith('creator_') &&
-        !['admin', 'administrator', 'urbannexcart', 'waris', 'support', 'moderator'].includes(
-          name,
-        ),
+      (input.action === 'login' && name.length > 0 && name.length <= 254) ||
+        (/^[a-z][a-z0-9_]{3,23}$/.test(name) &&
+          !name.startsWith('creator_') &&
+          ![
+            'admin',
+            'administrator',
+            'urbannexcart',
+            'waris',
+            'support',
+            'moderator',
+          ].includes(name)),
       422,
       'Use 4–24 letters, digits or underscores. Start with a letter and choose a personal handle.',
     )
@@ -230,8 +289,9 @@ async function authenticate(input, db) {
       'Use a password of 12–128 characters.',
     )
     throttle('handle:' + name, 10)
-    u = db.users.find((a) => a.name === name)
+    u = db.users.find((a) => a.name === name || (!!name && a.email === name))
     if (input.action === 'signup') {
+      password(input)
       check(!u, 409, 'This username is taken. Try another or sign in.')
       const salt = randomBytes(16).toString('hex')
       u = {
@@ -240,6 +300,7 @@ async function authenticate(input, db) {
         salt,
         digest: (await derive(input.password, salt)).toString('hex'),
       }
+      register(db, u, input)
     } else {
       const derived = await derive(input.password, u?.salt || 'unused-account')
       check(
@@ -257,9 +318,22 @@ async function authenticate(input, db) {
     )
     db.users.push(u)
   }
+  if (input.action === 'signup') return issue(u, 'verify', site)
+  check(
+    active(u),
+    403,
+    u.status === 'pending'
+      ? 'Verify your email first. You can request another link.'
+      : 'Account access is restricted.',
+  )
   return start(u, db)
 }
 
+function visible(db, p) {
+  return (
+    p.status === 'Approved' && canSell(db.users.find((u) => u.id === p.owner))
+  )
+}
 export async function GET(req) {
   try {
     const params = req.nextUrl.searchParams
@@ -268,24 +342,27 @@ export async function GET(req) {
       const { db } = await load()
       const hit = findMedia(db, mediaId)
       check(hit, 404, 'Image not found.')
-      if (hit.product.status !== 'Approved') {
+      if (!visible(db, hit.product)) {
         const u = session(req, db)
         check(
-          u && (hit.product.owner === u.id || admin(u)),
+          u && (hit.product.owner === u.id || moderator(u)),
           403,
           'Image access denied.',
         )
       }
       const file = await read(mediaKey(mediaId))
-      check(file && hash(file.data) === hit.media.sha, 404, 'Image unavailable.')
+      check(
+        file && hash(file.data) === hit.media.sha,
+        404,
+        'Image unavailable.',
+      )
       return new Response(file.data, {
         headers: {
           'Content-Type': hit.media.mime,
           'X-Content-Type-Options': 'nosniff',
-          'Cache-Control':
-            hit.product.status === 'Approved'
-              ? 'public, max-age=3600'
-              : 'private, no-store',
+          'Cache-Control': visible(db, hit.product)
+            ? 'public, max-age=3600'
+            : 'private, no-store',
         },
       })
     }
@@ -294,11 +371,18 @@ export async function GET(req) {
       const cat = params.get('category') || ''
       const q = (params.get('q') || '').trim().toLowerCase()
       const items = db.products
-        .filter((p) => p.status === 'Approved')
+        .filter((p) => visible(db, p))
         .filter((p) => !cat || cat === 'All products' || p.category === cat)
         .filter(
           (p) =>
             !q ||
+            [
+              db.users.find((x) => x.id === p.owner)?.name,
+              ...labels(db, { id: p.owner }),
+            ]
+              .join(' ')
+              .toLowerCase()
+              .includes(q) ||
             `${p.title} ${p.description} ${p.subcategory || ''} ${p.techStack || ''} ${p.problemSolved || ''}`
               .toLowerCase()
               .includes(q),
@@ -310,10 +394,10 @@ export async function GET(req) {
       const { db } = await load()
       const item = db.products.find((p) => p.id === params.get('product'))
       check(item, 404, 'Listing not found.')
-      if (item.status !== 'Approved') {
+      if (!visible(db, item)) {
         const u = session(req, db)
         check(
-          u && (item.owner === u.id || admin(u)),
+          u && (item.owner === u.id || moderator(u)),
           404,
           'Listing not found.',
         )
@@ -329,7 +413,7 @@ export async function GET(req) {
         .toLowerCase()
       const { db } = await load()
       const seller = db.users.find((x) => x.name === handle)
-      check(seller, 404, 'Seller profile not found.')
+      check(canSell(seller), 404, 'Seller profile not found.')
       const listings = db.products
         .filter((p) => p.owner === seller.id && p.status === 'Approved')
         .map((p) => formatProduct(p, db))
@@ -337,6 +421,8 @@ export async function GET(req) {
         seller: {
           id: seller.id,
           name: seller.name,
+          professionalRoles: labels(db, seller),
+          displayName: seller.identity?.displayName,
           headline: seller.profile?.headline || 'Independent creator',
           bio: seller.profile?.bio || '',
           skills: seller.profile?.skills || '',
@@ -353,12 +439,12 @@ export async function GET(req) {
         items: db.buyerRequests.map((br) => formatBuyerRequest(br)),
       })
     }
-    if (['file','receipt','download'].some(k=>params.has(k))) {
-      check(req.cookies.has(cookie),401,'Sign in to view private files.')
-      const {db}=await load()
-      const u=session(req,db)
-      check(u,401,'Sign in to view private files.')
-      if(!params.has('file')) return await privateFile(params,db,u,headers)
+    if (['file', 'receipt', 'download'].some((k) => params.has(k))) {
+      check(req.cookies.has(cookie), 401, 'Sign in to view private files.')
+      const { db } = await load()
+      const u = session(req, db)
+      check(u, 401, 'Sign in to view private files.')
+      if (!params.has('file')) return await privateFile(params, db, u, headers)
     }
     if (!req.cookies.has(cookie))
       return reply({ user: null, google, ready: storageReady() })
@@ -414,8 +500,7 @@ async function submit(form, userId, initialDb, initialSave) {
   )
   const ext = file.name.split('.').at(-1).toLowerCase()
   check(
-    ext==='zip' &&
-      file.name.includes('.'),
+    ext === 'zip' && file.name.includes('.'),
     422,
     'Upload the project as a ZIP.',
   )
@@ -465,7 +550,8 @@ async function submit(form, userId, initialDb, initialSave) {
     problemSolved: form.get('problemSolved') || '',
     installNotes: form.get('installNotes') || '',
     version: form.get('version') || '1.0.0',
-    supportPeriod: form.get('supportPeriod') || '14 days via Urbannexcart messages',
+    supportPeriod:
+      form.get('supportPeriod') || '14 days via Urbannexcart messages',
     liveDemoUrl: form.get('liveDemoUrl') || '',
     demoVideoUrl: form.get('demoVideoUrl') || '',
     rights: form.get('rights') === 'on',
@@ -485,7 +571,7 @@ async function submit(form, userId, initialDb, initialSave) {
   check(r.ok && result.product, 422, result.error || 'Check your listing.')
 
   const id = randomUUID()
-  const payments=setup(form,result.product)
+  const payments = setup(form, result.product)
   const coverId = randomUUID()
   const shotMeta = screenshots.map((s) => ({
     id: randomUUID(),
@@ -501,7 +587,8 @@ async function submit(form, userId, initialDb, initialSave) {
   await Promise.all(shotMeta.map((s) => uploadMedia(s.id, s.bytes)))
 
   const record = {
-    ...result.product, payments,
+    ...result.product,
+    payments,
     id,
     ext,
     owner: userId,
@@ -523,6 +610,7 @@ async function submit(form, userId, initialDb, initialSave) {
       attempt === 0 ? { db: initialDb, save: initialSave } : await load()
     const curUser = db.users.find((x) => x.id === userId)
     check(curUser, 401, 'Sign in before uploading.')
+    requireSeller(curUser)
     check(
       db.products.length < 250 &&
         db.products.filter((p) => p.owner === userId).length < 10,
@@ -579,16 +667,19 @@ export async function POST(req) {
       const { db, save } = await load()
       const u = session(req, db)
       check(u, 401, 'Sign in before uploading.')
-      if(form.get('action')==='proof'){
-        await proof(db,save,u,form)
-        return reply(workspace(db,u))
+      if (form.get('action') === 'proof') {
+        await proof(db, save, u, form)
+        return reply(workspace(db, u))
       }
+      requireSeller(u)
       return await submit(form, u.id, db, save)
     }
 
     const input = await req.json().catch(() => null)
     check(input && typeof input.action === 'string', 400, 'Choose an action.')
     const { action, id } = input
+    if (['resend', 'forgot', 'verify', 'reset'].includes(action))
+      throttle(action + ':' + ip, 8)
     if (action === 'signup') throttle('signup:' + ip, 5)
     if (action === 'report') throttle('report:' + ip, 5)
 
@@ -600,7 +691,70 @@ export async function POST(req) {
         if (['signup', 'login', 'google'].includes(action)) {
           const response = await authenticate(input, db)
           await save()
+          if (typeof response === 'function') {
+            await response()
+            return reply({
+              message:
+                'Check your inbox for a verification link. It expires in 20 minutes.',
+            })
+          }
           return response
+        }
+        if (['resend', 'forgot'].includes(action)) {
+          const email = String(input.email || '')
+            .trim()
+            .toLowerCase()
+          const match = db.users.find((x) => email && x.email === email)
+          if (
+            match &&
+            (action === 'resend'
+              ? match.status === 'pending'
+              : active(match) && match.verifiedAt)
+          ) {
+            const deliver = issue(
+              match,
+              action === 'resend' ? 'verify' : 'reset',
+              site,
+            )
+            await save()
+            try {
+              await deliver()
+            } catch {
+              console.error('Account link delivery failed')
+            }
+          }
+          return reply({
+            message:
+              'If your account is eligible, you will receive a link within a few minutes.',
+          })
+        }
+        if (['verify', 'reset'].includes(action)) {
+          const owner = consume(db, input.token, action)
+          if (action === 'verify') {
+            check(
+              typeof input.password === 'string' &&
+                input.password.length <= 128 &&
+                timingSafeEqual(
+                  await derive(input.password, owner.salt),
+                  Buffer.from(owner.digest, 'hex'),
+                ),
+              401,
+              'Enter the password you used to register.',
+            )
+          } else {
+            password(input)
+            owner.salt = randomBytes(16).toString('hex')
+            owner.digest = (await derive(input.password, owner.salt)).toString(
+              'hex',
+            )
+          }
+          await save()
+          return reply({
+            message:
+              action === 'verify'
+                ? 'Email verified. Sign in to open your dashboard.'
+                : 'Password updated. Sign in again.',
+          })
         }
         if (action === 'report') {
           const target = db.products.find(
@@ -636,18 +790,68 @@ export async function POST(req) {
           })
           return res
         }
-        if(['checkout','confirm-payment','correct-payment','cancel-order'].includes(action)){
-          const old=orderAction(db,u,input)
+        if (
+          [
+            'checkout',
+            'confirm-payment',
+            'correct-payment',
+            'cancel-order',
+          ].includes(action)
+        ) {
+          if (action === 'checkout')
+            check(
+              process.env.UNC_CHECKOUT === '1' &&
+                db.products.some((p) => p.id === id && visible(db, p)),
+              403,
+              'Checkout is paused.',
+            )
+          const old = orderAction(db, u, input)
           await save()
-          if(old) await remove(old).catch(()=>{})
-          return reply(workspace(db,u))
+          if (old) await remove(old).catch(() => {})
+          return reply(workspace(db, u))
         }
-        if (action === 'profile') {
-          const whatsapp=typeof input.whatsapp==='string'?input.whatsapp.trim():''
-          check((!whatsapp && input.whatsappOptIn!=='yes') || /^[1-9][0-9]{7,14}$/.test(whatsapp),422,'Enter a business number with country code and digits only.')
+        if (['update', 'propose'].includes(action)) requireSeller(u)
+        if (action === 'apply-seller') {
+          check(
+            u.accountType === 'buyer' && u.verifiedAt,
+            403,
+            'Only a verified buyer can apply here.',
+          )
+          check(
+            input.sellerPolicy === 'yes',
+            422,
+            'Accept the seller rules before applying.',
+          )
+          u.accountType = 'both'
+          u.sellerStatus = 'pending'
+          u.sellerPolicyAt = Date.now()
+          updateIdentity(db, u, input)
+          audit(db, u, 'apply-seller', u.id, 'Buyer requested review')
+        } else if (action === 'identity') {
+          check(u.accountType, 403, 'Use your existing public profile.')
+          updateIdentity(db, u, input)
+        } else if (
+          ['seller-decision', 'assign-staff', 'change-status'].includes(action)
+        ) {
+          check(admin(u), 403, 'Administrator access required.')
+          manage(db, u, input)
+        } else if (action === 'profile') {
+          check(
+            !u.accountType || u.accountType !== 'buyer',
+            403,
+            'Choose a seller account to publish a profile.',
+          )
+          const whatsapp =
+            typeof input.whatsapp === 'string' ? input.whatsapp.trim() : ''
+          check(
+            (!whatsapp && input.whatsappOptIn !== 'yes') ||
+              /^[1-9][0-9]{7,14}$/.test(whatsapp),
+            422,
+            'Enter a business number with country code and digits only.',
+          )
           u.profile = {
             whatsapp,
-            whatsappOptIn:input.whatsappOptIn==='yes',
+            whatsappOptIn: input.whatsappOptIn === 'yes',
             headline: textField(input.headline || 'Creator', 2, 80, 'headline'),
             bio:
               typeof input.bio === 'string'
@@ -672,13 +876,16 @@ export async function POST(req) {
             price: Number(input.price ?? item.price),
             category: input.category ?? item.category,
             subcategory: input.subcategory ?? item.subcategory ?? '',
-            license: input.license ?? item.license ?? 'Commercial (single project)',
+            license:
+              input.license ?? item.license ?? 'Commercial (single project)',
             techStack: input.techStack ?? item.techStack ?? '',
             problemSolved: input.problemSolved ?? item.problemSolved ?? '',
             installNotes: input.installNotes ?? item.installNotes ?? '',
             version: input.version ?? item.version ?? '1.0.0',
             supportPeriod:
-              input.supportPeriod ?? item.supportPeriod ?? '14 days via Urbannexcart messages',
+              input.supportPeriod ??
+              item.supportPeriod ??
+              '14 days via Urbannexcart messages',
             liveDemoUrl: input.liveDemoUrl ?? item.liveDemoUrl ?? '',
             demoVideoUrl: input.demoVideoUrl ?? item.demoVideoUrl ?? '',
             rights: true,
@@ -701,13 +908,19 @@ export async function POST(req) {
             validated.error || 'Check your updated product fields.',
           )
           validateDemo(validated.product.liveDemoUrl)
-          check(validated.product.price>0 && (!(item.payments?.gateway||item.payments?.plus) || validated.product.price===item.price),422,'Create a new listing to change a hosted or multi-plan price.')
+          check(
+            validated.product.price > 0 &&
+              (!(item.payments?.gateway || item.payments?.plus) ||
+                validated.product.price === item.price),
+            422,
+            'Create a new listing to change a hosted or multi-plan price.',
+          )
           Object.assign(item, validated.product)
           item.status = 'Pending'
           item.note = 'Resubmitted by seller for review.'
           item.updated = Date.now()
         } else if (action === 'review') {
-          check(admin(u), 403, 'Administrator access required.')
+          check(moderator(u), 403, 'Moderator access required.')
           const item = db.products.find((p) => p.id === id)
           check(
             item && item.owner !== u.id,
@@ -715,25 +928,37 @@ export async function POST(req) {
             'Select a product from another seller.',
           )
           check(
-            ['Approved', 'Rejected', 'Changes requested'].includes(input.status),
+            ['Approved', 'Rejected', 'Changes requested'].includes(
+              input.status,
+            ),
             422,
             'Choose a review decision.',
           )
-          const contact=db.users.find(x=>x.id===item.owner)?.profile
-          item.contactHash=contact?.whatsappOptIn && input.verifiedNumber===contact.whatsapp ? hash(item.owner+':'+contact.whatsapp) : ''
+          check(
+            input.status !== 'Approved' ||
+              canSell(db.users.find((x) => x.id === item.owner)),
+            403,
+            'Approve the seller first.',
+          )
+          const contact = db.users.find((x) => x.id === item.owner)?.profile
+          item.contactHash =
+            contact?.whatsappOptIn && input.verifiedNumber === contact.whatsapp
+              ? hash(item.owner + ':' + contact.whatsapp)
+              : ''
           item.status = input.status
           item.note = textField(input.note, 3, 300, 'review note')
           item.reviewed = Date.now()
+          audit(db, u, 'review:' + item.status, id, item.note)
         } else if (action === 'withdraw') {
           const item = db.products.find(
             (p) => p.id === id && (p.owner === u.id || admin(u)),
           )
           check(item, 403, 'Select a product you manage.')
-          if(db.orders.some(o=>o.product===id)){
-            item.status='Retired'
-            item.note='Hidden from sale. Existing buyer access is preserved.'
+          if (db.orders.some((o) => o.product === id)) {
+            item.status = 'Retired'
+            item.note = 'Hidden from sale. Existing buyer access is preserved.'
             await save()
-            return reply(workspace(db,u))
+            return reply(workspace(db, u))
           }
           db.products = db.products.filter((p) => p !== item)
           db.requests = db.requests.filter((r) => r.product !== id)
@@ -748,9 +973,7 @@ export async function POST(req) {
             409,
             'The pilot request limit has been reached.',
           )
-          const product = db.products.find(
-            (p) => p.status === 'Approved' && p.id === id,
-          )
+          const product = db.products.find((p) => visible(db, p) && p.id === id)
           const offer = [...services, ...plans].find((o) => o.slug === id)
           check(offer || product, 404, 'This offer is unavailable.')
           check(product?.owner !== u.id, 422, 'This is your own product.')
@@ -772,7 +995,9 @@ export async function POST(req) {
           )
           item.answer = textField(input.answer, 3, 700, 'reply')
         } else if (action === 'close') {
-          db.requests = db.requests.filter((r) => r.id !== id || r.owner !== u.id)
+          db.requests = db.requests.filter(
+            (r) => r.id !== id || r.owner !== u.id,
+          )
         } else if (action === 'buyer-request') {
           check(
             db.buyerRequests.length < 120 &&
@@ -868,7 +1093,14 @@ export async function POST(req) {
             br.status = br.status === 'Closed' ? 'Open' : 'Closed'
           }
         } else if (action === 'resolve-report') {
-          check(admin(u), 403, 'Administrator access required.')
+          audit(
+            db,
+            u,
+            'report:' + input.status,
+            id,
+            textField(input.note, 3, 300, 'reason'),
+          )
+          check(moderator(u), 403, 'Moderator access required.')
           const rep = db.reports.find((r) => r.id === id)
           check(rep, 404, 'Report not found.')
           check(
@@ -892,12 +1124,20 @@ export async function POST(req) {
             }
           }
         } else if (action === 'delete-account') {
-          check(!db.orders.some(o=>o.buyer===u.id||o.seller===u.id),409,'Contact support to resolve stored orders before deleting this account.')
+          check(
+            !db.orders.some((o) => o.buyer === u.id || o.seller === u.id),
+            409,
+            'Contact support to resolve stored orders before deleting this account.',
+          )
           check(
             !admin(u) && !db.products.some((p) => p.owner === u.id),
             409,
             'Withdraw your products first. Administrators must relinquish their role.',
           )
+          db.userProfessionalRoles = db.userProfessionalRoles.filter(
+            (r) => r.userId !== u.id,
+          )
+          audit(db, u, 'delete-account', u.id)
           db.users = db.users.filter((x) => x !== u)
           db.requests = db.requests.filter(
             (r) => r.owner !== u.id && r.to !== u.id,

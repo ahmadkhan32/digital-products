@@ -16,13 +16,14 @@ function wdh_form_header($action,$id){
     return '<form class="wdh-form" method="post" enctype="multipart/form-data" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="wdh_seller"><input type="hidden" name="operation" value="'.$action.'"><input type="hidden" name="item" value="'.absint($id).'">'.wp_nonce_field('wdh_'.$action.'_'.$id,'_wdh',true,false);
 }
 add_action('template_redirect',function(){
+    if(wdh_query('unc_verify')){nocache_headers();header('Referrer-Policy: no-referrer');header('X-Robots-Tag: noindex');}
     if(is_page() && (int)get_queried_object_id()===(int)(get_option('wdh_pages',[])['studio']??0)) nocache_headers();
 });
 add_shortcode('waris_studio',function(){
     if(!wdh_active())return '<p>WooCommerce is unavailable.</p>';
     $studio=wdh_page('studio')?:get_permalink();
-    if(!is_user_logged_in())return '<p>Use your WordPress seller account. Ask the store manager for seller access.</p>'.wdh_btn(wp_login_url($studio),'Seller login','fill');
-    if(!current_user_can('waris_sell'))return '<p>Seller access requires approval from the store manager.</p>'.wdh_btn(wdh_page('contact'),'Request access');
+    if(!is_user_logged_in())return unc_studio_form();
+    if(!current_user_can('waris_sell'))return wdh_btn(wc_get_page_permalink('myaccount'),'My account').'<p>Selling requires store manager approval.</p>'.wdh_btn(wdh_page('contact'),'Request access').unc_studio_form();
     $id=absint(wdh_query('edit_listing'));
     $item=$id?wdh_owned($id):null;
     if($id&&!$item)return '<p>Listing unavailable.</p>'.wdh_btn($studio,'Back to your listings');
@@ -64,7 +65,7 @@ add_shortcode('waris_studio',function(){
         $s.='<label>'.$name.' description<input type="text" maxlength="180" name="alt'.$i.'" value="'.esc_attr($old?get_post_meta($old,'_wp_attachment_image_alt',true):'').'" '.($i<4?'required':'').'></label>';
         if($old&&$i>=4)$s.='<label><input type="checkbox" name="remove'.$i.'"> Remove '.$name.'</label>';
     }
-    return $s.'<button class="wp-element-button" type="submit">Submit for review</button></form></section>';
+    return $s.'<button class="wp-element-button" type="submit">Submit for review</button></form></section><details><summary>Manage professional roles</summary>'.unc_studio_form().'</details>';
 });
 function wdh_error($message){
     wp_die(esc_html($message),'Seller Studio',['response'=>400,'back_link'=>true]);

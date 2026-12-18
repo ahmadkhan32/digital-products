@@ -1,6 +1,11 @@
-# Urbannexcart 3.0
+# UrbanNexCart 4.0
 
-This is a single uploadable WordPress plugin project. It includes the WP Foundation block theme, the official Safepay Checkout for WooCommerce installer, public starter assets and an English report. WordPress and WooCommerce run on your host. The package contains no production database, end-user accounts, payment credentials or paid customer files.
+The UrbanNexCart block theme uses the stable wp-foundation directory. After configuring transactional email, terms and privacy, open the plugin setup screen and enable verified registration in Seller Studio. Use one public signup form and turn off parallel WordPress and WooCommerce signup paths. Purge the Studio page from shared caches. A one-use email link opens the form for Buyer, Seller / Creator or Buyer + Seller. Approved sellers need the waris_seller role assigned under Users. Verify the application and separately approve each listing. Changes to professional roles never grant permissions.
+
+Optional blog advertising uses UNC_AD_CLIENT and UNC_AD_SLOT constants with an unc_ads_consent filter that defaults to false. Keep advertising disabled until a consent mechanism and the publisher account are ready. Only standard, published single blog posts are eligible. Avoid caching one visitor’s consent for other readers. The optional starter-guide importer preserves existing slugs.
+
+
+This is a single uploadable WordPress plugin project. It includes the UrbanNexCart block theme, the official Safepay Checkout for WooCommerce installer, public starter assets and an English report. WordPress and WooCommerce run on your host. The package contains no production database, end-user accounts, payment credentials or paid customer files.
 
 ## Quick start
 
@@ -46,13 +51,13 @@ For rollback, pause sales, reconcile open payments, preserve orders and restore 
 ## Source and credits
 
 WordPress baseline from https://github.com/ahmadkhan32/digital-products/tree/9d37cf7b7c8c882a41cad5f0fd7127b2f3eafdd2/wordpress
-Urbannexcart code and WP Foundation are GPL-2.0-or-later. Bundled font licences are inside the theme. Public samples and artwork came from the supplied project. Review rights before redistribution.
+Urbannexcart code and UrbanNexCart are GPL-2.0-or-later. Bundled font licences are inside the theme. Public samples and artwork came from the supplied project. Review rights before redistribution.
 Official Safepay Checkout for WooCommerce 2.3.1, GPL-2.0-or-later, supplied unmodified in package/woo-safepay-gateway.zip. See https://wordpress.org/plugins/woo-safepay-gateway/ for updates and merchant documentation.
 
 ## Urbannexcart release notes
 
 The site on Vercel uses the private marketplace database. This plugin runs separately on WordPress and uses WooCommerce accounts, payment methods and orders. It does not copy Vercel accounts or private files. Keep the plugin folder name waris-hub to preserve upgrades. Remove the old free directory if replacing files through FTP. Review existing imported pages manually because setup preserves your edits. Set your WordPress site title to Urbannexcart under Settings > General.
 
-Use protected WooCommerce storage and force downloads or server-assisted delivery. Never put a paid file in the public Media Library, GitHub or the theme directory. Test anonymous access and unpaid access on your own host. Publish only a separate preview URL for each product. The supplied logo appears in the WP Foundation navigation unless you have a custom logo.
+Use protected WooCommerce storage and force downloads or server-assisted delivery. Never put a paid file in the public Media Library, GitHub or the theme directory. Test anonymous access and unpaid access on your own host. Publish only a separate preview URL for each product. The supplied logo appears in the UrbanNexCart navigation unless you have a custom logo.
 
 The Vercel edition supports a manual AdSense unit on individual blog articles. No ad script is included in WordPress. Keep checkout, product, account and receipt views free of advertising.

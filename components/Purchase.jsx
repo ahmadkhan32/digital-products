@@ -31,7 +31,7 @@ export function Checkout({product:p}){
       location.assign('/orders#'+data.orders.find(o=>o.product===p.id&&!o.selling).id)
     } catch(err){setError(err.message);setBusy(false)}
   }
-  if(!p.bankEnabled&&!p.gatewayEnabled)return <p className="ucPay">This seller has not opened checkout.</p>
+  if(!p.bankEnabled&&!p.gatewayEnabled)return <p className="ucPay">Checkout is paused. You can still try the demo or send an enquiry.</p>
   return <form className="ucPay" onSubmit={begin}>
     <span className="ucLabel">Direct purchase</span><h3>Pay @{p.seller.name}</h3>
     <label>Choose a plan<select value={plan} onChange={e=>{setPlan(e.target.value);if(e.target.value!=='Project ZIP')setMethod('bank')}}>

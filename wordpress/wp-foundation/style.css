@@ -1,7 +1,7 @@
 /*
-Theme Name: WP Foundation • Waris
-Description: Transferable block theme with Waris brand values. Store features live in a separate plugin.
-Version: 1.0.0
+Theme Name: UrbanNexCart
+Description: Responsive marketplace and technology journal theme. Store features live in a separate plugin.
+Version: 4.0.0
 Requires at least: 6.6
 Requires PHP: 7.4
 Text Domain: wp-foundation
@@ -37,3 +37,13 @@ button:disabled {color:var(--wp--preset--color--text-secondary);border:2px dashe
 .wp-block-separator {color:var(--wp--preset--color--border-default)}
 :where(.wp-site-blocks,.editor-styles-wrapper) :is(figcaption,cite) {font-size:var(--wp--preset--font-size--small);color:var(--wp--preset--color--text-secondary)}
 @media (prefers-reduced-motion:reduce){:where(.wp-site-blocks,.editor-styles-wrapper) * {transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.unc-header,.unc-footer{background:#040e20;color:#fff;padding-inline:5%}.unc-header a,.unc-footer a{color:inherit}
+.unc-header .wp-block-navigation__responsive-container.is-menu-open{background:#040e20;color:#fff}
+.unc-brand{display:inline-flex;align-items:center;gap:6px}.unc-brand i,.unc-brand b{display:block;background:url(urbannexcart.webp) no-repeat}
+.unc-brand i{width:57px;height:46px;background-size:185% auto;background-position:50% 21%}
+.unc-brand b{width:150px;height:19px;background-size:113% auto;background-position:50% 84.7%}
+.unc-header a:hover,.unc-footer a:hover{color:#47d8ff}
+.wp-block-post-title{letter-spacing:-.035em;line-height:1.15}.single-post .entry-content{font-size:clamp(17px,1.4vw,20px);line-height:1.75}
+.wp-block-post-template li{border-radius:14px}.wp-block-post-featured-image img{border-radius:15px}
+@media(max-width:400px){.unc-brand b{width:120px;height:15px}.unc-brand i{width:44px;height:36px}}

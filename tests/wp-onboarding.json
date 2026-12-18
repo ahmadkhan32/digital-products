@@ -1,0 +1,20 @@
+{
+  "steps": [
+    {
+      "step": "activateTheme",
+      "themeFolderName": "wp-foundation"
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "woocommerce/woocommerce.php"
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "waris-hub/waris-hub.php"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; if (!wdh_active()||count(wdh_data('professions'))!==35||!str_contains(do_shortcode('[unc_brand]'),'unc-brand'))throw new Exception('Installation failed');$studio=wp_insert_post(['post_title'=>'Studio','post_status'=>'publish','post_type'=>'page','post_content'=>'[waris_studio]']);update_option('wdh_pages',['studio'=>$studio]);update_option('unc_allow_join','yes');wp_set_current_user(0);if(!str_contains(do_shortcode('[waris_studio]'),'Send verification link'))throw new Exception('Studio form missing');$token='example';set_transient(unc_token_key($token),'qa@example.org',600);$_GET['unc_verify']=$token;$form=do_shortcode('[waris_studio]');if(substr_count($form,'name=\"professions[]\"')!==35)throw new Exception('Role picker missing');if(current_user_can('waris_sell'))throw new Exception('Unexpected seller access');echo 'WP setup, WooCommerce, logo, email and 35 roles OK';\n$_REQUEST['_wpnonce']=wp_create_nonce('unc_identity');\n$_POST=['token'=>$token,'display'=>'Example Creator','handle'=>'qa_creator','terms'=>'yes','pwd'=>'OneOnly!Testing97','confirm'=>'OneOnly!Testing97','kind'=>'both','classification'=>'personal','entity'=>'Agency','organization'=>'Example Studio','professions'=>['6','11','20']];\nadd_filter('wp_redirect',function($url){throw new RuntimeException('test redirect');});\ntry{unc_save_identity();}catch(RuntimeException $e){if($e->getMessage()!=='test redirect')throw $e;}\n$user=get_user_by('login','qa_creator');\nif(!$user||user_can($user,'waris_sell')||!in_array('customer',$user->roles)||count(get_user_meta($user->ID,'_unc_profession',false))!==3||get_transient(unc_token_key($token)))throw new Exception('Invalid account permissions or registration');\nwp_set_current_user($user->ID);\n$_POST['professions']=['7','35'];\n$_POST['other']='Product researcher';\n$_REQUEST['_wpnonce']=wp_create_nonce('unc_identity');\ntry{unc_save_identity();}catch(RuntimeException $e){if($e->getMessage()!=='test redirect')throw $e;}\nif(get_user_meta($user->ID,'_unc_profession',false)!==['7','35'])throw new Exception('Role edit failed');\n"
+    }
+  ]
+}

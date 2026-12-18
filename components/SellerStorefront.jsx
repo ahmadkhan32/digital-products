@@ -53,7 +53,7 @@ export default function SellerStorefront({ handle }) {
             <span className="micro">
               {seller.verified ? 'VERIFIED CREATOR' : 'CREATOR PROFILE'}
             </span>
-            <h1>@{seller.name}</h1>
+            <h1>{seller.displayName||'@'+seller.name}</h1>{seller.displayName&&<p>@{seller.name}</p>}<div className="roleTags">{seller.professionalRoles?.map((r,i)=><span key={i}>{r}</span>)}</div>
             <p className="lede">{seller.headline}</p>
           </div>
         </div>

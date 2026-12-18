@@ -10,7 +10,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "php:dev": "php -S 127.0.0.1:8081 -t api api/workbench.php",
-    "test": "node --test tests/catalog.test.mjs tests/store.test.mjs"
+    "test": "node --test tests/catalog.test.mjs tests/store.test.mjs && node tests/roles-sql.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

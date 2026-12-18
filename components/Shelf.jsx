@@ -141,8 +141,11 @@ export default function Shelf() {
 
 export function GuideList({ guides }) {
   const [active, setActive] = useState('All guides')
+  const [q,update]=useState('')
+  const result=Array.from(new Map(guides.map(g=>[g.slug,g])).values()).filter(g=>(active==='All guides'||g.category===active)&&[g.title,g.description,g.category].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <>
+      <input aria-label="Search articles" className="journalSearch" type="search" placeholder="Search articles and tutorials" value={q} onChange={e=>update(e.target.value)}/>
       <Filters
         options={['All guides', ...new Set(guides.map((g) => g.category))]}
         active={active}
@@ -150,8 +153,8 @@ export function GuideList({ guides }) {
         label="Article topics"
       />
       <div className="guidelist" aria-live="polite">
-        {guides
-          .filter((i) => active === 'All guides' || i.category === active)
+        {!result.length&&<p>No guides match your search. Try a different topic.</p>}
+          {result
           .map((item) => (
             <GuideCard key={item.slug} item={item} />
           ))}

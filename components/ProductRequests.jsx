@@ -277,7 +277,7 @@ export default function ProductRequests() {
 
                 <div className="listingactions">
                   {req.status === 'Open' &&
-                    (!user || user.name !== req.authorName) && (
+                    (!user || (user.canSell && user.name !== req.authorName)) && (
                       <button
                         type="button"
                         className="btn secondary"

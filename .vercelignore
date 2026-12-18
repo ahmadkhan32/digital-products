@@ -1,4 +1,9 @@
-wordpress/
+wordpress/wp-foundation/
+wordpress/waris-hub/package/
+wordpress/waris-hub/art/
+wordpress/waris-hub/demos/
+.waris-dev/
+database/
 vite-store/
 docs/
 tests/

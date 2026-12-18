@@ -93,135 +93,7 @@ const sample = [
   },
 ]
 
-function Auth({ config, run, busy, review }) {
-  const [signup, toggle] = useState(false)
-  const google = useRef(null)
-  const handler = useRef(run)
-  useEffect(() => {
-    handler.current = run
-  })
-  useEffect(() => {
-    if (!config.google) return
-    function init() {
-      if (!google.current || !window.google?.accounts) return
-      window.google.accounts.id.initialize({
-        client_id: config.google,
-        callback: ({ credential }) =>
-          handler.current({ action: 'google', credential }),
-      })
-      window.google.accounts.id.renderButton(google.current, {
-        theme: 'outline',
-        size: 'large',
-        width: 270,
-      })
-    }
-    if (window.google?.accounts) {
-      init()
-      return
-    }
-    const s = document.createElement('script')
-    s.src = 'https://accounts.google.com/gsi/client'
-    s.async = true
-    s.onload = init
-    document.head.append(s)
-    return () => s.remove()
-  }, [config.google])
-
-  return (
-    <div className="authgrid">
-      <div className="studiointro">
-        <span className="eyebrow">
-          <Store size={15} />
-          {review ? 'ADMIN ACCESS' : 'SELLER STUDIO'}
-        </span>
-        <h1>{review ? 'Review submissions.' : 'Share what you build.'}</h1>
-        <p>
-          {review
-            ? 'Inspect original cover photos, UI screenshots, deliverable files and user reports before publishing.'
-            : 'Upload templates, software, prompts and automations with original cover photos and UI screenshots.'}
-        </p>
-        <a
-          className="textlink"
-          href={(review ? '/admin' : '/studio') + '?demo=1'}
-        >
-          Explore the {review ? 'admin' : 'seller'} demo{' '}
-          <ArrowRight size={17} />
-        </a>
-        <img src="/art/onboarding.webp" alt="" width="764" height="508" />
-      </div>
-      <form
-        className="marketform authpanel"
-        onSubmit={(e) => {
-          e.preventDefault()
-          run({
-            action: signup ? 'signup' : 'login',
-            ...Object.fromEntries(new FormData(e.target)),
-          })
-        }}
-      >
-        <h2>{signup ? 'Create an account' : 'Sign in'}</h2>
-        {!review && (
-          <p>
-            {signup ? 'Already registered? ' : 'New here? '}
-            <button
-              type="button"
-              className="textlink"
-              onClick={() => toggle(!signup)}
-            >
-              {signup ? 'Sign in' : 'Create account'}
-            </button>
-          </p>
-        )}
-        {config.google ? (
-          <div ref={google} />
-        ) : (
-          <small>
-            Google sign-in is awaiting setup. Use a username and password.
-          </small>
-        )}
-        <label>
-          Username
-          <input
-            required
-            autoComplete="username"
-            name="name"
-            maxLength={24}
-            minLength={4}
-            placeholder="studio_name"
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            name="password"
-            required
-            autoComplete={signup ? 'new-password' : 'current-password'}
-            minLength={12}
-            maxLength={128}
-            placeholder="12 or more characters"
-          />
-        </label>
-        {signup && (
-          <small>
-            Keep a secure copy of your login. Password recovery is unavailable
-            during the pilot. Signing in replaces any previous session.
-          </small>
-        )}
-        <button className="btn primary" disabled={busy || !config.ready}>
-          {signup ? 'Create account' : 'Sign in'}
-          <ArrowRight size={17} />
-        </button>
-        {!config.ready && <p>Account storage is temporarily unavailable.</p>}
-        <small>
-          Review how we store your files and session in our{' '}
-          <Link href="/privacy">privacy notice</Link> and{' '}
-          <Link href="/terms">terms</Link>.
-        </small>
-      </form>
-    </div>
-  )
-}
+import Auth,{ProfileEditor,People} from './AccountAccess'
 
 const DRAFT_KEY = 'waris-product-draft-v2'
 
@@ -731,7 +603,7 @@ function ProductForm({ onSend, close, busy, demo }) {
 
         {!demo&&<fieldset className="ucPay">
           <legend>Receive payments directly</legend>
-          <p>Provide a bank account, a Stripe Payment Link or both. Only the review team and customers ordering this product can see payment details. Never enter passwords, secret keys or card numbers.</p>
+          <p>Payment settings are for reviewed listings. In staging, use test details only. Checkout requires separate activation. Never enter passwords, secret keys or card numbers.</p>
           <label>Bank name<input name="bank" maxLength={80}/></label>
           <label>Account title<input name="holder" maxLength={100}/></label>
           <label>Account number or IBAN<input name="account" maxLength={42}/></label>
@@ -954,6 +826,7 @@ export default function Studio({ review = false }) {
           )
         result = { ...state, user, products, requests, reports }
       } else result = await market(data)
+      if(result?.message){setNotice(result.message);window.scrollTo(0,0);return result}
       setState(result)
       if (upload) {
         change('Products')
@@ -970,7 +843,7 @@ export default function Studio({ review = false }) {
           'withdraw',
           'close',
           'profile',
-          'resolve-report',
+          'identity','apply-seller','seller-decision','change-status','assign-staff','resolve-report',
         ].includes(data.action)
       )
         setNotice(demo ? 'Demo updated.' : 'Changes saved.')
@@ -992,8 +865,10 @@ export default function Studio({ review = false }) {
     ) || []
   const reports = state?.reports || []
 
+  const selling=demo||review||u?.canSell
   const availableTabs = [
-    'Products',
+    selling?'Products':'Overview',
+    ...(review&&u?.admin&&!demo?['People']:[]),
     'Requests',
     ...(review ? ['Reports'] : []),
     ...(demo ? [] : ['Account']),
@@ -1016,10 +891,10 @@ export default function Studio({ review = false }) {
           <h1>Opening studio…</h1>
         ) : !u ? (
           <Auth config={state} run={run} busy={busy} review={review} />
-        ) : review && !u.admin ? (
+        ) : review && !u.admin && !u.moderator ? (
           <>
             <h1>Administrator access required</h1>
-            <p>This account has seller access.</p>
+            <p>Use an authorized staff account to review listings.</p>
             <Link className="textlink" href="/studio">
               Return to Seller studio
             </Link>
@@ -1035,12 +910,12 @@ export default function Studio({ review = false }) {
             <div className="studiohead">
               <div>
                 <span className="micro">
-                  {review ? 'MODERATION' : 'CREATOR WORKSPACE'} / @{u.name}
+                  {review ? 'MODERATION' : 'MY WORKSPACE'} / @{u.name}
                 </span>
-                <h1>{review ? 'Admin dashboard' : 'Seller studio'}</h1>
+                <h1>{review ? 'Review dashboard' : selling?'Seller studio':'My dashboard'}</h1>
               </div>
               <div className="studioactions">
-                {!review && (
+                {!review && selling && (
                   <button className="btn primary" onClick={() => change('New')}>
                     <Plus size={19} />
                     Add product
@@ -1069,7 +944,7 @@ export default function Studio({ review = false }) {
                 )}
               </div>
             </div>
-            {tab === 'New' ? (
+            {tab === 'New' && selling ? (
               <ProductForm
                 demo={demo}
                 busy={busy}
@@ -1078,7 +953,7 @@ export default function Studio({ review = false }) {
               />
             ) : (
               <>
-                <div className="stats">
+                {selling&&<div className="stats">
                   {[
                     [Package, products.length, 'Total products', 'agent'],
                     [
@@ -1112,20 +987,26 @@ export default function Studio({ review = false }) {
                       </div>
                     </div>
                   ))}
-                </div>
+                </div>}
                 <div className="tabs">
                   {availableTabs.map((t) => (
                     <button
                       key={t}
-                      aria-pressed={tab === t}
-                      onClick={() => change(t)}
+                      aria-pressed={tab === t||(t==='Overview'&&tab==='Products')}
+                      onClick={() => change(t==='Overview'?'Products':t)}
                     >
                       {t}
                     </button>
                   ))}
                 </div>
                 <div className="listbox">
-                  {tab === 'Products' && (
+                  {tab==='People' && review && u.admin && <People state={state} run={run} busy={busy}/>}
+                  {tab==='Products'&&!selling&&<div className="detailsbody">
+                  <h2>Hello, {u.identity?.displayName||u.name}</h2>
+                  {u.accountType!=='buyer'&&<p>Seller review · {u.sellerStatus}. {u.sellerNote||'Your buying tools are available while we review your profile.'}</p>}
+                  <div className="ucButtons"><a className="ucButton" href="/store">Browse products</a><a className="ucButton soft" href="/orders">My orders</a><a className="ucButton soft" href="/saved">Saved products</a></div>
+                  </div>}
+                  {tab === 'Products' && selling && (
                     <>
                       {!products.length && (
                         <div className="empty">
@@ -1236,7 +1117,7 @@ export default function Studio({ review = false }) {
                                 {p.setupPrice>0&&<><span>With setup</span><strong>PKR {p.setupPrice}</strong></>}
                               </div>}
                               {p.note && <p>Review note — {p.note}</p>}
-                              {!demo && (
+                              {!demo && (u.admin||p.mine) && (
                                 <>
                                   <p>
                                     Private deliverable · Inspect and scan
@@ -1603,18 +1484,19 @@ export default function Studio({ review = false }) {
                   )}
                   {tab === 'Account' && (
                     <div className="detailsbody">
+                      <ProfileEditor u={u} busy={busy} run={run}/>
                       <h3>@{u.name}</h3>
                       <p>Account ID · {u.id}</p>
                       <p>
                         Sign-in sessions last up to 12 hours. Each login
                         replaces the previous session.
                       </p>
-                      <Link
+                      {u.accountType!=='buyer'&&<>{u.canSell&&<Link
                         className="textlink"
                         href={'/sellers/' + encodeURIComponent(u.name)}
                       >
                         View your public seller storefront →
-                      </Link>
+                      </Link>}
                       <form
                         className="marketform"
                         onSubmit={(e) => {
@@ -1686,8 +1568,8 @@ export default function Studio({ review = false }) {
                         <button className="btn primary" disabled={busy}>
                           Save public profile
                         </button>
-                      </form>
-                      {u.admin ? (
+                      </form></>}
+                      {u.admin || u.moderator ? (
                         <Link
                           className="textlink"
                           href={review ? '/studio' : '/admin'}

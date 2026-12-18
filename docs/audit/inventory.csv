@@ -1,0 +1,215 @@
+Path,Git SHA1,Bytes,Lines,Area,Exact copy of,Exports / functions
+.gitignore,d01302b1d9e7c67fb939313d703feb660ac2016a,62,6,configuration / data,,
+.vercelignore,cbf2c5254c98a903adb7bbd6c90130f7d4ba02d5,46,5,configuration / data,,
+README.md,5a72b6d52b54aef78723fdb65479f019019529dc,5054,31,configuration / data,,
+api/workbench.php,0c36ff423a3b651b4de80329728671e275ba8879,17130,312,PHP workbench,,"respond, field, amount"
+app/about/page.jsx,832458ddbc2fda9bcea230cd8772be86bcf584b3,1528,41,route / layout / style,,"metadata, About"
+app/account/page.jsx,b5a8467e520584f6d24b368cc54bbbd4f09874f6,98,2,route / layout / style,,Account
+app/admin/page.jsx,ac8bd592e213f083db7764fc677044c7420a49f8,516,18,route / layout / style,,"metadata, Page"
+app/ads.txt/route.js,cf39c7a92d82ff87fed64d8f8956b689dab121fd,324,6,route / layout / style,,"dynamic, GET"
+app/agents/page.jsx,f81a187fc9b75fc90ee307b95fc38debaf754aa7,1561,45,route / layout / style,,"metadata, Agents"
+app/ai-tools/page.jsx,872dbccd24b87cf2480d740dc982f7431675fc00,800,22,route / layout / style,,"metadata, Page"
+app/api/hub/[...route]/route.js,31a0387cefb793ce806e47447db8efcdb5604180,1281,36,route / layout / style,,"dynamic, forward"
+app/api/market/route.js,07a018bc6492b2bdf2dc586866fba229bb927e29,31657,933,route / layout / style,,"runtime, dynamic, reply, fail, session, workspace, start, throttle, authenticate, GET, submit, POST"
+app/api/waris-catalog/route.js,0193f8b480a2221069f45fa0ba98c3b371969635,358,11,route / layout / style,,"runtime, dynamic, GET"
+app/blog/[slug]/page.jsx,951a1b848a17a5248317611bc5bcfd78e7c1edec,3196,100,route / layout / style,,"generateStaticParams, generateMetadata, Guide"
+app/blog/page.jsx,f33776c180ca47177ba63b8b27ffbbabc8c80b06,710,21,route / layout / style,,"metadata, Blog"
+app/contact/page.jsx,d08e694e6ed21bf2e9b3a4aad81930268a3719a4,1959,54,route / layout / style,,"metadata, Contact"
+app/icon.svg,f8aeb768ae5db1d0abca14a21513fdff73f36a6c,311,1,route / layout / style,,
+app/layout.jsx,c5e1e5092611e5fc2e01b7d2c22ee504502fcce1,826,30,route / layout / style,,"metadata, Layout"
+app/library/[slug]/page.jsx,7c7a5b9a77864934e3b044275008046d4af2050a,4001,123,route / layout / style,,"generateStaticParams, generateMetadata, Product"
+app/library/page.jsx,6a956ac7e706d4975b8bab2c19e53e14d38df090,651,20,route / layout / style,,"metadata, Library"
+app/market.css,6a81978fda85791c29e20245e14ff7b2ee062cda,24443,1468,route / layout / style,,
+app/marketplace/[id]/page.jsx,8c32e88127112eeeffe3672bec4e8d8924419ae1,320,11,route / layout / style,,"metadata, MarketplaceProductPage"
+app/not-found.jsx,a2d605a4240724410a4f6a9630c7bc91ac3097fa,421,16,route / layout / style,,Missing
+app/orders/page.jsx,458936bc53182d33b756e6528e38707286683081,172,3,route / layout / style,,"metadata, Page"
+app/page.jsx,c750393e12e0456ce9e1ab2c55347e43830ad5da,2609,36,route / layout / style,,"metadata, Home"
+app/privacy/page.jsx,74119cfb184602616da3a79840a09f2a6bcdc368,4058,77,route / layout / style,,"metadata, Privacy"
+app/requests/page.jsx,88a741a843a106cfa50c0f918542695462cc7752,780,22,route / layout / style,,"metadata, RequestsPage"
+app/robots.js,af62482e7e7c9552102bcabd50437c4bc8d26a98,189,7,route / layout / style,,robots
+app/saved/page.jsx,51a586e017a256f32431ca7b0f5b4ba4183b8a81,207,8,route / layout / style,,"metadata, Page"
+app/search/page.jsx,b64a5a82298a78a1654e5a64dae9f35a2fc40a16,465,18,route / layout / style,,"metadata, Search"
+app/sellers/[handle]/page.jsx,be523682f261432ff0cf8e75078063c834cf2240,328,11,route / layout / style,,"metadata, SellerPage"
+app/services/page.jsx,0ff1786fd88f04b9a3a7fe392f09e36d892291d6,687,20,route / layout / style,,"metadata, Page"
+app/sitemap.js,81406f2eb10443aceb78bd6defad5baa4fcbddfe,551,23,route / layout / style,,sitemap
+app/solutions.css,e181dfd77995b0ae5b4986bd52008118e7136f10,18192,1057,route / layout / style,,
+app/store/page.jsx,509dbb2ffefe748c90f0eeef93beac7a6d4b52df,806,28,route / layout / style,,"dynamic, runtime, metadata, StorePage"
+app/studio/page.jsx,f26cb67d0a651d63ee15865be1f77940de6f6354,403,16,route / layout / style,,"metadata, Page"
+app/style.css,6c48f46fedb5f5b491d64ce31d34968721a0cc91,19479,1239,route / layout / style,,
+app/terms/page.jsx,b4de56651710f61ca569ff9573b67841882bda87,3442,67,route / layout / style,,"metadata, Terms"
+app/tools/[slug]/page.jsx,508ab343be59165e7c09534252cb706dd2dd14dd,1459,41,route / layout / style,,"generateStaticParams, generateMetadata, Tool"
+app/tools/page.jsx,1793116295ae89047719f22c514a72e754a79634,724,24,route / layout / style,,"metadata, Tools"
+app/urban.css,737d52defc6b890c43e9fc9a6b8e0a9258b50397,12195,152,route / layout / style,,
+catalog.json,ea8aa2efe2c282708037c308ce5dc38513e9c336,2125,46,configuration / data,,
+components/Art.jsx,70d57077cb282443d7f398e490c57cf6055147fe,4931,180,interface,,"icons, Mark, Hero, Cover"
+components/BlogAd.jsx,f20b32c849ff433b309da6fcacb03e5dc33e0f8b,2101,37,interface,,"BlogAd, navigate"
+components/Bookmarks.jsx,05853247de7c8c24dcd38e4bc37ff66be6d54fe0,1777,55,interface,,Bookmarks
+components/Cards.jsx,960dd249be0f259f683f2c12ec0dfaf3250819e7,3862,161,interface,,"Art, ResourceCard, ToolCard, GuideCard, PageIntro, Heading"
+components/Chip.jsx,2dd5d4eb97cd9429ded16007c1be07afe91735fc,3367,43,interface,,Chip
+components/Chrome.jsx,80e7db3d63a62ed69b93e522358e58e3e5d319b0,2752,43,interface,,"Brand, Header, Footer"
+components/Marketplace.jsx,7cdbcc6910cca467061f21aa22acf1edcc255f8d,24257,754,interface,,"Modal, Marketplace, sync, card, TryTool, run"
+components/MarketplaceDetail.jsx,ea1dd14854f3b8ec9508333165d3dafcc8a397eb,11580,336,interface,,"MarketplaceDetail, sendInquiry, submitReport"
+components/Offers.jsx,705e92753c1a336c4928b8364962418ffdf8fdb2,20002,662,interface,,"groups, CategoryStrip, OfferCards, market, SendRequest, send, Preview, choose, submit, Community, toggleCompare"
+components/Orders.jsx,f46fe247686033e43f87a3277a9568f7ce54e3cc,19537,668,interface,,"Checkout, pay, Receipt, Review, OrderList, Hub, Contact, RequestForm, Listing, Studio"
+components/ProductGallery.jsx,9499fa8202216b359b5228ea8cc9f4b743034b32,3625,115,interface,,ProductGallery
+components/ProductRequests.jsx,3a359bbe22df305adbe37cc5d91c4b1414007bee,13435,392,interface,,"ProductRequests, refresh, postRequest, submitProposal, toggleStatus"
+components/Purchase.jsx,101677667dc8dbb2ddb82eba35b681e6066ace50,8744,105,interface,,"PreviewPayment, Checkout, begin, Order, submit, Orders, refresh"
+components/Sample.jsx,59f72ba9f254ef744a675d5fd09885856aafd64c,2120,20,interface,,Sample
+components/Saves.jsx,e1e4b4573635d2db12b56f038511c2ac06db9719,1714,62,interface,,"SavedProvider, read, toggle, useSaved, Save"
+components/SearchHub.jsx,fd315cddb095e0e33a8b8ef0b7da9131507f8892,1881,65,interface,,SearchHub
+components/SellerStorefront.jsx,4c815db03394ec6bc57f1857092ca49c9b9eee56,3967,122,interface,,SellerStorefront
+components/Shelf.jsx,9c7f876118f6edfa4b696c844ff2ea0f8f1ee177,4645,161,interface,,"Filters, SolutionRecommender, findSolution, Shelf, GuideList"
+components/Storefront.jsx,4a33f20138aa404288b2780eb66160b96cd8e5a6,3889,59,interface,,"Demo, Storefront, changed"
+components/Studio.jsx,1682bb3eda2e0b03a1944abe49200ca53b6be890,66643,1723,interface,,"Auth, init, ProductForm, clearDraft, handleCover, handleScreenshots, fillDemoMedia, removeShot, submitForm, Studio, change, run"
+components/TryDemo.jsx,db6a2ec0e02554a6550c733502f5b8310dd199ed,7572,226,interface,,"TryDemo, runTriage"
+components/WarisStore.jsx,c926d56b560023de762558b7a6a3641e9a6782c2,8956,130,interface,,"filterProducts, offer, Seller, PlanList, Store, clear"
+components/Workbench.jsx,3117ef9dd714817c0735f7b149e33e4729b63b70,3825,125,interface,,"Workbench, edit, submit, copy"
+components/catalog.js,8f7f4a2a603160de4571cdbb443ae8def380e8e3,4307,107,interface,,"packs, catalog, guides, money, draft"
+components/waris.css,78fe95dddee8370436f054654f90506e955eb998,7918,107,interface,,
+docs/SRS-v2.md,330ee6c470a274f649ef52e338f81420fd0c9bb7,13671,136,documentation,,
+docs/Store-SRS.md,1c69479e5ad49c8ee7eb67168797ae97803b3a0f,28618,284,documentation,,
+docs/demo.webp,57db9554573ddb2aabe6a5429d7fc8689be42f18,63968,,documentation,,
+docs/keywords.csv,213e4f828f929c3c9e6ce2c5074fc12e8ffd7ce1,3748,37,documentation,,
+docs/openapi.yaml,fc09b5d4bca7f26ef4dd58f60c2624101116465e,4364,132,documentation,,
+docs/previous-release.md,11df841d632687d5b9f9fb6597a65e4eea447d76,11915,107,documentation,,
+docs/requirements.md,bd9c8a14ef86e803981d382f52071a4cc6395c01,5240,50,documentation,,
+lib/automation.js,e2f5c1e1ffcfcb6a4d08ff4c6131db7030106a5c,11746,157,logic / data,,automationGuides
+lib/catalog.js,1e09aec64653230c43b5d833167e23c4ae39650f,17001,474,logic / data,,"categories, subcategories, licenses, resources, tools, resourceBy, toolBy"
+lib/guides.js,b3774e3eff648d0e9801ffc8ab19c789a4dc0c37,11293,154,logic / data,,guides
+lib/image-resize.js,f4852682e712bda03f622d934646718c74159dfd,2464,72,logic / data,,"prepareImage, createDemoScreenshot"
+lib/market.js,bd260ce768d04fcddf5f12797a1d1536644962af,3376,105,logic / data,,"services, plans, money"
+lib/meta.js,802eb9a69f54650d5110f478162cfe4568e0d58f,373,16,logic / data,,"origin, meta"
+lib/seller-guides.js,ad9302a87f49809ed672b54c30c4f8403f3b5da3,9314,136,logic / data,,sellerGuides
+lib/server/market-helpers.js,f7997116d5c9f285d0a1581b39df28e5b33cd317,5447,188,logic / data,,"ALLOWED_CATEGORIES, detectImage, parseImage, textField, optionalUrl, sellerSummary, formatProduct, formatBuyerRequest, deleteProductBlobs, findMedia, safeTextCheck"
+lib/server/purchases.js,e2b63b87be82033f957032c4b014172b5878fafa,6054,98,logic / data,,"validateDemo, setup, ordersFor, orderAction, proof, privateFile"
+lib/server/storage.js,7fe9656ad3e113be1fb18544b8e90b5e7bfd94b4,3744,112,logic / data,,"check, hash, storageReady, read, write, fileKey, mediaKey, upload, uploadMedia, remove, removeMedia, load"
+lib/store-samples.json,66fbf9df2e517e1aacfc0708778d35d84c56902e,13938,319,logic / data,,
+lib/waris-catalog.mjs,04f207ee9cfa6cbf4e684811056682881fd141dd,2772,50,logic / data,,"urlFor, publicURL, readCatalog"
+lib/waris-store.mjs,33211500af66c2668c591037a8e86af3f0f20f6f,1317,32,logic / data,,"demoFor, sampleCatalog, getStore"
+next.config.mjs,6f02b03b0dac3f7f2086d89cb964627b104f52bc,348,15,configuration / data,,
+package-lock.json,00c9dc7fb94a75f9fe7d7cfa5f7bbb1b9f1c95ec,74979,2272,configuration / data,,
+package.json,1be1d219d104434ed56140e7c392ed341ec936cd,894,34,configuration / data,,
+public/art/automation.webp,02e5a707806c39e6d0b1c7b6fe8cf6f0900b3069,24824,,served asset,,
+public/art/hero.webp,439000ab5216fcf67266acea496b93b44b3da911,55906,,served asset,,
+public/art/inbox.webp,f4b858f22adedd28a91424247e3c2300ce6ad766,51340,,served asset,,
+public/art/onboarding-kit.webp,8ea6ebb90e90fa53ad4fb6e889f09979be6ff889,193772,,served asset,,
+public/art/onboarding.webp,b8d9d76ced703aab5263fc453ae289390d0172a4,43014,,served asset,,
+public/art/prompts.webp,3332e9245e274068b1b6e3addbd6e91efd7a44e3,32404,,served asset,,
+public/demos/folio.html,443fab7f8894e5f35f0f490703e1a7f9c2adbe47,4832,217,served asset,,openPage
+public/demos/stock.html,576e9924a60f69fa6a440c5120986eba9c314548,8358,372,served asset,,"go, render, rows, reset"
+public/mark.svg,35c682fab5ae8a7a5c14711539fa08f7573f64f4,323,6,served asset,,
+public/shots/folio0-sm.webp,9d0d8d69b351c86aa5be084e18b0075c5d45719d,3020,,served asset,,
+public/shots/folio0.webp,5bbab5a4a8d11eb0c021736c522d47f0138eaf82,31284,,served asset,,
+public/shots/folio1-sm.webp,72db1ed637e8dac8bb6bb7d6718ab0c2c55af215,2612,,served asset,,
+public/shots/folio1.webp,ba8dd44cd46d3c0719ea1165432a6bb55f155f24,27004,,served asset,,
+public/shots/folio2-sm.webp,0909278e224b6ff6675302052c53bc0e62b097b0,2732,,served asset,,
+public/shots/folio2.webp,4ccd3a44f3c51d4c0f9b8328e81dff2837b74fdb,29666,,served asset,,
+public/shots/stock0-sm.webp,1538e62d0b2ef3df915ace6c383fd599107ac01b,2166,,served asset,,
+public/shots/stock0.webp,25ea679fbbeeab81249ff880045b3fde0dad985c,25204,,served asset,,
+public/shots/stock1-sm.webp,0c0b9d307e405addbc3b9c58c5f86cbe96a44612,1452,,served asset,,
+public/shots/stock1.webp,ecfc7c6612df9099eb4fb8091d08a1c864dd0655,21804,,served asset,,
+public/shots/stock2-sm.webp,53e68c2875fc4ae338685bbb673b416ab1c3e0e2,1236,,served asset,,
+public/shots/stock2.webp,6f0564d58f05844e39843f9e44e995e440fb5891,17920,,served asset,,
+public/urbannexcart.webp,e5f5790a66f446bf7b3d8e8488a1162b555e7b2b,55640,,served asset,,
+public/waris/art/automation.webp,02e5a707806c39e6d0b1c7b6fe8cf6f0900b3069,24824,,served asset,public/art/automation.webp,
+public/waris/art/dashboard.png,dc2906465d13be31e374ad8d5442217216a0752e,16900,,served asset,,
+public/waris/art/folio.png,945b1016abe94e410fe174b64ccc8ac5e3e85026,43935,,served asset,,
+public/waris/art/hero.webp,439000ab5216fcf67266acea496b93b44b3da911,55906,,served asset,public/art/hero.webp,
+public/waris/art/inbox.webp,f4b858f22adedd28a91424247e3c2300ce6ad766,51340,,served asset,public/art/inbox.webp,
+public/waris/art/onboarding.webp,b8d9d76ced703aab5263fc453ae289390d0172a4,43014,,served asset,public/art/onboarding.webp,
+public/waris/art/portfolio.png,5607e1283b01407707addc8a618a64c50abbeb8b,50430,,served asset,,
+public/waris/art/prompts.webp,3332e9245e274068b1b6e3addbd6e91efd7a44e3,32404,,served asset,public/art/prompts.webp,
+public/waris/art/proposal.png,859b7a6a4b0966d4861c39756582a455a8a6e92d,58690,,served asset,,
+public/waris/art/quote.png,97347d91ebcb6f6d3c0303f3ad234917f5f634dd,34311,,served asset,,
+public/waris/art/stock.png,d139f013821a4aee7a1a617c58fe40c250f18257,47265,,served asset,,
+public/waris/demos/folio.html,443fab7f8894e5f35f0f490703e1a7f9c2adbe47,4832,217,served asset,public/demos/folio.html,openPage
+public/waris/demos/stock.html,efe275ded7f3db46455adc13b3fa9c719d8e19e0,8375,372,served asset,,"go, render, rows, reset"
+public/waris/fonts/dm-sans-400.woff,fec3f124c24e08d49930d3ee69c2dca8d208d636,29872,,served asset,,
+public/waris/fonts/dm-sans-700.woff,74593b4f97434b4beccd9fbd7a25bfb00c22b90f,30104,,served asset,,
+public/waris/fonts/dm-sans-OFL.txt,4430b85ac62998e2edb914360f9ebdfe43f4deaa,4482,93,served asset,,
+public/waris/fonts/manrope-400.woff,189fcebd375ec1276480eb0b09f33256b9d32eda,42476,,served asset,,
+public/waris/fonts/manrope-700.woff,733cb5184fbb908a0e8255741df2808bde8303a1,42516,,served asset,,
+public/waris/fonts/manrope-OFL.txt,e271172a9ed0cddc895aabb6509f1c7d880b492d,4387,93,served asset,,
+public/waris/mark.svg,35c682fab5ae8a7a5c14711539fa08f7573f64f4,323,6,served asset,public/mark.svg,
+tests/catalog.test.mjs,e1fb0b732d25a3c282a374638b39ebc261b4c99b,2928,39,test,,
+tests/check.mjs,d2bca51976116da8390316690a269f557f01935b,3421,100,test,,
+tests/market.mjs,a22350280d53f77bb548a22f9a0178ca4aafaa53,6860,198,test,,form
+tests/staging.sh,e41639d2fc07162d244addfffccc9d3635857f1c,347,8,test,,
+tests/store.test.mjs,999aae83b75b5cd800f4958e9944491218f20497,1490,30,test,,
+tests/wordpress-smoke.php,91e397ace5475410ebbc3e6f8f7bec262bab1ca0,1841,27,test,,
+vercel.json,bd4167a39f9228ab091ec583d135fa6daeebd04f,321,12,configuration / data,,
+vite-store/index.html,9498badbf9a7fde551371d6699ded42b68413991,301,1,alternate client,,
+vite-store/package.json,b816acfb7e684feb3195b8c30b7854bd89d7e145,329,1,alternate client,,
+vite-store/vite.config.mjs,5cd740a6990dc67c5a7693b40d290876b21ebc20,671,17,alternate client,,attach
+vite-store/vite/main.jsx,782003a8c55238daafdedb874b3d8653d5da5ceb,481,9,alternate client,,
+wordpress/Urbannexcart-WordPress-3.0.zip,b133afa35c96c352e7570403cefd456eb3af5d86,972079,,WordPress,,
+wordpress/WP-Foundation-Waris.zip,f43496b8547c7df9a96b15ab5fcebc43036a9add,163506,,WordPress,,
+wordpress/waris-hub/README.md,6e198d282c15a97a7526d9d89ea7e7650f52a4ea,9817,58,WordPress,,
+wordpress/waris-hub/art/automation.webp,02e5a707806c39e6d0b1c7b6fe8cf6f0900b3069,24824,,WordPress,public/art/automation.webp,
+wordpress/waris-hub/art/dashboard.png,dc2906465d13be31e374ad8d5442217216a0752e,16900,,WordPress,public/waris/art/dashboard.png,
+wordpress/waris-hub/art/folio.png,945b1016abe94e410fe174b64ccc8ac5e3e85026,43935,,WordPress,public/waris/art/folio.png,
+wordpress/waris-hub/art/hero.webp,439000ab5216fcf67266acea496b93b44b3da911,55906,,WordPress,public/art/hero.webp,
+wordpress/waris-hub/art/inbox.webp,f4b858f22adedd28a91424247e3c2300ce6ad766,51340,,WordPress,public/art/inbox.webp,
+wordpress/waris-hub/art/mark.svg,35c682fab5ae8a7a5c14711539fa08f7573f64f4,323,6,WordPress,public/mark.svg,
+wordpress/waris-hub/art/onboarding.webp,b8d9d76ced703aab5263fc453ae289390d0172a4,43014,,WordPress,public/art/onboarding.webp,
+wordpress/waris-hub/art/portfolio.png,5607e1283b01407707addc8a618a64c50abbeb8b,50430,,WordPress,public/waris/art/portfolio.png,
+wordpress/waris-hub/art/prompts.webp,3332e9245e274068b1b6e3addbd6e91efd7a44e3,32404,,WordPress,public/art/prompts.webp,
+wordpress/waris-hub/art/proposal.png,859b7a6a4b0966d4861c39756582a455a8a6e92d,58690,,WordPress,public/waris/art/proposal.png,
+wordpress/waris-hub/art/quote.png,97347d91ebcb6f6d3c0303f3ad234917f5f634dd,34311,,WordPress,public/waris/art/quote.png,
+wordpress/waris-hub/art/stock.png,d139f013821a4aee7a1a617c58fe40c250f18257,47265,,WordPress,public/waris/art/stock.png,
+wordpress/waris-hub/art/urbannexcart.webp,e5f5790a66f446bf7b3d8e8488a1162b555e7b2b,55640,,WordPress,public/urbannexcart.webp,
+wordpress/waris-hub/data/catalog.json,0e7af0ad81c39ffe265b4a30e9589a06fbb54206,14072,319,WordPress,,
+wordpress/waris-hub/data/guides.json,5c7fb28098b297faeddd4ba1be866b8b1a8b11c5,29110,1,WordPress,,
+wordpress/waris-hub/data/pages.json,0aa0a3b6621e94cb413e5a2436635bd6b93ff012,26297,66,WordPress,,
+wordpress/waris-hub/data/services.json,5f77efc1a2f90a6c88cbb888cc3534eb7d35d44a,2426,58,WordPress,,
+wordpress/waris-hub/data/tools.json,d55dc63dd5aa5cafc5fc016463c97bbdbd9602ca,4623,176,WordPress,,
+wordpress/waris-hub/demos/folio.html,443fab7f8894e5f35f0f490703e1a7f9c2adbe47,4832,217,WordPress,public/demos/folio.html,openPage
+wordpress/waris-hub/demos/stock.html,efe275ded7f3db46455adc13b3fa9c719d8e19e0,8375,372,WordPress,public/waris/demos/stock.html,"go, render, rows, reset"
+wordpress/waris-hub/docs/Urbannexcart-Report.pdf,e216ae8345a667eb6a5c7bad2e4bf152a579d02b,267351,,WordPress,,
+wordpress/waris-hub/docs/supabase.sql,2ee5c066cd66a9f4db485a0d7b1a37af392f64a0,320,7,WordPress,,
+wordpress/waris-hub/includes/checkout.php,2e02510b81302cbfdb12f74c1ff1f861b010dc53,9054,164,WordPress,,"wdh_purchase_box, wdh_plan_stamp, wdh_current_plan, wdh_cart_plan, wdh_is_order, wdh_check_paid_order"
+wordpress/waris-hub/includes/offers.php,370a684a4c313b1a0a7d6d084184d40187cf9bf5,8778,121,WordPress,,"wdh_managed, wdh_plans, wdh_store_name, wdh_contact, wdh_seller_ui, wdh_offer_fields, wdh_read_offer"
+wordpress/waris-hub/includes/payments.php,cc3bd6658d3da76f111070e6f0f92a41028429c6,7942,93,WordPress,,"wdh_bank_configured, wdh_safe_configured, wdh_methods, wdh_cart_managed, wdh_payment_setup"
+wordpress/waris-hub/includes/product.php,ba26e956bdab120706e7bcbe28434aa6b7e185b8,2758,42,WordPress,,
+wordpress/waris-hub/includes/proofs.php,a7cf35db4db9664db5be60ed2e6f7fe7bade4888,12267,179,WordPress,,"wdh_proof_table, wdh_install_proofs, wdh_proof_ready, wdh_proof_get, wdh_proof_secret, wdh_seal, wdh_unseal, wdh_is_transfer, wdh_proof_link, wdh_buyer_allowed, wdh_show_proof, wdh_transfer_error, wdh_read_slip, wdh_submit_proof"
+wordpress/waris-hub/includes/reports.php,ec6abeb5e18e06ef60c96dedb13b2154b9b8b9a2,2757,35,WordPress,,"wdh_sales_sql, wdh_daily_page"
+wordpress/waris-hub/includes/review.php,38eb7e7fee2215a172cf1c09b1a4bbb1ae5345ac,8796,115,WordPress,,"wdh_review_url, wdh_manager, wdh_reviews"
+wordpress/waris-hub/includes/setup.php,0ee2197b0a8ed9a7c25810d5d27fc67248fa3772,11857,170,WordPress,,"wdh_admin, wdh_plain, wdh_p, wdh_h, wdh_sc, wdh_make_pages, wdh_guides, wdh_term, wdh_art, wdh_products, wdh_destination"
+wordpress/waris-hub/includes/store.php,bdc1d0030c6e98663d505b13c4d8bd40bfdfa213,8514,130,WordPress,,"wdh_source, wdh_released, wdh_info, wdh_find, wdh_filters"
+wordpress/waris-hub/includes/studio.php,a127ddf3c9c776fbe941272310c1c070138f7820,10586,147,WordPress,,"wdh_owned, wdh_fields, wdh_form_header, wdh_error"
+wordpress/waris-hub/package/woo-safepay-gateway.zip,14b20437e857c80d8cccbf5e93a19a0f498a219e,26119,,WordPress,,
+wordpress/waris-hub/package/wp-foundation.zip,f43496b8547c7df9a96b15ab5fcebc43036a9add,163506,,WordPress,wordpress/WP-Foundation-Waris.zip,
+wordpress/waris-hub/store.css,bcb7fcfc171a1787cb3abc85ba35f04e6fe46dc2,14682,173,WordPress,,
+wordpress/waris-hub/store.js,2fbc8fcef651c4212804190da2c01db6da755d7f,1330,32,WordPress,,
+wordpress/waris-hub/tests/staging-check.php,d299dcb8e3ca18efb59fa5053627284156a892bc,1670,25,WordPress,,
+wordpress/waris-hub/waris-hub.php,c3804e03c774850853f49d4328eac26cb9f5aaaf,3732,85,WordPress,,"wdh_data, wdh_page, wdh_text, wdh_query, wdh_btn, wdh_tags, wdh_phone, wdh_chat, wdh_active"
+wordpress/wp-foundation/OPERATING-GUIDE.md,a59bc363798d6760c817d22ca3ac323150d3c944,3389,23,WordPress,,
+wordpress/wp-foundation/fonts/dm-sans-400.woff,fec3f124c24e08d49930d3ee69c2dca8d208d636,29872,,WordPress,public/waris/fonts/dm-sans-400.woff,
+wordpress/wp-foundation/fonts/dm-sans-700.woff,74593b4f97434b4beccd9fbd7a25bfb00c22b90f,30104,,WordPress,public/waris/fonts/dm-sans-700.woff,
+wordpress/wp-foundation/fonts/dm-sans-OFL.txt,4430b85ac62998e2edb914360f9ebdfe43f4deaa,4482,93,WordPress,public/waris/fonts/dm-sans-OFL.txt,
+wordpress/wp-foundation/fonts/manrope-400.woff,189fcebd375ec1276480eb0b09f33256b9d32eda,42476,,WordPress,public/waris/fonts/manrope-400.woff,
+wordpress/wp-foundation/fonts/manrope-700.woff,733cb5184fbb908a0e8255741df2808bde8303a1,42516,,WordPress,public/waris/fonts/manrope-700.woff,
+wordpress/wp-foundation/fonts/manrope-OFL.txt,e271172a9ed0cddc895aabb6509f1c7d880b492d,4387,93,WordPress,public/waris/fonts/manrope-OFL.txt,
+wordpress/wp-foundation/functions.php,169629948209c61a0ca26f39944e76a23c779e66,851,16,WordPress,,
+wordpress/wp-foundation/parts/footer.html,1e5b066f9cdcc7bb7c7596d63955c5d8a03677c8,689,1,WordPress,,
+wordpress/wp-foundation/parts/header.html,ae190421a7394999835f254e5706590ec4bc5ed4,688,1,WordPress,,
+wordpress/wp-foundation/patterns/article-grid.php,f08d3dab4015053978f9a3bb21fe4cb941caeeb9,1360,8,WordPress,,
+wordpress/wp-foundation/patterns/call-to-action.php,f2669acb3127478f137f636ef7ff48651e8cdfd0,1118,8,WordPress,,
+wordpress/wp-foundation/patterns/content-media-split.php,690ffbcdf9c27297a5c94862d35aa87379a8758d,1003,8,WordPress,,
+wordpress/wp-foundation/patterns/faq.php,04f6b9932e81bfb0a20cfd60f2df7cd0212d22bd,830,8,WordPress,,
+wordpress/wp-foundation/patterns/features-grid.php,352541685d3eea7e65ca41f0038dbf988ac45b4d,1995,8,WordPress,,
+wordpress/wp-foundation/patterns/hero-centred.php,2e18354a32c065b470b29ce70695e0b01abe4d1d,1190,8,WordPress,,
+wordpress/wp-foundation/patterns/hero-image-led.php,2ca7b9d2cb85abea07b90686c37aed535f906bf0,1020,8,WordPress,,
+wordpress/wp-foundation/patterns/hero-split.php,5b57056403e307b6c8b1e39e5e2686e4ce3ab480,1231,8,WordPress,,
+wordpress/wp-foundation/patterns/section-introduction.php,ff88ec98097536a286556c0a82abf617d0b44fec,914,8,WordPress,,
+wordpress/wp-foundation/patterns/testimonial.php,85b718c0d6514b8ff832feabd9dccd70f0608588,747,8,WordPress,,
+wordpress/wp-foundation/patterns/trust-row.php,c7635afcfbea8eb07ec9f401573fd943bc1117d0,914,8,WordPress,,
+wordpress/wp-foundation/style.css,c8e07ed09b34792d197ee06fdc422d1ced123621,4295,39,WordPress,,
+wordpress/wp-foundation/templates/404.html,593ebdd0b86fe7282749d6f91f7fc6faba117024,709,1,WordPress,,
+wordpress/wp-foundation/templates/archive.html,2b53e4822e05278a3fdfbe91a919b9fffcf99bed,1300,1,WordPress,,
+wordpress/wp-foundation/templates/index.html,b6c6ca3e2ca83851a820239479cd96b1bc6db7d1,1344,1,WordPress,,
+wordpress/wp-foundation/templates/landing.html,03ff1bc551b9d89c0a90f5eece17d4dd704cda4c,323,1,WordPress,,
+wordpress/wp-foundation/templates/page.html,6a1ffee8a0976aacb039d6bf33852dd4c86abb90,572,1,WordPress,,
+wordpress/wp-foundation/templates/search.html,111eeb73fed58f9e0ad42d138290fb4b751b4789,1359,1,WordPress,,
+wordpress/wp-foundation/templates/single.html,361aaf4cf405193cd24a0db5c7b1485c491bc1b4,604,1,WordPress,,
+wordpress/wp-foundation/theme.json,0255331acf164c2dc82a8a614f9f661a3dd24725,8724,339,WordPress,,

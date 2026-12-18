@@ -1,31 +1,30 @@
-# Urbannexcart
+# UrbanNexCart · accounts and discovery review
 
-[Marketplace](https://digital-products-website-teal.vercel.app/store) · [Tech blog](https://digital-products-website-teal.vercel.app/blog) · [Seller studio](https://digital-products-website-teal.vercel.app/studio) · [Orders](https://digital-products-website-teal.vercel.app/orders)
+This branch extends ahmadkhan32/digital-products at a0ff3e0f64673d604800ede4f5d382679f62d9e4. [Existing website](https://digital-products-website-teal.vercel.app/) · [audit](docs/audit/GAP.md) · [exact tree](docs/FILE-STRUCTURE.txt) · [registration, RBAC and API](docs/ACCOUNTS.md) · [operations](docs/OPERATIONS.md) · [evidence](docs/TESTS.md).
 
-This repository contains a Next.js storefront with a PHP workbench, plus a separate WordPress edition. The two editions do not share users, orders or payment credentials. Existing internal names, the domain and database identifiers are preserved for upgrades. The [previous release notes](docs/previous-release.md) and historical specifications do not describe current payment access.
+The main website uses Next.js, React, Node 22, private Vercel Blob and the PHP workbench. The optional WordPress edition uses WooCommerce and its own identity store. Leave the integrations blank to preview demo products without changing any live store. Old docs and OpenAPI files refer to earlier components. Use the current release guides linked above for onboarding.
 
-## Vercel setup
+## Run an isolated local copy
 
-1. Deploy the repository root with Node 22 and the included vercel.json. Keep a private Blob store connected through BLOB_READ_WRITE_TOKEN. Keep the production origin in lib/meta.js aligned with the customer domain. Never commit credentials, customer records, receipts or paid archives.
-2. Register the store owner at /studio. Copy the Account ID in the account panel. Set URBANNEXCART_ADMIN_ID in Vercel Production environment variables and redeploy. This is a single trusted reviewer account. Never promote an unknown account. WARIS_ADMIN_ID remains supported as a fallback.
-3. Use a separate account for each seller. Add a business WhatsApp number in international digits, consent to publication, and submit a private project ZIP up to 2 MB, a cover, 3–5 screenshots and a public HTTPS demo. Keep the combined request under 4 MB. Publish a separate demo with no source or archive links.
-4. The seller enters a bank account, a Stripe Payment Link matching the exact base PKR price, or both. An optional ZIP plus setup plan uses bank transfer. Hosted links must be fixed-price, with one item and no quantity changes. Check merchant eligibility, currency and live status with your provider.
-5. In /admin, check rights, files, demo, prices, payment recipient, refund policy and seller identity. Only check WhatsApp verification after establishing control of the number. Changed numbers need a new review. Sellers cannot approve their own submissions.
-6. On an approved listing, the buyer signs in, selects a plan, pays the seller directly and uploads a redacted receipt under /orders. A seller can request corrections. Only confirm after matching the transaction in the actual bank or merchant account. Links do not use automated webhooks. The buyer can then download the exact purchased ZIP. There is no platform escrow or automatic refund handling.
-7. This is a small-store deployment with a private, version-checked JSON manifest. It is capped at 250 products, 10 per seller and 2,000 orders. Resolve disputes, backups, account recovery, refunds and retention with an operator before scaling. The public catalog contains 16 preview projects until sellers are approved. Previously distributed public examples remain public in Git history. Use new private releases for sales.
+Install Node 22 and PHP 8.3. Run `npm ci`. In one terminal run `npm run php:dev`. In another, run the following from the repository root.
 
-Optional NEXT_PUBLIC_BUSINESS_WHATSAPP adds a public contact to first-party previews. Enter only a business number the owner has authorized for publication. Each approved seller uses their own consented and verified number instead. No real number is bundled.
+```sh
+export WARIS_LOCAL=1 WARIS_LOCAL_ORIGIN=http://127.0.0.1:3000 LOCAL_PHP=1
+npm run dev -- --hostname 127.0.0.1
+```
 
-## Editorial advertising
+Open http://127.0.0.1:3000/studio?signup=seller. Choose roles, submit the form and open the most recent test email under `.waris-dev/outbox/`. Enter the original password to verify. Sign in to see the dashboard. This directory holds private local QA data. Never publish it or use genuine customer records. For production use a verified sender and isolated credentials from `.env.example`.
 
-The ad component is rendered only on /blog/[slug] articles. It stays inactive when configuration is absent. Set ADSENSE_CLIENT to your approved ca-pub identifier and ADSENSE_SLOT to a numeric responsive display unit ID, then redeploy. Confirm ads.txt on the deployed domain. Turn off Auto ads and configure an appropriate consent management platform for your audience before launch. The article opt-in is a loading control. It does not replace a required certified consent solution. No ad unit runs in the marketplace, workbench, accounts, receipts or checkout.
+To review a seller, create a second, trusted account and copy its Account ID from Account. Set `URBANNEXCART_ADMIN_ID` to that ID, restart and sign in at /admin. Choose People, enter a reason and approve the applicant. Use the seller account to submit a listing and the review account to review it separately. Staff titles are unavailable in public registration.
 
-## WordPress edition
+## Scope
 
-Install [Urbannexcart-WordPress-3.0.zip](wordpress/Urbannexcart-WordPress-3.0.zip) under Plugins on a WordPress site with WooCommerce. The theme, optional Safepay extension, English [report](wordpress/waris-hub/docs/Urbannexcart-Report.pdf), [setup guide](wordpress/waris-hub/README.md) and [optional daily reporting SQL](wordpress/waris-hub/docs/supabase.sql) are in one upload. The store administrator manages WooCommerce payment confirmation and file release. The WordPress edition does not run on Vercel.
+- One /studio signup and sign-in form. /account redirects there. Three public account types, 35 searchable professional labels, optional personal/business classification, conditional organization, email verification, password recovery, profile editing, server checks, staff assignment and seller review.
+- Homepage search, marketplace sorting and role discovery, journal search, exact transparent UrbanNexCart logo and responsive layouts. Retained demos, private product files, screenshots, buyer briefs, reporting, direct enquiries and opt-in verified WhatsApp.
+- New direct checkout is disabled by default in this build. Previous order management remains for existing records. No processor, paid AI, payout, advertisement, external database or production change is enabled by this handoff.
+- Optional Supabase migration and one-time isolated import are in database/. Use the operations guide. Run `npm test` and `npm run build` before review. See the release test notes for PHP, account and route checks.
+- WordPress users install the plugin archive under Plugins after WooCommerce, and activate the included UrbanNexCart theme under Appearance. Use `wordpress/waris-hub/README.md`. Do not install the whole source ZIP as a theme.
 
-WARIS_WP_URL is optional. Setting it to the HTTPS WordPress base URL replaces the sample catalog with validated WordPress listings. WordPress purchases finish on that store. Vercel seller listings and orders remain independent.
+## Remaining work
 
-## Verification
-
-Run npm ci, npm test and npm run build. For a disposable local marketplace use WARIS_LOCAL=1 and build with LOCAL_PHP=1. Run npm run php:dev alongside npm start and use http://127.0.0.1:3000. The tests/check.mjs script checks the sitemap, tools, PHP and the retired file paths. Run node tests/market.mjs only against a disposable local store. Tests use synthetic data. Live checkout and ad serving depend on your merchant and publisher setup.
+Content and support roles are recorded without live editorial or support tools in Next.js. Saved items and drafts remain local. Full inbox, analytics, distributed throttling, business verification, immutable audit export, provider callbacks, refunds, entitlement reconciliation and production data migration require separate acceptance. See the English SRS for priority and test gates.

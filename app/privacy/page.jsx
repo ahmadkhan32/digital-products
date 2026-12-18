@@ -25,7 +25,7 @@ export default function Privacy() {
         </p>
         <h2>Seller accounts and files</h2>
         <p>
-          Signing up creates a private record with your handle, a salted
+          New accounts use one email for confirmation and recovery. We send these messages through our email provider. Email type and organization details are private. An approved seller’s display name, handle and professional roles are public. Staff actions are recorded for review. Signing up creates a private record with your handle, a salted
           password hash and a random account ID. When Google sign-in is enabled
           we retain the Google account identifier. An essential sign-in cookie
           lasts up to 12 hours. A new login replaces the previous session.
