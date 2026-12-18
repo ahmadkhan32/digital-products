@@ -8,9 +8,14 @@ import './solutions.css'
 import './urban.css'
 import './account.css'
 import './release.css'
+import './hub-shell.css'
 import { Header, Footer } from '../components/Chrome'
 import { origin } from '../lib/meta'
+const adsPublisher = process.env.ADSENSE_CLIENT || ''
 export const metadata = {
+  ...(/^ca-pub-\d{16}$/.test(adsPublisher) && {
+    other: { 'google-adsense-account': adsPublisher },
+  }),
   metadataBase: new URL(origin),
   title: { default: 'Urbannexcart', template: '%s | Urbannexcart' },
 }
@@ -23,7 +28,7 @@ export default function Layout({ children }) {
         </a>
         <SavedProvider>
           <Header />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>{children}</main>
           <Footer />
         </SavedProvider>
       </body>

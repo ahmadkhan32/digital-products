@@ -1002,6 +1002,12 @@ export default function Studio({ review = false }) {
           )
         result = { ...state, user, products, requests, reports }
       } else result = await market(data)
+      if (['forgot-password', 'reset-password'].includes(data.action)) {
+        setNotice(data.action === 'forgot-password'
+          ? 'If the email address is eligible, a recovery code has been sent.'
+          : 'Password updated. Sign in with the new password.')
+        return true
+      }
       setState(result)
       if (
         ['signup', 'logout', 'login', 'google', 'delete-account'].includes(

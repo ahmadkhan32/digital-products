@@ -28,7 +28,7 @@ test('35 unique professions and seed labels', () => {
     roles.map((r) => r.id),
     Array.from({ length: 35 }, (_, i) => i + 1),
   )
-  assert.equal(readFileSync('db/roles.sql', 'utf8'), sql)
+  assert.equal(readFileSync('db/roles.sql', 'utf8').replace(/\r\n/g, '\n'), sql)
 })
 test('A buyer can skip classifications and roles but cannot sell', () => {
   const { db, u } = setup()

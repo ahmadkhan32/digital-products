@@ -565,6 +565,8 @@ export function Verification({ user, run, busy }) {
 
 export function AccountForm({ config, run, busy, review, google }) {
   const [signup, choose] = useState(false)
+  const [recovery, setRecovery] = useState('')
+  const [recoveryEmail, setRecoveryEmail] = useState('')
   useEffect(() => {
     if (!review)
       choose(new URLSearchParams(location.search).get('mode') === 'signup')
@@ -598,8 +600,8 @@ export function AccountForm({ config, run, busy, review, google }) {
         </a>
       </aside>
       <div className="accountPanel">
-        <h1>{signup ? 'Create account' : 'Sign in'}</h1>
-        {!review && (
+        <h1>{recovery ? 'Recover your account' : signup ? 'Create account' : 'Sign in'}</h1>
+        {!review && !recovery && (
           <p>
             {signup ? 'Already registered? ' : 'New to Urbannexcart? '}
             <button
@@ -621,7 +623,28 @@ export function AccountForm({ config, run, busy, review, google }) {
         {!config.ready && (
           <p role="alert">Account storage is temporarily unavailable.</p>
         )}
-        {signup ? (
+        {recovery ? (
+          <form className="identity" key={recovery} onSubmit={async (event) => {
+            event.preventDefault()
+            const fields = Object.fromEntries(new FormData(event.currentTarget))
+            setRecoveryEmail(fields.email)
+            if (await run({ action: recovery, ...fields })) {
+              setRecovery(recovery === 'forgot-password' ? 'reset-password' : '')
+            }
+          }}>
+            <label>Email<input name="email" type="email" required maxLength={254}
+              defaultValue={recoveryEmail} autoComplete="email" /></label>
+            {recovery === 'reset-password' && <>
+              <label>Recovery code<input name="code" required pattern="[0-9]{8}" inputMode="numeric" autoComplete="one-time-code" /></label>
+              <label>New password<input name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" /></label>
+              <label>Confirm password<input name="confirmPassword" type="password" required minLength={12} maxLength={128} autoComplete="new-password" /></label>
+            </>}
+            <button className="ucButton" disabled={busy || !config.ready}>
+              {recovery === 'forgot-password' ? 'Send recovery code' : 'Reset password'}
+            </button>
+            <button type="button" className="textlink" onClick={() => setRecovery('')}>Back to sign in</button>
+          </form>
+        ) : signup ? (
           <Identity run={run} busy={busy} config={config} />
         ) : (
           <form
@@ -655,7 +678,10 @@ export function AccountForm({ config, run, busy, review, google }) {
             </small>
           </form>
         )}
-        {config.google && <div hidden={signup} ref={google} />}
+        {!signup && !recovery && config.verificationAvailable && (
+          <button type="button" className="textlink" onClick={() => setRecovery('forgot-password')}>Forgot your password?</button>
+        )}
+        {config.google && <div hidden={signup || Boolean(recovery)} ref={google} />}
       </div>
     </div>
   )

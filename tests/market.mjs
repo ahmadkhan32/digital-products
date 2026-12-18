@@ -191,6 +191,18 @@ try {
   const signed = await a({ action: 'login', name: user.email, password })
   assert.deepEqual(signed.user.professionalRoleIds, [6, 35])
   assert.equal(signed.user.otherRole, 'Cloud Architect')
+  await anon({ action: 'forgot-password', email: user.email })
+  const recoveryPath = '.waris-dev/mail/' + user.id + '.reset'
+  const recoveryCode = await readFile(recoveryPath, 'utf8')
+  await unlink(recoveryPath)
+  const reset = { action: 'reset-password', email: user.email, code: recoveryCode, password: password + '2', confirmPassword: password + '2' }
+  await anon({ ...reset, code: 'bad-code' }, 422)
+  await anon(reset)
+  await anon(reset, 422)
+  assert.equal((await a()).user, null)
+  await a({ action: 'login', name: user.email, password }, 401)
+  await a({ action: 'login', name: user.email, password: reset.password })
+  console.log('PASS password recovery, expired code and session invalidation')
 
   if (base.startsWith('http://127.0.0.1') && process.env.LOCAL_TEST_ADMIN) {
     const admin = client('waris=' + process.env.LOCAL_TEST_ADMIN)
@@ -235,10 +247,12 @@ try {
       message:
         'My approved utility matches your requirements and works offline.',
     })
-    assert.equal(
-      (await anon(null, 200, '?requests=1')).items[0].proposals.length,
-      1,
-    )
+    const publicRequest = (await anon(null, 200, '?requests=1')).items.find((item) => item.id === brId)
+    assert.equal(publicRequest.proposalCount, 1)
+    assert.deepEqual(publicRequest.proposals, [])
+    const buyerRequest = (await b(null, 200, '?requests=1')).items.find((item) => item.id === brId)
+    await b({ action: 'select-proposal', id: brId, proposalId: buyerRequest.proposals[0].id })
+    assert.equal((await b(null, 200, '?requests=1')).items.find((item) => item.id === brId).status, 'Closed')
     await b({ action: 'close-buyer-request', id: brId, remove: true })
     brId = null
 

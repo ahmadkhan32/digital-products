@@ -1,3 +1,5 @@
+import { localPhpOrigin } from './lib/local-php.mjs'
+
 const config = {
   poweredByHeader: false,
   async rewrites() {
@@ -6,7 +8,7 @@ const config = {
       ? [
           {
             source: '/api/workbench.php',
-            destination: 'http://127.0.0.1:8081/api/workbench.php',
+            destination: localPhpOrigin + '/api/workbench.php',
           },
         ]
       : []

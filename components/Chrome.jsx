@@ -1,18 +1,13 @@
 'use client'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  Bookmark,
-  Menu,
-  Search,
-  X,
-  ShoppingBag,
-  ArrowUpRight,
-  ArrowUp,
-  UserRound,
+  ArrowUp, Bookmark, Bot, Box, Briefcase, CircleHelp, House, Menu, MessagesSquare,
+  Newspaper, Search, ShieldCheck, ShoppingBag, Sparkles, Store, UserRound, Wrench, X,
 } from 'lucide-react'
 import { SocialIcons } from './ContactLinks'
 import { useSaved } from './Saves'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 export function Brand() {
   return (
@@ -27,122 +22,131 @@ export function Brand() {
     </a>
   )
 }
-const links = [
-  ['/store', 'Marketplace'],
-  ['/tools', 'Tools'],
-  ['/blog', 'Tech blog'],
-  ['/requests', 'Requests'],
+const groups = [
+  ['Explore', [
+    ['/', 'Overview', House],
+    ['/store', 'Marketplace', Store],
+    ['/library', 'Demo library', Box],
+    ['/requests', 'Product requests', MessagesSquare],
+    ['/services', 'Services', Briefcase],
+  ]],
+  ['Resources', [
+    ['/tools', 'Free tools', Wrench],
+    ['/ai-tools', 'AI tools', Sparkles],
+    ['/agents', 'AI agents', Bot],
+    ['/blog', 'Blog', Newspaper],
+  ]],
+  ['Workspace', [
+    ['/saved', 'Saved items', Bookmark],
+    ['/account', 'My account', UserRound],
+    ['/studio', 'Seller studio', Briefcase],
+    ['/orders', 'My orders', ShoppingBag],
+    ['/contact', 'Contact & support', CircleHelp],
+  ]],
 ]
+
 export function Header() {
   const path = usePathname()
   const { items } = useSaved()
-  const [open, setOpen] = useState(false)
-  const [signedIn, session] = useState(false)
+  const [canReview, setCanReview] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
+  const drawer = useRef(null)
+  const menu = useRef(null)
+
   useEffect(() => {
-    setOpen(false)
+    drawer.current?.close()
     const controller = new AbortController()
-    const change = (e) => {
-      controller.abort()
-      session(!!e.detail)
-    }
-    window.addEventListener('uc-session', change)
-    fetch('/api/market?session=1', {
-      cache: 'no-store',
-      signal: controller.signal,
-    })
-      .then((r) => r.json())
-      .then((r) => session(!!r.signedIn))
+    fetch('/api/market?session=1', { signal: controller.signal })
+      .then((response) => response.json())
+      .then((data) => {
+        setCanReview(Boolean(data.canReview))
+        setSignedIn(Boolean(data.signedIn))
+      })
       .catch(() => {})
-    return () => {
+    const refresh = (event) => {
       controller.abort()
-      window.removeEventListener('uc-session', change)
+      setSignedIn(Boolean(event.detail))
+      if (!event.detail) setCanReview(false)
+      else fetch('/api/market?session=1', { cache: 'no-store' })
+        .then((response) => response.json())
+        .then((data) => setCanReview(Boolean(data.canReview)))
+        .catch(() => {})
+    }
+    const desktop = window.matchMedia('(min-width: 1060px)')
+    const closeOnDesktop = (event) => { if (event.matches) drawer.current?.close() }
+    window.addEventListener('uc-session', refresh)
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop)
+      controller.abort()
+      window.removeEventListener('uc-session', refresh)
     }
   }, [path])
+
+  function links() {
+    return groups.map(([label, routes]) => (
+      <section key={label} className="hub-nav-group" aria-label={label}>
+        <h2>{label}</h2>
+        {routes.map(([url, name, Icon]) => (
+          <Link
+            key={url}
+            href={url}
+            aria-current={path === url || path.startsWith(url + '/') ? 'page' : undefined}
+            onClick={() => drawer.current?.close()}
+          >
+            <Icon size={18} aria-hidden="true" />
+            <span>{name}</span>
+            {url === '/saved' && items.length > 0 && <small>{items.length}</small>}
+          </Link>
+        ))}
+        {label === 'Workspace' && canReview && (
+          <Link href="/admin" aria-current={path === '/admin' ? 'page' : undefined}
+            onClick={() => drawer.current?.close()}>
+            <ShieldCheck size={18} aria-hidden="true" /> Moderation
+          </Link>
+        )}
+      </section>
+    ))
+  }
+
   return (
-    <header
-      id="top"
-      className="ucHeader"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false)
-      }}
-    >
-      <div className="ucWrap ucBar">
-        <Brand />
-        <nav
-          id="ucMenu"
-          aria-label="Main navigation"
-          className={open ? 'open' : ''}
-        >
-          {links.map(([url, name]) => (
-            <a
-              key={url}
-              href={url}
-              aria-current={
-                path === url || path.startsWith(url + '/') ? 'page' : undefined
-              }
-            >
-              {name}
-            </a>
-          ))}
-          <a className="compact" href="/search">
-            Search
-          </a>
-          <a className="compact" href="/saved">
-            Saved ({items.length})
-          </a>
-          <a className="compact" href="/orders">
-            My orders
-          </a>
-          {!signedIn && (
-            <a className="compact" href="/studio">
-              Sign in
-            </a>
-          )}
-        </nav>
-        <div className="ucNavBtns">
-          <a aria-label="Search" title="Search" href="/search">
-            <Search />
-          </a>
-          <a
-            aria-label={'Saved items, ' + items.length}
-            title="Saved"
-            href="/saved"
-          >
-            <Bookmark fill={items.length ? 'currentColor' : 'none'} />
-          </a>
-          <a aria-label="My orders" title="My orders" href="/orders">
-            <ShoppingBag />
-          </a>
-          {!signedIn && (
-            <a className="navSignIn" href="/studio">
-              Sign in
-            </a>
-          )}
-          <a
-            className="ucButton"
-            href={signedIn ? '/studio' : '/studio?mode=signup'}
-          >
-            {signedIn ? (
-              <>
-                <UserRound /> My account
-              </>
-            ) : (
-              <>
-                Create account <ArrowUpRight />
-              </>
-            )}
-          </a>
-          <button
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            aria-controls="ucMenu"
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <X /> : <Menu />}
+    <>
+      <header id="top" className="ucHeader hub-header">
+        <div className="ucWrap ucBar hub-topbar">
+          <button ref={menu} type="button" className="hub-menu searchicon"
+            aria-label="Open navigation" aria-haspopup="dialog" aria-controls="hub-menu"
+            onClick={() => drawer.current?.showModal()}>
+            <Menu size={23} />
           </button>
+          <Brand />
+          <div className="hub-top-actions">
+            <Link href="/search" className="hub-search" aria-label="Search the hub">
+              <Search size={18} aria-hidden="true" /><span>Search the hub</span>
+            </Link>
+            <Link href={signedIn ? '/account' : '/studio?mode=signup'} className="ucButton hub-account"
+              aria-label={signedIn ? 'My account' : 'Create account'}>
+              <UserRound size={17} aria-hidden="true" /><span>{signedIn ? 'My account' : 'Create account'}</span>
+            </Link>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      <aside className="hub-sidebar" aria-label="Explore the hub">
+        <nav aria-label="Main navigation">{links()}</nav>
+      </aside>
+      <dialog ref={drawer} id="hub-menu" className="hub-drawer" aria-labelledby="hub-drawer-heading"
+        onClose={() => menu.current?.focus()} onClick={(event) => {
+          if (event.target === drawer.current) drawer.current.close()
+        }}>
+        <div className="hub-drawer-content">
+          <div className="hub-drawer-heading">
+            <strong id="hub-drawer-heading">Urbannexcart</strong>
+            <button className="searchicon" type="button" aria-label="Close navigation"
+              onClick={() => drawer.current?.close()} autoFocus><X size={22} /></button>
+          </div>
+          <nav aria-label="Mobile navigation">{links()}</nav>
+        </div>
+      </dialog>
+    </>
   )
 }
 export function Footer() {

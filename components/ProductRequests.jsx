@@ -85,6 +85,20 @@ export default function ProductRequests() {
     }
   }
 
+  async function selectProposal(requestId, proposalId) {
+    setError('')
+    setBusy(true)
+    try {
+      await market({ action: 'select-proposal', id: requestId, proposalId })
+      await refresh()
+      setNotice('Proposal selected. Your request is closed.')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function toggleStatus(requestId, remove = false) {
     setError('')
     setBusy(true)
@@ -238,8 +252,8 @@ export default function ProductRequests() {
                 <p>{req.details}</p>
                 <p className="reqmeta">
                   Posted by @{req.authorName} · Timeline: {req.timeline} ·{' '}
-                  {req.proposals.length} proposal
-                  {req.proposals.length === 1 ? '' : 's'}
+                  {req.proposalCount ?? req.proposals.length} proposal
+                  {(req.proposalCount ?? req.proposals.length) === 1 ? '' : 's'}
                 </p>
 
                 {req.proposals.length > 0 && (
@@ -261,6 +275,11 @@ export default function ProductRequests() {
                           </b>
                         </div>
                         <p>{pr.message}</p>
+                        {pr.selected && <strong>Selected proposal</strong>}
+                        {req.status === 'Open' && user?.name === req.authorName && (
+                          <button type="button" className="btn secondary" disabled={busy}
+                            onClick={() => selectProposal(req.id, pr.id)}>Select proposal</button>
+                        )}
                         {pr.productId && (
                           <Link
                             className="textlink"

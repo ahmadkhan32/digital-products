@@ -1,6 +1,7 @@
 import { validateListing } from '../../../lib/server/listings.mjs'
 import { available, processOnline } from '../../../lib/server/gateways.mjs'
 import {
+  checkPassword,
   checkRegistration,
   emailFor,
   pending,
@@ -154,7 +155,7 @@ function workspace(db, u) {
           (br.proposals || []).some((pr) => pr.sellerId === u.id),
       )
       .map((br) => ({
-        ...formatBuyerRequest(br),
+        ...formatBuyerRequest(br, u.id, elevated),
         mine: br.owner === u.id,
       })),
     reports: elevated
@@ -319,10 +320,10 @@ async function authenticate(input, db) {
 export async function GET(req) {
   try {
     const params = req.nextUrl.searchParams
-    if (params.has('session'))
-      return reply({
-        signedIn: req.cookies.has(cookie) && !!session(req, (await load()).db),
-      })
+    if (params.has('session')) {
+      const u = req.cookies.has(cookie) ? session(req, (await load()).db) : null
+      return reply({ signedIn: Boolean(u), canReview: admin(u) })
+    }
     if (params.has('media')) {
       const mediaId = params.get('media')
       const { db } = await load()
@@ -413,8 +414,11 @@ export async function GET(req) {
     }
     if (params.has('requests')) {
       const { db } = await load()
+      const viewer = session(req, db)
       return reply({
-        items: db.buyerRequests.map((br) => formatBuyerRequest(br)),
+        items: db.buyerRequests.map((br) => {
+          return formatBuyerRequest(br, viewer?.id, admin(viewer))
+        }),
       })
     }
     if (['file', 'receipt', 'download'].some((k) => params.has(k))) {
@@ -674,6 +678,7 @@ export async function POST(req) {
     if (action === 'signup') throttle('signup:' + ip, 10)
     if (action === 'resend-code') throttle('resend:' + ip, 10)
     if (action === 'report') throttle('report:' + ip, 5)
+    if (['forgot-password', 'reset-password'].includes(action)) throttle('recovery:' + ip, 8)
 
     for (let attempt = 0; attempt < 4; attempt++) {
       if (attempt > 0) await pause(300 * attempt)
@@ -709,6 +714,31 @@ export async function POST(req) {
             status: 'Open',
             created: Date.now(),
           })
+          await save()
+          return reply({ ok: true })
+        }
+        if (action === 'forgot-password' || action === 'reset-password') {
+          const email = String(input.email || '').trim().toLowerCase().slice(0, 254)
+          const account = db.users.find((user) => user.email === email && user.emailVerifiedAt && user.digest)
+          if (action === 'forgot-password') {
+            check(transport(), 503, 'Password recovery email is unavailable.')
+            if (account && (!account.resetChallenge || Date.now() - account.resetChallenge.sent >= 60000)) {
+              const send = issueCode(account, Date.now(), 'reset')
+              await save()
+              await send().catch(() => console.error('Recovery email delivery failed'))
+            }
+            return reply({ ok: true })
+          }
+          check(account?.resetChallenge, 422, 'Enter a current recovery code.')
+          checkPassword(input)
+          if (!(await verifyCode(account, input.code, Date.now(), 'reset'))) {
+            await save()
+            return reply({ error: 'Enter a current recovery code.' }, 422)
+          }
+          account.salt = randomBytes(16).toString('hex')
+          account.digest = (await derive(input.password, account.salt)).toString('hex')
+          delete account.session
+          delete account.expires
           await save()
           return reply({ ok: true })
         }
@@ -764,6 +794,7 @@ export async function POST(req) {
           ) {
             u.email = emailFor(input.email, db, u.id)
             delete u.challenge
+            delete u.resetChallenge
           }
           if (!u.accountType && input.accountType === 'buyer') {
             check(
@@ -1035,6 +1066,13 @@ export async function POST(req) {
             productTitle: product?.title || '',
             created: Date.now(),
           })
+        } else if (action === 'select-proposal') {
+          const request = db.buyerRequests.find((item) => item.id === id && item.owner === u.id)
+          check(request && (request.status || 'Open') === 'Open', 403, 'Select an open request you own.')
+          const proposal = (request.proposals || []).find((item) => item.id === input.proposalId)
+          check(proposal, 404, 'Proposal unavailable.')
+          request.selectedProposalId = proposal.id
+          request.status = 'Closed'
         } else if (action === 'close-buyer-request') {
           const br = db.buyerRequests.find((x) => x.id === id)
           check(br && (br.owner === u.id || admin(u)), 403, 'Access denied.')
@@ -1042,6 +1080,7 @@ export async function POST(req) {
             db.buyerRequests = db.buyerRequests.filter((x) => x !== br)
           } else {
             br.status = br.status === 'Closed' ? 'Open' : 'Closed'
+            if (br.status === 'Open') delete br.selectedProposalId
           }
         } else if (action === 'resolve-report') {
           check(admin(u), 403, 'Administrator access required.')
