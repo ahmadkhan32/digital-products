@@ -1,0 +1,375 @@
+.studiobg {
+  background: #f3f7fd;
+}
+.accountLayout {
+  display: grid;
+  max-width: 1120px;
+  margin: auto;
+  grid-template-columns: 0.82fr 1.18fr;
+  gap: clamp(30px, 5vw, 80px);
+  align-items: start;
+}
+.accountLayout aside {
+  margin-top: 34px;
+}
+.accountLayout aside .ucKicker {
+  color: var(--teal);
+}
+.accountLayout aside h2 {
+  font: 800 clamp(38px, 3.9vw, 56px)/1.1 var(--display);
+  letter-spacing: -0.055em;
+  margin-block: 18px;
+}
+.accountLayout aside p {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+}
+.accountLayout aside img {
+  margin-block: 28px 20px;
+  border-radius: 24px;
+  width: 100%;
+  height: auto;
+}
+.accountPanel {
+  min-width: 0;
+  background: #fff;
+  box-shadow: 0 10px 45px #16356b0a;
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid #dce4ef;
+  border-radius: 20px;
+}
+.accountPanel h1 {
+  font: 800 32px/1.2 var(--display);
+  letter-spacing: -0.045em;
+}
+.accountPanel > p {
+  color: var(--muted);
+  margin: 9px 0 24px;
+}
+.accountPanel .textlink {
+  display: inline;
+  padding: 0;
+}
+.identity {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.detailsbody .identity,
+.verifyBox {
+  max-width: 710px;
+  margin: 12px 0 24px;
+}
+.identity label,
+.identity legend,
+.identity summary {
+  font-size: 14px;
+  font-weight: 700;
+  display: block;
+  min-width: 0;
+  padding: 0;
+}
+.identity small {
+  display: block;
+  color: #53657b;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.identity > small {
+  margin-top: -10px;
+}
+.identity input:not([type='radio'], [type='checkbox']),
+.identity textarea,
+.identity select,
+.identity .roleInput {
+  display: block;
+  font:
+    400 15px/1.4 'DM Sans Variable',
+    sans-serif;
+  min-height: 45px;
+  border: 1px solid #b9c8db;
+  background: white;
+  border-radius: 9px;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 11px 12px;
+  color: var(--ink);
+}
+.identity input:disabled {
+  background: #eef3fa;
+  color: var(--muted);
+}
+.identity input::placeholder,
+.identity textarea::placeholder {
+  color: #65758a;
+}
+.identity fieldset {
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.idPair,
+.accountOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.accountOptions {
+  grid-template-columns: repeat(auto-fit, minmax(27%, 1fr));
+  gap: 9px;
+  margin-top: 7px;
+}
+.accountOptions label {
+  position: relative;
+}
+.accountOptions label span {
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  text-align: center;
+  line-height: 1.35;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 4px;
+  border-radius: 10px;
+  border: 1px solid #c8d5e5;
+  height: 100%;
+  color: #465775;
+}
+.accountOptions input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.accountOptions input:checked + span {
+  box-shadow: inset 0 0 0 1px var(--teal);
+  border-color: var(--teal);
+  color: #0257cb;
+  background: #edf5ff;
+}
+.accountOptions input:focus-visible + span,
+.identity .roleInput:focus-within {
+  outline: 3px solid #5c9dec;
+  outline-offset: 2px;
+}
+.identity .accept {
+  display: flex;
+  font-weight: 500;
+  gap: 9px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.accept input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 2px 0;
+  accent-color: var(--teal);
+}
+.accept a {
+  color: var(--teal);
+  text-decoration: underline;
+}
+.identity .optionalFields {
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.identity .optionalFields summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #075fc7;
+  cursor: pointer;
+  padding: 2px;
+  background: none;
+}
+.optionalFields[open] summary svg {
+  transform: rotate(180deg);
+}
+.optionalFields > *:not(summary) {
+  margin: 14px 0 4px;
+}
+.secret,
+.rolePicker {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.identity .secret input:not([type='radio'], [type='checkbox']) {
+  padding-right: 41px;
+}
+.secret button,
+.roleInput > button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 0;
+  top: 0;
+  width: 42px;
+  height: 100%;
+  color: var(--muted);
+}
+.identity .roleInput {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 9px;
+  padding: 0 38px 0 12px;
+  color: #536580;
+}
+.identity .roleInput input:not([type='radio'], [type='checkbox']) {
+  border: 0;
+  padding: 8px 0;
+  margin: 0;
+  outline: none;
+  min-height: 43px;
+}
+.identity .roleInput svg {
+  flex-shrink: 0;
+}
+.rolePicker label small {
+  display: inline;
+  font-size: 14px;
+}
+.rolePicker > small {
+  margin-top: 7px;
+}
+.roleOptions {
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px #182e560f;
+  border: 1px solid #bdcce1;
+  margin-top: 8px;
+  padding: 4px;
+}
+.roleOptions [role='option'] {
+  cursor: pointer;
+  padding: 10px 11px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.roleOptions [data-focus='true'],
+.roleOptions [role='option']:hover {
+  background: #edf5ff;
+}
+.roleOptions [role='option'] span {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1px solid #97abc4;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+}
+.roleOptions [aria-selected='true'] span {
+  color: white;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.roleOptions p {
+  padding: 14px;
+}
+.roleTags {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.roleTags button,
+.verified,
+.verifyBox h3 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.roleTags button {
+  background: #e6f1ff;
+  color: #00499e;
+  font-size: 13px;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-weight: 650;
+  text-align: left;
+}
+.roleTags button svg {
+  flex-shrink: 0;
+}
+.identity [role='alert'],
+.accountPanel [role='alert'] {
+  color: #982440;
+}
+.identity .mailWarning,
+.verifyBox {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fff6de;
+  color: #744407;
+  font-size: 14px;
+}
+.verified {
+  color: #08754c !important;
+  font-weight: 700;
+}
+@media (max-width: 880px) {
+  .accountLayout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 630px;
+  }
+  .accountLayout aside {
+    order: 2;
+    margin: 0 auto;
+  }
+  .accountLayout aside :is(p, h2, img, .ucKicker) {
+    display: none;
+  }
+  .studio {
+    padding-block: 28px 46px;
+  }
+}
+@media (max-width: 550px) {
+  .accountPanel {
+    padding: 20px 16px;
+  }
+  .idPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .identity input:not([type='checkbox'], [type='radio']),
+  .identity select,
+  .identity textarea {
+    font-size: 16px;
+  }
+  .accountOptions label span {
+    font-size: 12px;
+  }
+  .accountPanel h1 {
+    font-size: 27px;
+  }
+  .accountOptions {
+    gap: 6px;
+  }
+  .studio .listbox .detailsbody {
+    padding: 18px 13px;
+  }
+  .accountPanel > p {
+    font-size: 14px;
+  }
+  .identity > .ucButton {
+    width: 100%;
+  }
+}

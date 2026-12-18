@@ -145,6 +145,7 @@ export async function market(payload, query = '') {
     .json()
     .catch(() => ({ error: 'Please retry in a moment.' }))
   if (!r.ok || result.error) throw Error(result.error || 'Please try again.')
+  if (r.headers.get('X-Verification-Delivery')==='failed') result.mailFailed=true
   return result
 }
 

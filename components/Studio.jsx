@@ -1,4 +1,5 @@
 'use client'
+import { AccountForm, Identity, Verification } from './AccountForm'
 import Link from 'next/link'
 import { useEffect, useState, useRef } from 'react'
 import {
@@ -57,7 +58,8 @@ const sample = [
     techStack: 'n8n v1+, JSON',
     problemSolved:
       'Sorts incoming client leads and flags missing dates before a human reply.',
-    installNotes: 'Import JSON into n8n and test with the included mock payloads.',
+    installNotes:
+      'Import JSON into n8n and test with the included mock payloads.',
     status: 'Approved',
     description:
       'A guided workflow that sorts new client enquiries and prepares a review list.',
@@ -94,7 +96,6 @@ const sample = [
 ]
 
 function Auth({ config, run, busy, review }) {
-  const [signup, toggle] = useState(false)
   const google = useRef(null)
   const handler = useRef(run)
   useEffect(() => {
@@ -128,98 +129,13 @@ function Auth({ config, run, busy, review }) {
   }, [config.google])
 
   return (
-    <div className="authgrid">
-      <div className="studiointro">
-        <span className="eyebrow">
-          <Store size={15} />
-          {review ? 'ADMIN ACCESS' : 'SELLER STUDIO'}
-        </span>
-        <h1>{review ? 'Review submissions.' : 'Share what you build.'}</h1>
-        <p>
-          {review
-            ? 'Inspect original cover photos, UI screenshots, deliverable files and user reports before publishing.'
-            : 'Upload templates, software, prompts and automations with original cover photos and UI screenshots.'}
-        </p>
-        <a
-          className="textlink"
-          href={(review ? '/admin' : '/studio') + '?demo=1'}
-        >
-          Explore the {review ? 'admin' : 'seller'} demo{' '}
-          <ArrowRight size={17} />
-        </a>
-        <img src="/art/onboarding.webp" alt="" width="764" height="508" />
-      </div>
-      <form
-        className="marketform authpanel"
-        onSubmit={(e) => {
-          e.preventDefault()
-          run({
-            action: signup ? 'signup' : 'login',
-            ...Object.fromEntries(new FormData(e.target)),
-          })
-        }}
-      >
-        <h2>{signup ? 'Create an account' : 'Sign in'}</h2>
-        {!review && (
-          <p>
-            {signup ? 'Already registered? ' : 'New here? '}
-            <button
-              type="button"
-              className="textlink"
-              onClick={() => toggle(!signup)}
-            >
-              {signup ? 'Sign in' : 'Create account'}
-            </button>
-          </p>
-        )}
-        {config.google ? (
-          <div ref={google} />
-        ) : (
-          <small>
-            Google sign-in is awaiting setup. Use a username and password.
-          </small>
-        )}
-        <label>
-          Username
-          <input
-            required
-            autoComplete="username"
-            name="name"
-            maxLength={24}
-            minLength={4}
-            placeholder="studio_name"
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            name="password"
-            required
-            autoComplete={signup ? 'new-password' : 'current-password'}
-            minLength={12}
-            maxLength={128}
-            placeholder="12 or more characters"
-          />
-        </label>
-        {signup && (
-          <small>
-            Keep a secure copy of your login. Password recovery is unavailable
-            during the pilot. Signing in replaces any previous session.
-          </small>
-        )}
-        <button className="btn primary" disabled={busy || !config.ready}>
-          {signup ? 'Create account' : 'Sign in'}
-          <ArrowRight size={17} />
-        </button>
-        {!config.ready && <p>Account storage is temporarily unavailable.</p>}
-        <small>
-          Review how we store your files and session in our{' '}
-          <Link href="/privacy">privacy notice</Link> and{' '}
-          <Link href="/terms">terms</Link>.
-        </small>
-      </form>
-    </div>
+    <AccountForm
+      config={config}
+      run={run}
+      busy={busy}
+      review={review}
+      google={google}
+    />
   )
 }
 
@@ -233,7 +149,9 @@ function ProductForm({ onSend, close, busy, demo }) {
   const [license, setLicense] = useState(licenses[0])
   const [techStack, setTechStack] = useState('')
   const [version, setVersion] = useState('1.0.0')
-  const [supportPeriod, setSupportPeriod] = useState('14 days via Urbannexcart messages')
+  const [supportPeriod, setSupportPeriod] = useState(
+    '14 days via Urbannexcart messages',
+  )
   const [problemSolved, setProblemSolved] = useState('')
   const [installNotes, setInstallNotes] = useState('')
   const [liveDemoUrl, setLiveDemoUrl] = useState('')
@@ -254,11 +172,15 @@ function ProductForm({ onSend, close, busy, demo }) {
         setTitle(saved.title || '')
         setPrice(saved.price || '499')
         if (categories.includes(saved.category)) setCategory(saved.category)
-        setSubcategory(saved.subcategory || subcategories[saved.category]?.[0] || '')
+        setSubcategory(
+          saved.subcategory || subcategories[saved.category]?.[0] || '',
+        )
         setLicense(saved.license || licenses[0])
         setTechStack(saved.techStack || '')
         setVersion(saved.version || '1.0.0')
-        setSupportPeriod(saved.supportPeriod || '14 days via Urbannexcart messages')
+        setSupportPeriod(
+          saved.supportPeriod || '14 days via Urbannexcart messages',
+        )
         setProblemSolved(saved.problemSolved || '')
         setInstallNotes(saved.installNotes || '')
         setLiveDemoUrl(saved.liveDemoUrl || '')
@@ -399,9 +321,24 @@ function ProductForm({ onSend, close, busy, demo }) {
       shots.forEach((x) => URL.revokeObjectURL(x.preview))
       setCoverItem({ file: c, preview: URL.createObjectURL(c) })
       setShots([
-        { id: 's1', file: s1, preview: URL.createObjectURL(s1), caption: 'Dashboard UI' },
-        { id: 's2', file: s2, preview: URL.createObjectURL(s2), caption: 'Mobile view' },
-        { id: 's3', file: s3, preview: URL.createObjectURL(s3), caption: 'Settings panel' },
+        {
+          id: 's1',
+          file: s1,
+          preview: URL.createObjectURL(s1),
+          caption: 'Dashboard UI',
+        },
+        {
+          id: 's2',
+          file: s2,
+          preview: URL.createObjectURL(s2),
+          caption: 'Mobile view',
+        },
+        {
+          id: 's3',
+          file: s3,
+          preview: URL.createObjectURL(s3),
+          caption: 'Settings panel',
+        },
       ])
     } finally {
       setImgBusy(false)
@@ -461,11 +398,17 @@ function ProductForm({ onSend, close, busy, demo }) {
   }
 
   const completeness = [
-    ['Product title & summary', title.trim().length >= 4 && problemSolved.trim().length >= 10],
+    [
+      'Product title & summary',
+      title.trim().length >= 4 && problemSolved.trim().length >= 10,
+    ],
     ['Original cover photograph', !!coverItem],
     ['3–5 real UI screenshots', shots.length >= 3],
     ['Detailed description (24+ chars)', description.trim().length >= 24],
-    ['Tech stack & installation notes', !!techStack.trim() && !!installNotes.trim()],
+    [
+      'Tech stack & installation notes',
+      !!techStack.trim() && !!installNotes.trim(),
+    ],
     ['Deliverable archive / file', !!deliverableFile || demo],
     ['Live demo URL', !!liveDemoUrl.trim()],
   ]
@@ -581,7 +524,8 @@ function ProductForm({ onSend, close, busy, demo }) {
           <label>
             Public demo URL *
             <input
-              name="liveDemoUrl" required={!demo}
+              name="liveDemoUrl"
+              required={!demo}
               type="url"
               maxLength={200}
               value={liveDemoUrl}
@@ -666,7 +610,8 @@ function ProductForm({ onSend, close, busy, demo }) {
               ? `Cover ready: ${coverItem.file.name} (${Math.round(coverItem.file.size / 1024)} KB)`
               : 'Choose original cover image (PNG, JPG or WebP)'}
             <small>
-              Required · High-resolution cover photo or product UI hero banner (auto-optimized).
+              Required · High-resolution cover photo or product UI hero banner
+              (auto-optimized).
             </small>
             <input
               type="file"
@@ -680,14 +625,17 @@ function ProductForm({ onSend, close, busy, demo }) {
         <div className="mediauploadblock">
           <div className="mediahead">
             <strong>
-              2. UI &amp; Design Screenshots ({shots.length}/5 · min 3 required) *
+              2. UI &amp; Design Screenshots ({shots.length}/5 · min 3 required)
+              *
             </strong>
           </div>
           <label className="drop">
             <ImageIcon />
-            Add UI &amp; Design screenshots (Desktop, Mobile, Dashboard, Settings)
+            Add UI &amp; Design screenshots (Desktop, Mobile, Dashboard,
+            Settings)
             <small>
-              Upload 3 to 5 real product UI screenshots so visitors can inspect your design before contacting you.
+              Upload 3 to 5 real product UI screenshots so visitors can inspect
+              your design before contacting you.
             </small>
             <input
               type="file"
@@ -729,16 +677,50 @@ function ProductForm({ onSend, close, busy, demo }) {
           )}
         </div>
 
-        {!demo&&<fieldset className="ucPay">
-          <legend>Receive payments directly</legend>
-          <p>Provide a bank account, a Stripe Payment Link or both. Only the review team and customers ordering this product can see payment details. Never enter passwords, secret keys or card numbers.</p>
-          <label>Bank name<input name="bank" maxLength={80}/></label>
-          <label>Account title<input name="holder" maxLength={100}/></label>
-          <label>Account number or IBAN<input name="account" maxLength={42}/></label>
-          <label>Stripe Payment Link for the base price<input type="url" name="gateway" placeholder="https://buy.stripe.com/…"/></label>
-          <label>Optional ZIP + one setup session · total PKR<input name="plus" type="number" min={Number(price)+1} max="500000" placeholder="Bank transfer only"/></label>
-          <p>Set your business WhatsApp number in your profile before submitting for review.</p>
-        </fieldset>}
+        {!demo && (
+          <fieldset className="ucPay">
+            <legend>Receive payments directly</legend>
+            <p>
+              Provide a bank account, a Stripe Payment Link or both. Only the
+              review team and customers ordering this product can see payment
+              details. Never enter passwords, secret keys or card numbers.
+            </p>
+            <label>
+              Bank name
+              <input name="bank" maxLength={80} />
+            </label>
+            <label>
+              Account title
+              <input name="holder" maxLength={100} />
+            </label>
+            <label>
+              Account number or IBAN
+              <input name="account" maxLength={42} />
+            </label>
+            <label>
+              Stripe Payment Link for the base price
+              <input
+                type="url"
+                name="gateway"
+                placeholder="https://buy.stripe.com/…"
+              />
+            </label>
+            <label>
+              Optional ZIP + one setup session · total PKR
+              <input
+                name="plus"
+                type="number"
+                min={Number(price) + 1}
+                max="500000"
+                placeholder="Bank transfer only"
+              />
+            </label>
+            <p>
+              Set your business WhatsApp number in your profile before
+              submitting for review.
+            </p>
+          </fieldset>
+        )}
         <label className="drop">
           <CloudUpload />
           {fileName || '3. Choose private source / deliverable file *'}
@@ -797,7 +779,8 @@ function ProductForm({ onSend, close, busy, demo }) {
         {problemSolved && <p>{problemSolved}</p>}
         <p>
           {techStack ? `Stack: ${techStack} · ` : ''}
-          {license} · {shots.length} UI screenshot{shots.length === 1 ? '' : 's'}
+          {license} · {shots.length} UI screenshot
+          {shots.length === 1 ? '' : 's'}
         </p>
         {shots.length > 0 && (
           <div className="miniStrip">
@@ -823,8 +806,8 @@ function ProductForm({ onSend, close, busy, demo }) {
           </ul>
         </div>
         <p>
-          Only approved listing metadata and your product gallery appear publicly.
-          Source files remain private.
+          Only approved listing metadata and your product gallery appear
+          publicly. Source files remain private.
         </p>
       </div>
     </div>
@@ -871,7 +854,8 @@ export default function Studio({ review = false }) {
                 productTitle: 'Minimal Studio Portfolio',
                 productStatus: 'Pending',
                 reason: 'Copyright verification check',
-                details: 'Demo report row showing how admin verifies screenshots.',
+                details:
+                  'Demo report row showing how admin verifies screenshots.',
                 status: 'Open',
               },
             ]
@@ -886,7 +870,15 @@ export default function Studio({ review = false }) {
       return
     }
     market()
-      .then(setState)
+      .then((value) => {
+        setState(value)
+        if (
+          !review &&
+          value.user &&
+          (!value.user.canSell || location.hash === '#account')
+        )
+          setTab('Account')
+      })
       .catch((e) => setError(e.message))
   }, [review])
 
@@ -946,8 +938,7 @@ export default function Studio({ review = false }) {
           requests = requests.map((r) =>
             r.id === data.id ? { ...r, answer: data.answer } : r,
           )
-        if (data.action === 'profile')
-          user = { ...user, profile: { ...data } }
+        if (data.action === 'profile') user = { ...user, profile: { ...data } }
         if (data.action === 'resolve-report')
           reports = reports.map((r) =>
             r.id === data.id ? { ...r, status: data.status } : r,
@@ -955,7 +946,32 @@ export default function Studio({ review = false }) {
         result = { ...state, user, products, requests, reports }
       } else result = await market(data)
       setState(result)
-      if (upload) {
+      if (
+        ['signup', 'logout', 'login', 'google', 'delete-account'].includes(
+          data.action,
+        )
+      ) {
+        window.dispatchEvent(
+          new CustomEvent('uc-session', { detail: result.user?.name || '' }),
+        )
+        history.replaceState(null, '', review ? '/admin' : '/studio')
+      }
+      if (
+        !review &&
+        (data.action === 'signup' ||
+          (result.user && !result.user.canSell && data.action === 'login'))
+      )
+        setTab('Account')
+      if (result.mailFailed)
+        setError(
+          'Account saved. Email delivery failed. Request a new code in a minute.',
+        )
+      else if (data.action === 'resend-code')
+        setNotice('Check your email for a new verification code.')
+      else if (data.action === 'verify-email')
+        setNotice('Email verified. Your account is ready.')
+      else if (data.action === 'identity') setNotice('Account details saved.')
+      else if (upload) {
         change('Products')
         setNotice(
           demo
@@ -993,7 +1009,7 @@ export default function Studio({ review = false }) {
   const reports = state?.reports || []
 
   const availableTabs = [
-    'Products',
+    ...(demo || review || u?.canSell ? ['Products'] : []),
     'Requests',
     ...(review ? ['Reports'] : []),
     ...(demo ? [] : ['Account']),
@@ -1019,7 +1035,7 @@ export default function Studio({ review = false }) {
         ) : review && !u.admin ? (
           <>
             <h1>Administrator access required</h1>
-            <p>This account has seller access.</p>
+            <p>This account cannot review submissions.</p>
             <Link className="textlink" href="/studio">
               Return to Seller studio
             </Link>
@@ -1035,12 +1051,18 @@ export default function Studio({ review = false }) {
             <div className="studiohead">
               <div>
                 <span className="micro">
-                  {review ? 'MODERATION' : 'CREATOR WORKSPACE'} / @{u.name}
+                  {review ? 'MODERATION' : 'MY WORKSPACE'} / @{u.name}
                 </span>
-                <h1>{review ? 'Admin dashboard' : 'Seller studio'}</h1>
+                <h1>
+                  {review
+                    ? 'Admin dashboard'
+                    : u.canSell || demo
+                      ? 'Seller studio'
+                      : 'My account'}
+                </h1>
               </div>
               <div className="studioactions">
-                {!review && (
+                {!review && (demo || u.canSell) && (
                   <button className="btn primary" onClick={() => change('New')}>
                     <Plus size={19} />
                     Add product
@@ -1078,41 +1100,43 @@ export default function Studio({ review = false }) {
               />
             ) : (
               <>
-                <div className="stats">
-                  {[
-                    [Package, products.length, 'Total products', 'agent'],
-                    [
-                      ShieldCheck,
-                      products.filter((p) => p.status === 'Pending').length,
-                      'In review',
-                      'automation',
-                    ],
-                    [
-                      CheckCircle2,
-                      products.filter((p) => p.status === 'Approved').length,
-                      'Approved',
-                      'kit',
-                    ],
-                    review
-                      ? [
-                          Flag,
-                          reports.filter((r) => r.status === 'Open').length,
-                          'Open reports',
-                          'cost',
-                        ]
-                      : [Mail, requests.length, 'Requests', 'prompt'],
-                  ].map(([Icon, num, label, color]) => (
-                    <div key={label}>
-                      <span className={'toolicon ' + color}>
-                        <Icon size={22} />
-                      </span>
-                      <div>
-                        <b>{num}</b>
-                        <p>{label}</p>
+                {(demo || review || u.canSell) && (
+                  <div className="stats">
+                    {[
+                      [Package, products.length, 'Total products', 'agent'],
+                      [
+                        ShieldCheck,
+                        products.filter((p) => p.status === 'Pending').length,
+                        'In review',
+                        'automation',
+                      ],
+                      [
+                        CheckCircle2,
+                        products.filter((p) => p.status === 'Approved').length,
+                        'Approved',
+                        'kit',
+                      ],
+                      review
+                        ? [
+                            Flag,
+                            reports.filter((r) => r.status === 'Open').length,
+                            'Open reports',
+                            'cost',
+                          ]
+                        : [Mail, requests.length, 'Requests', 'prompt'],
+                    ].map(([Icon, num, label, color]) => (
+                      <div key={label}>
+                        <span className={'toolicon ' + color}>
+                          <Icon size={22} />
+                        </span>
+                        <div>
+                          <b>{num}</b>
+                          <p>{label}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
                 <div className="tabs">
                   {availableTabs.map((t) => (
                     <button
@@ -1163,8 +1187,9 @@ export default function Studio({ review = false }) {
                                 <h3>{p.title}</h3>
                                 <p>
                                   {p.category}
-                                  {p.subcategory ? ` · ${p.subcategory}` : ''} ·{' '}
-                                  {p.ext?.toUpperCase()} ·{' '}
+                                  {p.subcategory
+                                    ? ` · ${p.subcategory}`
+                                    : ''} · {p.ext?.toUpperCase()} ·{' '}
                                   {(p.screenshots || []).length} screenshots
                                 </p>
                               </div>
@@ -1188,7 +1213,9 @@ export default function Studio({ review = false }) {
                               <div className="metachips">
                                 {p.license && <span>{p.license}</span>}
                                 {p.techStack && <span>{p.techStack}</span>}
-                                {p.installNotes && <span>{p.installNotes}</span>}
+                                {p.installNotes && (
+                                  <span>{p.installNotes}</span>
+                                )}
                                 {p.liveDemoUrl && (
                                   <a
                                     href={p.liveDemoUrl}
@@ -1200,7 +1227,8 @@ export default function Studio({ review = false }) {
                                 )}
                               </div>
                               {(p.coverUrl ||
-                                (p.screenshots && p.screenshots.length > 0)) && (
+                                (p.screenshots &&
+                                  p.screenshots.length > 0)) && (
                                 <div className="reviewgallery">
                                   {p.coverUrl && (
                                     <a
@@ -1230,11 +1258,38 @@ export default function Studio({ review = false }) {
                                   ))}
                                 </div>
                               )}
-                              {p.payments&&<div className="ucBank">
-                                {p.payments.bank&&<><span>Bank transfer</span><strong>{p.payments.bank.bank} · {p.payments.bank.holder} · {p.payments.bank.account}</strong></>}
-                                {p.payments.gateway&&<><span>Checkout</span><a target="_blank" rel="noreferrer" href={p.payments.gateway}>Check Stripe link ↗</a></>}
-                                {p.setupPrice>0&&<><span>With setup</span><strong>PKR {p.setupPrice}</strong></>}
-                              </div>}
+                              {p.payments && (
+                                <div className="ucBank">
+                                  {p.payments.bank && (
+                                    <>
+                                      <span>Bank transfer</span>
+                                      <strong>
+                                        {p.payments.bank.bank} ·{' '}
+                                        {p.payments.bank.holder} ·{' '}
+                                        {p.payments.bank.account}
+                                      </strong>
+                                    </>
+                                  )}
+                                  {p.payments.gateway && (
+                                    <>
+                                      <span>Checkout</span>
+                                      <a
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        href={p.payments.gateway}
+                                      >
+                                        Check Stripe link ↗
+                                      </a>
+                                    </>
+                                  )}
+                                  {p.setupPrice > 0 && (
+                                    <>
+                                      <span>With setup</span>
+                                      <strong>PKR {p.setupPrice}</strong>
+                                    </>
+                                  )}
+                                </div>
+                              )}
                               {p.note && <p>Review note — {p.note}</p>}
                               {!demo && (
                                 <>
@@ -1269,15 +1324,29 @@ export default function Studio({ review = false }) {
                                     run({
                                       action: 'review',
                                       id: p.id,
-                                      verifiedNumber:e.target.elements.verifiedNumber?.checked?p.reviewNumber:'',
+                                      verifiedNumber: e.target.elements
+                                        .verifiedNumber?.checked
+                                        ? p.reviewNumber
+                                        : '',
                                       note: e.target.elements.note.value,
                                       status: e.nativeEvent.submitter.value,
                                     })
                                   }}
                                 >
                                   <label>
-                                    {p.reviewNumber&&<span><input name="verifiedNumber" type="checkbox" style={{width:'auto'}}/> I verified seller control of WhatsApp +{p.reviewNumber} for publication.</span>}
-                                    Verify payment destination, price and demo before approval. Review note to seller
+                                    {p.reviewNumber && (
+                                      <span>
+                                        <input
+                                          name="verifiedNumber"
+                                          type="checkbox"
+                                          style={{ width: 'auto' }}
+                                        />{' '}
+                                        I verified seller control of WhatsApp +
+                                        {p.reviewNumber} for publication.
+                                      </span>
+                                    )}
+                                    Verify payment destination, price and demo
+                                    before approval. Review note to seller
                                     <input
                                       name="note"
                                       minLength="3"
@@ -1328,10 +1397,12 @@ export default function Studio({ review = false }) {
                                           title: fd.get('title'),
                                           price: Number(fd.get('price')),
                                           version: fd.get('version'),
-                                          supportPeriod: fd.get('supportPeriod'),
+                                          supportPeriod:
+                                            fd.get('supportPeriod'),
                                           techStack: fd.get('techStack'),
                                           liveDemoUrl: fd.get('liveDemoUrl'),
-                                          problemSolved: fd.get('problemSolved'),
+                                          problemSolved:
+                                            fd.get('problemSolved'),
                                           installNotes: fd.get('installNotes'),
                                           description: fd.get('description'),
                                         })
@@ -1393,7 +1464,8 @@ export default function Studio({ review = false }) {
                                         <label>
                                           Live demo URL
                                           <input
-                                            name="liveDemoUrl" required={!demo}
+                                            name="liveDemoUrl"
+                                            required={!demo}
                                             type="url"
                                             maxLength={200}
                                             defaultValue={p.liveDemoUrl || ''}
@@ -1604,89 +1676,93 @@ export default function Studio({ review = false }) {
                   {tab === 'Account' && (
                     <div className="detailsbody">
                       <h3>@{u.name}</h3>
+                      <Verification user={u} busy={busy} run={run} />
+                      <Identity
+                        key={u.id + u.accountType + u.email}
+                        user={u}
+                        busy={busy}
+                        run={run}
+                      />
                       <p>Account ID · {u.id}</p>
                       <p>
                         Sign-in sessions last up to 12 hours. Each login
                         replaces the previous session.
                       </p>
-                      <Link
-                        className="textlink"
-                        href={'/sellers/' + encodeURIComponent(u.name)}
-                      >
-                        View your public seller storefront →
-                      </Link>
-                      <form
-                        className="marketform"
-                        onSubmit={(e) => {
-                          e.preventDefault()
-                          run({
-                            action: 'profile',
-                            ...Object.fromEntries(new FormData(e.target)),
-                          })
-                        }}
-                      >
-                        <h3>Public seller profile</h3>
-                        <label>Business WhatsApp (optional)
-                          <input name="whatsapp" inputMode="numeric" pattern="[1-9][0-9]{7,14}" defaultValue={u.profile?.whatsapp||''} placeholder="Country code and digits only"/>
-                        </label>
-                        <label><input type="checkbox" name="whatsappOptIn" value="yes" style={{width:'auto'}} defaultChecked={u.profile?.whatsappOptIn===true||u.profile?.whatsappOptIn==='yes'}/> Share my number on approved listings after verification.</label>
-                        <small>Uncheck and save to remove public contact. Verification is tied to the exact number.</small>
-                        <div className="pair">
-                          <label>
-                            Headline
-                            <input
-                              name="headline"
-                              required
-                              minLength={2}
-                              maxLength={80}
-                              defaultValue={u.profile?.headline || ''}
-                              placeholder="Next.js & n8n Automation Creator"
-                            />
-                          </label>
-                          <label>
-                            Skills &amp; stack
-                            <input
-                              name="skills"
-                              maxLength={140}
-                              defaultValue={u.profile?.skills || ''}
-                              placeholder="React, PHP Laravel, n8n, UI Design"
-                            />
-                          </label>
-                        </div>
-                        <div className="pair">
-                          <label>
-                            Portfolio URL (optional)
-                            <input
-                              name="portfolioUrl"
-                              type="url"
-                              maxLength={200}
-                              defaultValue={u.profile?.portfolioUrl || ''}
-                              placeholder="https://portfolio.example.com"
-                            />
-                          </label>
-                          <label>
-                            Direct contact preference (optional)
-                            <input
-                              name="contactNote"
-                              maxLength={160}
-                              defaultValue={u.profile?.contactNote || ''}
-                              placeholder="Urbannexcart Messages or WhatsApp +92..."
-                            />
-                          </label>
-                        </div>
-                        <label>
-                          Bio
-                          <textarea
-                            name="bio"
-                            maxLength={400}
-                            defaultValue={u.profile?.bio || ''}
-                            placeholder="Share what kinds of digital products and custom services you deliver."
-                          />
-                        </label>
-                        <button className="btn primary" disabled={busy}>
-                          Save public profile
-                        </button>
-                      </form>
+                      {u.canSell && (
+                        <>
+                          <Link
+                            className="textlink"
+                            href={'/sellers/' + encodeURIComponent(u.name)}
+                          >
+                            View your public seller storefront →
+                          </Link>
+                          <form
+                            className="marketform"
+                            onSubmit={(e) => {
+                              e.preventDefault()
+                              run({
+                                action: 'profile',
+                                ...Object.fromEntries(new FormData(e.target)),
+                              })
+                            }}
+                          >
+                            <h3>Public seller profile</h3>
+                            <label>
+                              Business WhatsApp (optional)
+                              <input
+                                name="whatsapp"
+                                inputMode="numeric"
+                                pattern="[1-9][0-9]{7,14}"
+                                defaultValue={u.profile?.whatsapp || ''}
+                                placeholder="Country code and digits only"
+                              />
+                            </label>
+                            <label>
+                              <input
+                                type="checkbox"
+                                name="whatsappOptIn"
+                                value="yes"
+                                style={{ width: 'auto' }}
+                                defaultChecked={
+                                  u.profile?.whatsappOptIn === true ||
+                                  u.profile?.whatsappOptIn === 'yes'
+                                }
+                              />{' '}
+                              Share my number on approved listings after
+                              verification.
+                            </label>
+                            <small>
+                              Uncheck and save to remove public contact.
+                              Verification is tied to the exact number.
+                            </small>
+                            <div className="pair">
+                              <label>
+                                Headline
+                                <input
+                                  name="headline"
+                                  required
+                                  minLength={2}
+                                  maxLength={80}
+                                  defaultValue={u.profile?.headline || ''}
+                                  placeholder="Next.js & n8n Automation Creator"
+                                />
+                              </label>
+                              <label>
+                                Direct contact preference (optional)
+                                <input
+                                  name="contactNote"
+                                  maxLength={160}
+                                  defaultValue={u.profile?.contactNote || ''}
+                                  placeholder="Urbannexcart Messages or WhatsApp +92..."
+                                />
+                              </label>
+                            </div>
+                            <button className="btn primary" disabled={busy}>
+                              Save public profile
+                            </button>
+                          </form>
+                        </>
+                      )}
                       {u.admin ? (
                         <Link
                           className="textlink"

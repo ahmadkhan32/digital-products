@@ -1,11 +1,64 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
-
+import { readFile, unlink } from 'node:fs/promises'
 
 const base = process.argv[2] || 'http://127.0.0.1:3000'
 const endpoint = base + '/api/market'
 const name = 'test_' + randomBytes(6).toString('hex')
-const password = randomBytes(18).toString('hex')
+const password = randomBytes(18).toString('hex') + 'A!z1'
+assert.equal(
+  new URL(base).hostname,
+  '127.0.0.1',
+  'Only use a disposable local store',
+)
+async function register(call, username, type) {
+  const fields = {
+    name: username,
+    action: 'signup',
+    displayName: 'QA name',
+    accountType: type,
+    email: username + '@example.test',
+    password,
+    confirmPassword: password,
+    accepted: true,
+    professionalRoleIds: type === 'buyer' ? [] : [6, 20, 23],
+  }
+  const { user } = await call(fields)
+  assert(!user.emailVerifiedAt && !user.canSell)
+  await call(form(), 403)
+  await call(
+    { ...fields, email: fields.email.toUpperCase(), name: username + 'x' },
+    409,
+  )
+  const path = '.waris-dev/mail/' + user.id
+  const code = await readFile(path, 'utf8')
+  await unlink(path)
+  await call({ action: 'verify-email', code: '00000000' }, 422)
+  const res = await call({ action: 'verify-email', code })
+  await call({ action: 'verify-email', code }, 422)
+  assert.ok(res.user.emailVerifiedAt)
+  if (type === 'buyer') {
+    await call(form(), 403)
+    await call({ action: 'propose' }, 403)
+    await call({ action: 'profile' }, 403)
+    await call({ action: 'review' }, 403)
+  } else {
+    assert.equal(res.user.canSell, true)
+    assert.deepEqual(res.user.professionalRoleIds, [6, 20, 23])
+    const changed = await call({
+      ...fields,
+      action: 'identity',
+      professionalRoleIds: [6, 35],
+      otherRole: 'Cloud Architect',
+    })
+    assert.deepEqual(changed.user.professionalRoleIds, [6, 35])
+    await call({ ...fields, action: 'identity', admin: true }, 403)
+    const pub = await call(null, 200, '?seller=' + username)
+    assert.deepEqual(pub.seller.roles, ['React Developer', 'Cloud Architect'])
+    assert(!JSON.stringify(pub).includes(user.email))
+  }
+  return res.user
+}
 
 const client = (initial = '') => {
   let cookie = initial
@@ -33,7 +86,10 @@ const client = (initial = '') => {
       )
     if (r.headers.has('set-cookie'))
       cookie = r.headers.get('set-cookie').split(';')[0]
-    if ((query.startsWith('?file=') || query.startsWith('?media=')) && status === 200)
+    if (
+      (query.startsWith('?file=') || query.startsWith('?media=')) &&
+      status === 200
+    )
       return Buffer.from(await r.arrayBuffer())
     return await r.json()
   }
@@ -43,7 +99,10 @@ const a = client()
 const b = client()
 const anon = client()
 
-const data = Buffer.from('UEsDBBQAAAAAAHMXkl0i7NMcCQAAAAkAAAALAAAAZXhhbXBsZS50eHRUZXN0IG9ubHlQSwECFAMUAAAAAABzF5JdIuzTHAkAAAAJAAAACwAAAAAAAAAAAAAAgAEAAAAAZXhhbXBsZS50eHRQSwUGAAAAAAEAAQA5AAAAMgAAAAAA','base64')
+const data = Buffer.from(
+  'UEsDBBQAAAAAAHMXkl0i7NMcCQAAAAkAAAALAAAAZXhhbXBsZS50eHRUZXN0IG9ubHlQSwECFAMUAAAAAABzF5JdIuzTHAkAAAAJAAAACwAAAAAAAAAAAAAAgAEAAAAAZXhhbXBsZS50eHRQSwUGAAAAAAEAAQA5AAAAMgAAAAAA',
+  'base64',
+)
 const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',
@@ -55,11 +114,14 @@ function form(valid = true, shotsCount = 3) {
     title: 'QA spreadsheet utility',
     category: 'Software',
     subcategory: 'Utilities & Calculators',
-    bank:'Test Bank',holder:'Test Seller',account:'123456789',
+    bank: 'Test Bank',
+    holder: 'Test Seller',
+    account: '123456789',
     price: '499',
     license: 'Commercial (single project)',
     techStack: 'HTML, JavaScript',
-    problemSolved: 'Helps solo freelancers calculate accurate project quotes offline.',
+    problemSolved:
+      'Helps solo freelancers calculate accurate project quotes offline.',
     installNotes: 'Unzip and open quote.html in any modern browser.',
     liveDemoUrl: 'https://digital-products-website-teal.vercel.app',
     description:
@@ -70,7 +132,11 @@ function form(valid = true, shotsCount = 3) {
   f.set('file', new Blob([valid ? data : 'oops']), 'demo.zip')
   f.set('cover', new Blob([png], { type: 'image/png' }), 'cover.png')
   for (let i = 0; i < shotsCount; i++) {
-    f.append('screenshots', new Blob([png], { type: 'image/png' }), `screen${i + 1}.png`)
+    f.append(
+      'screenshots',
+      new Blob([png], { type: 'image/png' }),
+      `screen${i + 1}.png`,
+    )
     f.append('captions', `UI Screen ${i + 1}`)
   }
   return f
@@ -81,7 +147,7 @@ await anon(form(), 401)
 let user, second, id, brId
 
 try {
-  user = (await a({ action: 'signup', name, password })).user
+  user = await register(a, name, 'both')
   assert(!user.admin)
   assert.equal((await a()).user.name, name)
   await a({
@@ -97,6 +163,7 @@ try {
 
   const p = (await a(form(true, 3))).products[0]
   id = p.id
+  await a(form(true, 3), 409)
   assert.equal(p.status, 'Pending')
   assert.equal(p.screenshots.length, 3)
   assert.deepEqual(await a(null, 200, '?file=' + id), data)
@@ -121,11 +188,13 @@ try {
 
   await a({ action: 'logout' })
   assert.equal((await a()).user, null)
-  await a({ action: 'login', name, password })
+  const signed = await a({ action: 'login', name: user.email, password })
+  assert.deepEqual(signed.user.professionalRoleIds, [6, 35])
+  assert.equal(signed.user.otherRole, 'Cloud Architect')
 
   if (base.startsWith('http://127.0.0.1') && process.env.LOCAL_TEST_ADMIN) {
     const admin = client('waris=' + process.env.LOCAL_TEST_ADMIN)
-    second = (await b({ action: 'signup', name: name + 'b', password })).user
+    second = await register(b, name + 'b', 'buyer')
     await b(null, 403, '?file=' + id)
     await admin({
       action: 'review',
@@ -153,7 +222,8 @@ try {
       category: 'Software',
       budget: 5000,
       timeline: '5 days',
-      details: 'Looking for a simple invoice calculator with clean UI screenshots.',
+      details:
+        'Looking for a simple invoice calculator with clean UI screenshots.',
     })
     brId = brState.buyerRequests[0].id
     await a({
@@ -162,9 +232,13 @@ try {
       price: 4500,
       deliveryDays: 3,
       productId: id,
-      message: 'My approved utility matches your requirements and works offline.',
+      message:
+        'My approved utility matches your requirements and works offline.',
     })
-    assert.equal((await anon(null, 200, '?requests=1')).items[0].proposals.length, 1)
+    assert.equal(
+      (await anon(null, 200, '?requests=1')).items[0].proposals.length,
+      1,
+    )
     await b({ action: 'close-buyer-request', id: brId, remove: true })
     brId = null
 
@@ -190,7 +264,10 @@ try {
   }
   console.log('PASS logout and login')
 } finally {
-  if (brId && second) await b({ action: 'close-buyer-request', id: brId, remove: true }).catch(() => {})
+  if (brId && second)
+    await b({ action: 'close-buyer-request', id: brId, remove: true }).catch(
+      () => {},
+    )
   if (second) await b({ action: 'delete-account' })
   if (id) await a({ action: 'withdraw', id })
   if (user) await a({ action: 'delete-account' })

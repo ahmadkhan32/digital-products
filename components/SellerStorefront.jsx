@@ -1,7 +1,13 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, ExternalLink, Images, Store } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ExternalLink,
+  Images,
+  Store,
+} from 'lucide-react'
 import { market } from './Offers'
 import { money } from '../lib/market'
 
@@ -51,14 +57,32 @@ export default function SellerStorefront({ handle }) {
           </span>
           <div>
             <span className="micro">
-              {seller.verified ? 'VERIFIED CREATOR' : 'CREATOR PROFILE'}
+              {seller.verified ? 'APPROVED LISTINGS' : 'CREATOR PROFILE'}
             </span>
-            <h1>@{seller.name}</h1>
+            <h1>{seller.displayName || seller.name}</h1>
+            <span>@{seller.name}</span>
             <p className="lede">{seller.headline}</p>
           </div>
         </div>
         {seller.bio && <p>{seller.bio}</p>}
         <div className="metachips">
+          {seller.roles?.map((role) => (
+            <span key={role}>{role}</span>
+          ))}
+          {['github', 'linkedin'].map(
+            (key) =>
+              seller[key] && (
+                <a
+                  key={key}
+                  href={seller[key]}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                >
+                  {key === 'github' ? 'GitHub' : 'LinkedIn'}{' '}
+                  <ExternalLink size={13} />
+                </a>
+              ),
+          )}
           {seller.skills && <span>Skills: {seller.skills}</span>}
           <span>
             {products.length} approved product{products.length === 1 ? '' : 's'}

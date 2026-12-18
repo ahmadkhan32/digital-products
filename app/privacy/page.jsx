@@ -25,7 +25,7 @@ export default function Privacy() {
         </p>
         <h2>Seller accounts and files</h2>
         <p>
-          Signing up creates a private record with your handle, a salted
+          Signing up creates a private record with your handle, email, optional email type, account type, profile information, terms acceptance time, a salted
           password hash and a random account ID. When Google sign-in is enabled
           we retain the Google account identifier. An essential sign-in cookie
           lasts up to 12 hours. A new login replaces the previous session.
@@ -43,6 +43,9 @@ export default function Privacy() {
           records remain until you or an administrator remove them. A dashboard
           demo keeps edits in page memory until reload.
         </p>
+        <h2>Profiles and email verification</h2>
+        <p>We use your registration address for sign-in and email verification. When delivery is enabled, a mail provider processes the address to send a one-time code. We record successful verification. Your choice of personal or business email stays private and does not establish company ownership.</p>
+        <p>Seller names, usernames, professional roles, skills, bios and portfolio links can appear in public profiles. Country, organization details and years of experience stay in your account. Only enter contact information you intend to share in public fields.</p>
         <h2>Payments and receipts</h2>
         <p>Payment goes to the seller. A signed-in buyer can see the payment details for their chosen method. We share the payer name, contact email, transaction reference and receipt with the relevant seller. Receipt images are private and removed from the review queue after a decision. We retain order records for access and support. Redact unrelated financial information. A verified WhatsApp number appears publicly only if the seller opts in.</p>
         <h2>Saved resources</h2>
