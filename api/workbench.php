@@ -83,7 +83,7 @@ switch ($request['tool']) {
         }
         if (!in_array($category, ['Templates', 'Software', 'Prompt packs', 'AI & automation', 'UI/UX Design'], true) ||
             !is_int($price) || $price < 0 || $price > 500000 || ($input['rights'] ?? false) !== true) {
-            respond(422, ['error' => 'Choose a category, confirm ownership and enter a whole PKR price between 0 and 500,000.']);
+            respond(422, ['error' => 'Choose a category, confirm ownership and enter a whole price between 0 and 500,000.']);
         }
         $subcategory = is_string($input['subcategory'] ?? null) ? trim($input['subcategory']) : '';
         if ($subcategory !== '' && strlen($subcategory) > 60) {

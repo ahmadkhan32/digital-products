@@ -34,6 +34,10 @@ export default function MarketplaceDetail({ id }) {
       .catch((e) => setError(e.message))
   }, [id])
 
+  useEffect(() => {
+    if (product && location.hash === '#purchase')
+      document.getElementById('purchase')?.scrollIntoView()
+  }, [product])
   async function sendInquiry(e) {
     e.preventDefault()
     setInquiryState('Sending…')
@@ -135,7 +139,9 @@ export default function MarketplaceDetail({ id }) {
               )}
             </div>
             <h1>{product.title}</h1>
-            <strong className="mpprice">{money(product.price)}</strong>
+            <strong className="mpprice">
+              {money(product.price, product.currency)}
+            </strong>
             <div className="specgrid">
               <div>
                 <small>Format</small>
@@ -160,7 +166,9 @@ export default function MarketplaceDetail({ id }) {
               </div>
               <div>
                 <small>Support</small>
-                <b>{product.supportPeriod || '14 days via Urbannexcart messages'}</b>
+                <b>
+                  {product.supportPeriod || '14 days via Urbannexcart messages'}
+                </b>
               </div>
               <div>
                 <small>UI gallery</small>
@@ -206,21 +214,50 @@ export default function MarketplaceDetail({ id }) {
             </div>
             <Link
               className="textlink"
-              href={'/sellers/' + encodeURIComponent(product.seller?.name || '')}
+              href={
+                '/sellers/' + encodeURIComponent(product.seller?.name || '')
+              }
             >
               View seller profile &amp; products <ArrowRight size={15} />
             </Link>
+            <div className="ucButtons sellerButtons">
+              {product.whatsapp && (
+                <a
+                  className="ucButton whatsapp"
+                  rel="noreferrer"
+                  target="_blank"
+                  href={
+                    'https://wa.me/' +
+                    product.whatsapp +
+                    '?text=' +
+                    encodeURIComponent(
+                      'Hi, I am interested in ' +
+                        product.title +
+                        ' · ' +
+                        location.href.split('#')[0],
+                    )
+                  }
+                >
+                  WhatsApp seller ↗
+                </a>
+              )}
+              <a className="ucButton soft" href="#contact">
+                Send enquiry
+              </a>
+            </div>
           </div>
 
-          {status==="Approved"&&<Checkout product={product} key={product.id}/>}
-          <div className="sidecard">
-            <span className="micro">DIRECT B2C ENQUIRY</span>
+          {status === 'Approved' && (
+            <Checkout product={product} key={product.id} />
+          )}
+          <div className="sidecard" id="contact">
+            <span className="micro">SELLER CONTACT</span>
             <h3>Contact seller or request customization</h3>
             <p>
-              Ask about setup, custom features or delivery.
-              Urbannexcart does not collect payments or hold escrow.
+              Ask about setup, custom features or delivery. Urbannexcart does
+              not collect payments or hold escrow.
             </p>
-            {product.whatsapp&&<div className="stage-links"><small>WhatsApp opens outside Urbannexcart. Review your draft before sending. Keep receipts and payment details private.</small><a rel="noreferrer" target="_blank" href={'https://wa.me/'+product.whatsapp+'?text='+encodeURIComponent('Hi, can you quote for customizing '+product.title+'?')}>Open WhatsApp draft ↗</a></div>}
+
             {inquiryState === 'Sent' ? (
               <p role="status">
                 Message sent!{' '}
@@ -245,7 +282,7 @@ export default function MarketplaceDetail({ id }) {
                     type="button"
                     onClick={() =>
                       setMessage(
-                        'Hi, can you customize this product with our branding and extra fields? Please share a PKR quote and timeline.',
+                        'Hi, can you customize this product with our branding and extra fields? Please share a quote and timeline.',
                       )
                     }
                   >
@@ -255,11 +292,11 @@ export default function MarketplaceDetail({ id }) {
                     type="button"
                     onClick={() =>
                       setMessage(
-                        'Hi, I would like the optional installation & hosting setup alongside this product license (PKR 1,500 guide estimate). When can we schedule setup?',
+                        'Hi, I would like the optional installation & hosting setup alongside this product license. When can we schedule setup?',
                       )
                     }
                   >
-                    Add setup service (+PKR 1,500)
+                    Ask about setup service
                   </button>
                 </div>
                 <textarea

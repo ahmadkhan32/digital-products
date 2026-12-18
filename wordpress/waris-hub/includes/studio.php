@@ -21,8 +21,8 @@ add_action('template_redirect',function(){
 add_shortcode('waris_studio',function(){
     if(!wdh_active())return '<p>WooCommerce is unavailable.</p>';
     $studio=wdh_page('studio')?:get_permalink();
-    if(!is_user_logged_in())return '<p>Use your WordPress seller account. Ask the store manager for seller access.</p>'.wdh_btn(wp_login_url($studio),'Seller login','fill');
-    if(!current_user_can('waris_sell'))return '<p>Seller access requires approval from the store manager.</p>'.wdh_btn(wdh_page('contact'),'Request access');
+    if(!is_user_logged_in())return uc_account_actions().'<p>Use your WordPress seller account. Ask the store manager for seller access.</p>'.wdh_btn(wp_login_url($studio),'Seller login','fill');
+    if(!current_user_can('waris_sell'))return uc_account_actions().'<p>WordPress seller access requires approval from the store manager.</p>'.wdh_btn(wdh_page('contact'),'Request access');
     $id=absint(wdh_query('edit_listing'));
     $item=$id?wdh_owned($id):null;
     if($id&&!$item)return '<p>Listing unavailable.</p>'.wdh_btn($studio,'Back to your listings');
@@ -139,6 +139,7 @@ add_action('admin_post_wdh_seller',function(){
     }
     $p->set_description($body);$p->set_image_id(array_shift($pics));$p->set_gallery_image_ids(array_values($pics));
     foreach($data as $k=>$v)$p->update_meta_data('_wdh_'.$k,$v);
+    $p->delete_meta_data('_uc_product');
     $p->update_meta_data('_wdh_seller',get_current_user_id());
     $p->update_meta_data('_wdh_approved','no');
     $saved=$p->save();

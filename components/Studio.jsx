@@ -141,7 +141,8 @@ function Auth({ config, run, busy, review }) {
 
 const DRAFT_KEY = 'waris-product-draft-v2'
 
-function ProductForm({ onSend, close, busy, demo }) {
+function ProductForm({ onSend, close, busy, demo, merchants }) {
+  const [currency, chooseCurrency] = useState('USD')
   const [title, setTitle] = useState('')
   const [price, setPrice] = useState('499')
   const [category, setCategory] = useState('Templates')
@@ -171,6 +172,7 @@ function ProductForm({ onSend, close, busy, demo }) {
       if (saved && typeof saved === 'object' && saved.title) {
         setTitle(saved.title || '')
         setPrice(saved.price || '499')
+        chooseCurrency(saved.currency === 'USD' ? 'USD' : 'PKR')
         if (categories.includes(saved.category)) setCategory(saved.category)
         setSubcategory(
           saved.subcategory || subcategories[saved.category]?.[0] || '',
@@ -206,6 +208,7 @@ function ProductForm({ onSend, close, busy, demo }) {
           JSON.stringify({
             title,
             price,
+            currency,
             category,
             subcategory,
             license,
@@ -224,6 +227,7 @@ function ProductForm({ onSend, close, busy, demo }) {
   }, [
     title,
     price,
+    currency,
     category,
     subcategory,
     license,
@@ -243,6 +247,7 @@ function ProductForm({ onSend, close, busy, demo }) {
     } catch {}
     setTitle('')
     setPrice('499')
+    chooseCurrency('USD')
     setCategory('Templates')
     setSubcategory(subcategories.Templates[0])
     setLicense(licenses[0])
@@ -473,7 +478,19 @@ function ProductForm({ onSend, close, busy, demo }) {
         </div>
         <div className="pair">
           <label>
-            Price in PKR
+            Currency
+            <select
+              name="currency"
+              value={currency}
+              onChange={(e) => chooseCurrency(e.target.value)}
+              aria-label="Listing currency"
+            >
+              <option value="USD">USD · US dollar</option>
+              <option value="PKR">PKR · Pakistani rupee</option>
+            </select>
+          </label>
+          <label>
+            Price in {currency}
             <input
               name="price"
               type="number"
@@ -681,9 +698,10 @@ function ProductForm({ onSend, close, busy, demo }) {
           <fieldset className="ucPay">
             <legend>Receive payments directly</legend>
             <p>
-              Provide a bank account, a Stripe Payment Link or both. Only the
-              review team and customers ordering this product can see payment
-              details. Never enter passwords, secret keys or card numbers.
+              Choose one or more methods at the exact listing price. Any payment
+              links go directly to your merchant account. Only the review team
+              and customers ordering this product can see payment details. Never
+              enter passwords, secret keys or card numbers.
             </p>
             <label>
               Bank name
@@ -706,7 +724,7 @@ function ProductForm({ onSend, close, busy, demo }) {
               />
             </label>
             <label>
-              Optional ZIP + one setup session · total PKR
+              Optional ZIP + one setup session · total {currency}
               <input
                 name="plus"
                 type="number"
@@ -715,10 +733,49 @@ function ProductForm({ onSend, close, busy, demo }) {
                 placeholder="Bank transfer only"
               />
             </label>
+            {currency === 'USD' && (
+              <>
+                {merchants?.stripe && (
+                  <label className="ucChoice">
+                    <input type="checkbox" name="stripe" /> Stripe Checkout ·
+                    automatic {merchants.sandbox ? '(test)' : ''}
+                  </label>
+                )}
+                {merchants?.paypal && (
+                  <label className="ucChoice">
+                    <input type="checkbox" name="paypal" /> PayPal Checkout ·
+                    automatic {merchants.sandbox ? '(test)' : ''}
+                  </label>
+                )}
+                <label>
+                  PayPal payment link for this price
+                  <input
+                    type="url"
+                    name="paypalLink"
+                    placeholder="https://www.paypal.com/ncp/payment/…"
+                  />
+                </label>
+              </>
+            )}
             <p>
-              Set your business WhatsApp number in your profile before
-              submitting for review.
+              Payment links and bank transfers require a receipt and your
+              confirmation. Only connected checkout supports automatic
+              verification.
             </p>
+            <label>
+              Product WhatsApp (optional)
+              <input
+                name="productWhatsapp"
+                type="tel"
+                autoComplete="off"
+                placeholder="+1 202 555 0100"
+              />
+            </label>
+            <label className="ucChoice">
+              <input type="checkbox" name="publishContact" /> Publish this
+              number on this product after verification.
+            </label>
+            <p>Leave this blank to use your verified profile number.</p>
           </fieldset>
         )}
         <label className="drop">
@@ -775,7 +832,7 @@ function ProductForm({ onSend, close, busy, demo }) {
           {subcategory && <span className="tag neutral">{subcategory}</span>}
         </div>
         <h3>{title || 'Your product title'}</h3>
-        <strong>{money(price)}</strong>
+        <strong>{money(price, currency)}</strong>
         {problemSolved && <p>{problemSolved}</p>}
         <p>
           {techStack ? `Stack: ${techStack} · ` : ''}
@@ -1093,6 +1150,7 @@ export default function Studio({ review = false }) {
             </div>
             {tab === 'New' ? (
               <ProductForm
+                merchants={u.merchants}
                 demo={demo}
                 busy={busy}
                 onSend={run}
@@ -1193,7 +1251,7 @@ export default function Studio({ review = false }) {
                                   {(p.screenshots || []).length} screenshots
                                 </p>
                               </div>
-                              <strong>{money(p.price)}</strong>
+                              <strong>{money(p.price, p.currency)}</strong>
                               <span
                                 className={
                                   'statuspill ' + p.status.replace(/\s+/g, '')
@@ -1270,6 +1328,30 @@ export default function Studio({ review = false }) {
                                       </strong>
                                     </>
                                   )}
+                                  {p.payments.paypalLink && (
+                                    <>
+                                      <span>PayPal</span>
+                                      <a
+                                        href={p.payments.paypalLink}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                      >
+                                        Check link ↗
+                                      </a>
+                                    </>
+                                  )}
+                                  {p.stripeEnabled && (
+                                    <>
+                                      <span>Automatic</span>
+                                      <strong>Stripe Checkout</strong>
+                                    </>
+                                  )}
+                                  {p.paypalEnabled && (
+                                    <>
+                                      <span>Automatic</span>
+                                      <strong>PayPal Checkout</strong>
+                                    </>
+                                  )}
                                   {p.payments.gateway && (
                                     <>
                                       <span>Checkout</span>
@@ -1285,7 +1367,9 @@ export default function Studio({ review = false }) {
                                   {p.setupPrice > 0 && (
                                     <>
                                       <span>With setup</span>
-                                      <strong>PKR {p.setupPrice}</strong>
+                                      <strong>
+                                        {money(p.setupPrice, p.currency)}
+                                      </strong>
                                     </>
                                   )}
                                 </div>
@@ -1420,7 +1504,7 @@ export default function Studio({ review = false }) {
                                           />
                                         </label>
                                         <label>
-                                          Price (PKR)
+                                          Price ({p.currency})
                                           <input
                                             name="price"
                                             type="number"

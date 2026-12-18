@@ -130,7 +130,7 @@ export default function SellerStorefront({ handle }) {
                   </h3>
                   <p>{p.problemSolved || p.description}</p>
                   <div className="listingmeta">
-                    <strong>{money(p.price)}</strong>
+                    <strong>{money(p.price, p.currency)}</strong>
                     <Link className="btn primary" href={'/marketplace/' + p.id}>
                       View UI &amp; contact <ArrowRight size={15} />
                     </Link>

@@ -5,7 +5,12 @@ function wdh_purchase_box($p,$x){
     ob_start(); ?>
     <section class="wh-buy">
     <?php echo wdh_seller_ui($x); ?>
-    <?php if($x['state']==='sale'):
+    <?php if($p->get_meta('_wdh_seller')): ?>
+        <?php if($direct=uc_market_product($p)): ?>
+          <p>Pay this seller directly. Open the listing to see available Stripe, PayPal or transfer options and verify payment.</p>
+          <?php echo wdh_btn($direct.'#purchase','Buy from seller','fill'); ?>
+        <?php else: ?><p>Seller checkout is awaiting review. Do not transfer money for this listing.</p><?php endif; ?>
+    <?php elseif($x['state']==='sale'):
         $methods=wdh_methods();
         if($methods && wc_get_page_id('checkout')>0): ?>
         <form method="post" class="wh-plans" action="<?php echo esc_url(get_permalink($p->get_id())); ?>">

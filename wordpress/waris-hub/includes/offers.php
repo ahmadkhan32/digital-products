@@ -94,7 +94,11 @@ add_action('add_meta_boxes_product',function($post){
         }
         if($p->get_meta('_wdh_seller'))echo '<p>Seller account #'.absint($p->get_meta('_wdh_seller')).'</p>';
         echo '<p>Clear both public contact fields to use the store contact. Review consent before publication.</p>'.wdh_offer_fields($p,true);
-        if($locked)echo '<p>This sample project or AI credit preview cannot be sold. Create a separate paid edition.</p>';
+        if($p->get_meta('_wdh_seller')){
+            echo '<p>Confirm the same product, seller, price and payment destination in the marketplace. Paste the approved product UUID from its /marketplace/ URL.</p>';
+            echo '<label>Marketplace product UUID<input name="uc_product" value="'.esc_attr($p->get_meta('_uc_product')).'" maxlength="36"></label><label><input type="checkbox" name="wdh_approved" value="yes" '.checked($p->get_meta('_wdh_approved'),'yes',false).'> Approve this marketplace link</label>';
+        }
+        elseif($locked)echo '<p>This sample project or AI credit preview cannot be sold. Create a separate paid edition.</p>';
         else echo '<p>Check files, rights, contact details and pricing. Set Simple, Virtual and Downloadable, attach the protected release and enter a price. Replace any sample claims before publishing.</p><label><input type="checkbox" name="wdh_approved" value="yes" '.checked($p->get_meta('_wdh_approved'),'yes',false).'> Approve for download sales</label>';
     },'product','normal','default');
 });
@@ -116,6 +120,7 @@ add_action('woocommerce_admin_process_product_object',function($p){
         WC_Admin_Meta_Boxes::add_error($d->get_error_message().' Sales paused.');return;
     }
     foreach($d as $k=>$v)$p->update_meta_data('_wdh_'.$k,$v);
+    if($p->get_meta('_wdh_seller'))$p->update_meta_data('_uc_product',strtolower(wdh_text('uc_product')));
     $p->set_sold_individually(true);
     $p->update_meta_data('_wdh_approved',wdh_text('wdh_approved')==='yes'?'yes':'no');
 },20);

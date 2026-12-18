@@ -25,13 +25,13 @@ export default function Home() {
               <i /> Digital marketplace
             </div>
             <h1>
-              Find the tools.
+              Find your tools.
               <br />
-              <span>Build faster.</span>
+              <span>Try them live.</span>
             </h1>
             <p>
-              Try software, templates and AI workflows before you buy directly
-              from independent creators.
+              Explore software, templates and AI workflows. Talk to a creator
+              before buying the project ZIP.
             </p>
             <form className="ucSearch" action="/store" role="search">
               <Search size={21} />

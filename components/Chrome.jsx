@@ -18,9 +18,9 @@ export function Brand() {
       <span>
         <img src="/urbannexcart.webp" alt="" width="1536" height="1024" />
       </span>
-      <b>
-        Urbannex<i>cart</i>
-      </b>
+      <span className="ucWordmark">
+        <img src="/urbannexcart.webp" alt="" width="1536" height="1024" />
+      </span>
     </a>
   )
 }

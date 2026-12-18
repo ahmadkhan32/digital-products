@@ -1,6 +1,6 @@
 # Urbannexcart file structure
 
-229 tracked files grouped by directory. Run node scripts/file-structure.mjs after staging new paths. The app, components, lib, api and public directories serve the Next.js deployment. WordPress and Vite are independent distributions.
+242 tracked files grouped by directory. Run node scripts/file-structure.mjs after staging new paths. The app, components, lib, api and public directories serve the Next.js deployment. WordPress and Vite are independent distributions.
 
 ## ./
 
@@ -30,6 +30,7 @@
 - `market.css`
 - `not-found.jsx`
 - `page.jsx`
+- `release.css`
 - `robots.js`
 - `sitemap.js`
 - `solutions.css`
@@ -172,10 +173,12 @@
 ## db/migrations/
 
 - `001_accounts.sql`
+- `002_market.sql`
 
 ## db/
 
 - `roles.sql`
+- `supabase.sql`
 
 ## docs/
 
@@ -189,6 +192,13 @@
 - `previous-release.md`
 - `registration-audit.md`
 - `requirements.md`
+- `upgrade-gap.md`
+
+## docs/release/
+
+- `Urbannexcart-SRS-4.1.docx`
+- `Urbannexcart-SRS-4.1.pdf`
+- `audit.md`
 
 ## lib/
 
@@ -208,9 +218,12 @@
 ## lib/server/
 
 - `accounts.mjs`
+- `gateways.mjs`
+- `listings.mjs`
 - `market-helpers.js`
 - `purchases.js`
 - `storage.js`
+- `supabase.mjs`
 - `verification.mjs`
 
 ## public/art/
@@ -281,7 +294,9 @@
 
 ## scripts/
 
+- `database.mjs`
 - `file-structure.mjs`
+- `package.py`
 - `seed-roles.mjs`
 
 ## tests/
@@ -289,9 +304,11 @@
 - `accounts.test.mjs`
 - `catalog.test.mjs`
 - `check.mjs`
+- `gateways.test.mjs`
 - `market.mjs`
 - `staging.sh`
 - `store.test.mjs`
+- `supabase.test.mjs`
 - `wordpress-smoke.php`
 
 ## vite-store/
@@ -306,7 +323,6 @@
 
 ## wordpress/
 
-- `Urbannexcart-WordPress-3.0.zip`
 - `WP-Foundation-Waris.zip`
 
 ## wordpress/waris-hub/
@@ -347,12 +363,12 @@
 
 ## wordpress/waris-hub/docs/
 
-- `Urbannexcart-Report.pdf`
 - `supabase.sql`
 
 ## wordpress/waris-hub/includes/
 
 - `checkout.php`
+- `marketplace.php`
 - `offers.php`
 - `payments.php`
 - `product.php`

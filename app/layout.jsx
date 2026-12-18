@@ -7,6 +7,7 @@ import '@fontsource-variable/plus-jakarta-sans'
 import './solutions.css'
 import './urban.css'
 import './account.css'
+import './release.css'
 import { Header, Footer } from '../components/Chrome'
 import { origin } from '../lib/meta'
 export const metadata = {

@@ -1,6 +1,14 @@
-# Urbannexcart 3.0
+# Urbannexcart 4.1
 
 This is a single uploadable WordPress plugin project. It includes the WP Foundation block theme, the official Safepay Checkout for WooCommerce installer, public starter assets and an English report. WordPress and WooCommerce run on your host. The package contains no production database, end-user accounts, payment credentials or paid customer files.
+
+## Marketplace and WordPress
+
+The Node application is the international seller portal. WooCommerce handles store-owned sales. Register, verify and pay third-party sellers through the linked marketplace. The WordPress account page includes direct links. Add [urbannexcart_account] elsewhere if needed.
+
+A WooCommerce manager can mirror a seller listing by entering its marketplace product UUID in the approval panel. Confirm ownership, price, demo, destination and WhatsApp details. A third-party listing cannot take a local store payment, even without a UUID. Editing the seller submission clears approval. Reconcile earlier orders in the system that issued them.
+
+The website directory in the complete delivery contains the Node source. Copy it to a separate development directory. Never configure credentials under a WordPress web root. The database installation SQL is website/db/supabase.sql. The smaller docs/supabase.sql only creates an optional daily report for WooCommerce.
 
 ## Quick start
 
@@ -9,7 +17,7 @@ This is a single uploadable WordPress plugin project. It includes the WP Foundat
 3. Open Urbannexcart. Install the bundled theme if needed, then activate it from Appearance > Themes. The automatic installer never overwrites an installed theme. If host permissions prevent installation, extract package/wp-foundation.zip locally and use Appearance > Themes > Add Theme > Upload Theme. Existing block edits can override templates.
 4. Enter a store support number using international digits only and a support email. Choose pages, optional demos and guides. Select the homepage option only if you want to switch the site's homepage. Verify the generated URLs. Add the Products and Seller Studio pages to your menu if using a different theme. No original Vercel address or GitHub branch is changed.
 5. Under Urbannexcart > Payments, use one or both methods below. Review assigned privacy, terms and refund pages. Exclude cart, checkout, account, Seller Studio, order confirmation, admin-post.php and gateway callbacks from caching. Product pages contain form tokens. Refresh the page cache regularly or exclude those pages too.
-6. Add a real product and test both unpaid and paid delivery before opening sales. Open docs/Urbannexcart-Report.pdf for the walkthrough and verification results.
+6. Add a real product and test both unpaid and paid delivery before opening sales. Open docs/Urbannexcart-SRS-4.1.pdf for the walkthrough and verification results.
 
 ## Bank transfer
 
@@ -26,7 +34,7 @@ In Urbannexcart > Payments install the bundled extension if absent. Activate Saf
 ## Products and sellers
 
 - Give a trusted WordPress user the Urbannexcart Seller role. Sign in at Seller Studio. Provide a public business name, consent and international WhatsApp number, a price, product details, one original cover and three to five original screenshots with descriptions. Each image may be JPG, PNG or WebP up to 2 MB and 16 megapixels. Allow at least 16 MB for the entire POST. Deliver paid files privately to a reviewer.
-- A seller's edits pause sales pending review. Under Products, review rights, files, contact information and licence terms. Set Simple product, Virtual and Downloadable. Add a regular price and attach protected files in WooCommerce. In Urbannexcart release and pricing, approve and publish. For an existing ordinary simple product, tick List this simple downloadable product in Urbannexcart and choose the category first. Set the WooCommerce product category separately when relevant.
+- A seller's edits pause sales pending review. For the store’s own products only, use the following local checkout steps. Under Products, review rights, files, contact information and licence terms. Set Simple product, Virtual and Downloadable. Add a regular price and attach protected files in WooCommerce. In Urbannexcart release and pricing, approve and publish. For an existing ordinary simple product, tick List this simple downloadable product in Urbannexcart and choose the category first. Set the WooCommerce product category separately when relevant.
 - Choose a base name plus up to two optional plans, each with a unique name, full price and terms. Each licence delivers the same file set. Use separate products for different files. Existing cart items stay in the cart. Changing plans replaces the same product. Cart and order amounts use WooCommerce taxes and applicable discounts. Managed checkout accepts only bank transfer or Safepay, and requires a positive PKR total.
 - Seller WhatsApp is a public, buyer-initiated link with the product name and URL. It sends nothing automatically. An unconfigured listing falls back to the store contact. Payment goes to the store, with no automatic seller split or escrow. No recurring billing, AI metering or automatic seller signup is included.
 - All 16 samples are previews. Use a new, privately stored release for paid orders. Old public demo archives may remain available in Git history. Remove obsolete free folders when upgrading manually.
@@ -53,6 +61,6 @@ Official Safepay Checkout for WooCommerce 2.3.1, GPL-2.0-or-later, supplied unmo
 
 The site on Vercel uses the private marketplace database. This plugin runs separately on WordPress and uses WooCommerce accounts, payment methods and orders. It does not copy Vercel accounts or private files. Keep the plugin folder name waris-hub to preserve upgrades. Remove the old free directory if replacing files through FTP. Review existing imported pages manually because setup preserves your edits. Set your WordPress site title to Urbannexcart under Settings > General.
 
-Use protected WooCommerce storage and force downloads or server-assisted delivery. Never put a paid file in the public Media Library, GitHub or the theme directory. Test anonymous access and unpaid access on your own host. Publish only a separate preview URL for each product. The supplied logo appears in the WP Foundation navigation unless you have a custom logo.
+Use protected WooCommerce storage and force downloads or server-assisted delivery. Never put a paid file in the public Media Library, GitHub or the theme directory. Test anonymous access and unpaid access on your own host. Publish only a separate preview URL for each product. The supplied transparent logo appears in the WP Foundation navigation and footer.
 
 The Vercel edition supports a manual AdSense unit on individual blog articles. No ad script is included in WordPress. Keep checkout, product, account and receipt views free of advertising.

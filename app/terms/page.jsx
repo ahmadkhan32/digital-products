@@ -22,13 +22,23 @@ export default function Terms() {
           Urbannexcart operates as a moderated digital product directory,
           workbench and B2C/C2C inquiry platform. Sellers publish product
           metadata, original cover photographs, UI screenshots and private
-          deliverable archives for review. In this release, Urbannexcart
-          does not collect payments, hold funds in escrow, or guarantee private
+          deliverable archives for review. In this release, Urbannexcart does
+          not collect payments, hold funds in escrow, or guarantee private
           arrangements between buyers and sellers. Confirm deliverables,
           licensing terms and payment milestones directly with the seller before
           sending money.
         </p>
-        <h2>Purchases and delivery</h2><p>Pay the individual seller directly by the method shown in your order. A receipt starts manual review. Once the seller confirms settlement, download the ZIP under My orders. Review the licence, support period and refund terms with the seller before paying. Report a dispute to the seller and use the listing report form if needed. Never post a receipt in public.</p>
+        <h2>Purchases and delivery</h2>
+        <p>
+          Pay the individual seller directly by the method shown in your order.
+          For connected Stripe and PayPal checkout, return to My orders to
+          verify payment. For direct payment links and transfers, a receipt
+          starts manual review. Once the seller confirms settlement, download
+          the ZIP under My orders. Review the licence, support period and refund
+          terms with the seller before paying. Report a dispute to the seller
+          and use the listing report form if needed. Never post a receipt in
+          public.
+        </p>
         <h2>Original screenshots &amp; seller responsibilities</h2>
         <p>
           Sellers must hold the legal rights to every template, script, prompt

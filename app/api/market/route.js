@@ -1,3 +1,5 @@
+import { validateListing } from '../../../lib/server/listings.mjs'
+import { available, processOnline } from '../../../lib/server/gateways.mjs'
 import {
   checkRegistration,
   emailFor,
@@ -103,6 +105,7 @@ function workspace(db, u) {
       id: u.id,
       name: u.name,
       admin: elevated,
+      merchants: available(u.id),
       displayName: u.displayName || u.name,
       email: u.email || '',
       emailType: u.emailType || null,
@@ -127,7 +130,8 @@ function workspace(db, u) {
         ...formatProduct(p, db),
         payments: p.payments,
         reviewNumber: elevated
-          ? db.users.find((x) => x.id === p.owner && x.profile?.whatsappOptIn)
+          ? p.payments?.number ||
+            db.users.find((x) => x.id === p.owner && x.profile?.whatsappOptIn)
               ?.profile.whatsapp
           : undefined,
         status: p.status,
@@ -557,23 +561,9 @@ async function submit(form, userId, initialDb, initialSave) {
     demoVideoUrl: form.get('demoVideoUrl') || '',
     rights: form.get('rights') === 'on',
   }
-  const r = await fetch(
-    (local ? 'http://127.0.0.1:8081' : origin) + '/api/workbench.php',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tool: 'validate-product', fields }),
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(12000),
-    },
-  )
-  const result = await r.json()
-  check(r.ok && result.product, 422, result.error || 'Check your listing.')
-
-  checkDuplicate(initialDb, userId, result.product)
+  const result = validateListing(fields)
   const id = randomUUID()
-  const payments = setup(form, result.product)
+  const payments = setup(form, result.product, userId)
   const coverId = randomUUID()
   const shotMeta = screenshots.map((s) => ({
     id: randomUUID(),
@@ -815,6 +805,12 @@ export async function POST(req) {
           if (old) await remove(old).catch(() => {})
           return reply(workspace(db, u))
         }
+        if (['start-payment', 'verify-payment'].includes(action)) {
+          check(!pending(u), 403, 'Verify your email before payment.')
+          const redirect = await processOnline(db, u, input, site)
+          await save()
+          return reply({ ...workspace(db, u), redirect })
+        }
         if (action === 'profile') {
           const whatsapp =
             typeof input.whatsapp === 'string' ? input.whatsapp.trim() : ''
@@ -858,27 +854,15 @@ export async function POST(req) {
             demoVideoUrl: input.demoVideoUrl ?? item.demoVideoUrl ?? '',
             rights: true,
           }
-          const r = await fetch(
-            (local ? 'http://127.0.0.1:8081' : origin) + '/api/workbench.php',
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ tool: 'validate-product', fields }),
-              cache: 'no-store',
-              redirect: 'error',
-              signal: AbortSignal.timeout(12000),
-            },
-          )
-          const validated = await r.json()
-          check(
-            r.ok && validated.product,
-            422,
-            validated.error || 'Check your updated product fields.',
-          )
+          const validated = validateListing(fields)
           validateDemo(validated.product.liveDemoUrl)
           check(
             validated.product.price > 0 &&
-              (!(item.payments?.gateway || item.payments?.plus) ||
+              (!(
+                item.payments?.gateway ||
+                item.payments?.paypalLink ||
+                item.payments?.plus
+              ) ||
                 validated.product.price === item.price),
             422,
             'Create a new listing to change a hosted or multi-plan price.',
@@ -904,9 +888,12 @@ export async function POST(req) {
             'Choose a review decision.',
           )
           const contact = db.users.find((x) => x.id === item.owner)?.profile
+          const number =
+            item.payments?.number ||
+            (contact?.whatsappOptIn ? contact.whatsapp : null)
           item.contactHash =
-            contact?.whatsappOptIn && input.verifiedNumber === contact.whatsapp
-              ? hash(item.owner + ':' + contact.whatsapp)
+            number && input.verifiedNumber === number
+              ? hash(item.owner + ':' + number)
               : ''
           item.status = input.status
           item.note = textField(input.note, 3, 300, 'review note')

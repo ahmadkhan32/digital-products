@@ -27,6 +27,7 @@ add_filter('woocommerce_get_price_html',function($html,$p){
 function wdh_info($p){
     $d=wdh_source($p);$id=$p->get_id();$u=get_permalink($id);
     $demo=$p->get_meta('_wdh_demo');
+    $connected=uc_market_product($p);
     if(!empty($d['demo']))$demo=WDH_URL.'demos/'.$d['demo'];
     if(!empty($d['offer']))$demo='https://digital-products-website-teal.vercel.app/ai-tools?offer='.rawurlencode($d['offer']).'#preview';
     if(!empty($d['tool']) && !empty($d['preview']))$demo='https://digital-products-website-teal.vercel.app/tools/'.rawurlencode($d['tool']);
@@ -37,7 +38,7 @@ function wdh_info($p){
     $cost=$is_live?(float)wc_get_price_to_display($p,['price'=>min(array_map('floatval',array_column(wdh_plans($p),'price')))]):($d['price']??0);
     return wdh_contact($p)+['id'=>$id,'slug'=>$p->get_slug(),'title'=>$p->get_name(),'category'=>$p->get_meta('_wdh_category'),
       'description'=>wp_strip_all_tags($p->get_short_description()),'price'=>$cost,'runs'=>$d['runs']??0,
-      'state'=>$sample?'preview':($is_live?'sale':(isset($d['price']) && !$p->is_purchasable()?'preview':'paused')),
+      'state'=>$connected?'external':($sample?'preview':($is_live?'sale':(isset($d['price']) && !$p->is_purchasable()?'preview':'paused'))),
       'image'=>$pic?:'','url'=>$u,'demo'=>$demo?:'','plans'=>$is_live?array_values(wdh_plans($p)):[],
       'contents'=>$d['contents']??[$p->get_meta('_wdh_details')],'use'=>$d['use']??$p->get_meta('_wdh_requirements'),
       'support'=>$p->get_meta('_wdh_support'),'license'=>$p->get_meta('_wdh_licence'),'sample'=>$d['sample']??'',
@@ -86,7 +87,7 @@ add_shortcode('waris_shop',function($atts){
     foreach($data['items'] as $x){
         $u=esc_url($x['url']);$t=esc_html($x['title']);
         $label=match($x['state']){
-            'preview'=>'Demo only','paused'=>'Sales paused',default=>($x['state']==='preview'?'Sample · ':(count($x['plans'])>1?'From ':'')).'PKR '.number_format_i18n($x['price'],0).($x['runs']?' / '.$x['runs'].' drafts':'')
+            'external'=>'Direct seller checkout','preview'=>'Demo only','paused'=>'Sales paused',default=>($x['state']==='preview'?'Sample · ':(count($x['plans'])>1?'From ':'')).'PKR '.number_format_i18n($x['price'],0).($x['runs']?' / '.$x['runs'].' drafts':'')
         };
         $out.='<article class="wh-card">';
         if($x['image'])$out.='<a tabindex="-1" aria-hidden="true" href="'.$u.'"><img loading="lazy" src="'.esc_url($x['image']).'" alt=""></a>';

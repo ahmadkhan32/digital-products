@@ -171,3 +171,12 @@ body.wh-foundation .wp-block-navigation__responsive-container.is-menu-open{color
 body.wh-foundation .wh-next{background:#0668e8;color:#fff}
 body.wh-foundation .wh-demo,body.wh-foundation .wdh-kicker{color:#005ec9}
 body.wh-foundation .wh-plan:has(input:checked){background:#eaf3ff;border-color:#0668e8}
+body.wh-foundation .wp-site-blocks>header{background:#fff;color:#10223b;--wp--preset--color--text-primary:#10223b}
+body.wh-foundation .wp-site-blocks>header .wp-block-site-title a{color:#10223b}
+body.wh-foundation .wp-site-blocks :is(header,footer) .wp-block-site-logo{display:none}
+body.wh-foundation:not(.wh-has-logo) .wp-site-blocks>header .wp-block-site-title a:before{content:none}
+body.wh-foundation .uc-wp-brand img{height:auto;display:block;width:125px;max-width:100%}
+body.wh-foundation .wp-site-blocks>footer{background:#040e20;color:white;--wp--preset--color--text-primary:white}
+body.wh-foundation .wp-site-blocks>footer a{color:inherit}
+body.wh-foundation .wp-site-blocks>footer .uc-wp-brand img{width:210px}
+.uc-access{margin:20px auto;padding:24px;background:#f1f7ff;border-radius:16px}

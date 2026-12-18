@@ -75,9 +75,7 @@ export function OfferCards({ kind, selected, choose, limit }) {
           <>
             <div className="offerhead">
               <i
-                className={
-                  'toolicon ' + ['prompt', 'kit', 'automation'][i % 3]
-                }
+                className={'toolicon ' + ['prompt', 'kit', 'automation'][i % 3]}
               >
                 <Icon size={24} />
               </i>
@@ -145,7 +143,8 @@ export async function market(payload, query = '') {
     .json()
     .catch(() => ({ error: 'Please retry in a moment.' }))
   if (!r.ok || result.error) throw Error(result.error || 'Please try again.')
-  if (r.headers.get('X-Verification-Delivery')==='failed') result.mailFailed=true
+  if (r.headers.get('X-Verification-Delivery') === 'failed')
+    result.mailFailed = true
   return result
 }
 
@@ -253,11 +252,7 @@ export function Preview({ kind }) {
             {ai ? 'FREE TEMPLATE PREVIEW' : 'REQUEST A QUOTE'}
           </span>
           <h2>{offer.title}</h2>
-          <p>
-            {ai
-              ? 'Try the template with example data.'
-              : offer.detail}
-          </p>
+          <p>{ai ? 'Try the template with example data.' : offer.detail}</p>
           <label>
             {ai ? 'Try a fictional brief' : 'What do you need?'}
             <textarea
@@ -378,6 +373,8 @@ export function Community({ active }) {
     .filter((p) => active === 'All products' || p.category === active)
     .filter((p) => sub === 'All subcategories' || p.subcategory === sub)
     .filter((p) => {
+      if (priceBand === 'usd') return p.currency === 'USD'
+      if (priceBand !== 'all' && p.currency === 'USD') return false
       if (priceBand === 'free') return p.price === 0
       if (priceBand === 'under-2000') return p.price > 0 && p.price <= 2000
       if (priceBand === '2000-5000') return p.price > 2000 && p.price <= 5000
@@ -452,13 +449,13 @@ export function Community({ active }) {
             ))}
           </select>
           <select
-            aria-label="Filter by PKR price"
+            aria-label="Filter by currency or PKR price"
             className="mpselect"
             value={priceBand}
             onChange={(e) => setPriceBand(e.target.value)}
           >
             <option value="all">All prices</option>
-            <option value="free">Free</option>
+            <option value="usd">US dollars</option>
             <option value="under-2000">Under PKR 2,000</option>
             <option value="2000-5000">PKR 2,000 – 5,000</option>
             <option value="5000-plus">PKR 5,000+</option>
@@ -480,7 +477,9 @@ export function Community({ active }) {
               onClick={() => setShowCompare((v) => !v)}
             >
               <Scale size={16} />
-              {showCompare ? 'Hide comparison' : `Compare (${compare.length}/3)`}
+              {showCompare
+                ? 'Hide comparison'
+                : `Compare (${compare.length}/3)`}
             </button>
           )}
         </div>
@@ -503,7 +502,7 @@ export function Community({ active }) {
               <tr>
                 <td>Price</td>
                 {compared.map((p) => (
-                  <td key={p.id}>{money(p.price)}</td>
+                  <td key={p.id}>{money(p.price, p.currency)}</td>
                 ))}
               </tr>
               <tr>
@@ -587,7 +586,7 @@ export function Community({ active }) {
                 </div>
               )}
               <div className="listingmeta">
-                <strong>{money(p.price)}</strong>
+                <strong>{money(p.price, p.currency)}</strong>
                 <Link
                   className="sellerlink"
                   href={'/sellers/' + encodeURIComponent(p.seller?.name || '')}

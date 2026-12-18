@@ -1,0 +1,293 @@
+.ucHeader {
+  background: #fff;
+  color: #091b35;
+  border-bottom: 1px solid #e3eaf4;
+}
+.ucHeader .ucBar {
+  min-height: 82px;
+}
+.ucHeader .ucBar nav,
+.ucHeader .ucBar nav.open {
+  color: #263a54;
+  background: #fff;
+}
+.ucHeader .ucBar nav a:is([aria-current], :hover),
+.ucHeader .ucNavBtns > a:not(.ucButton):hover {
+  color: #005ed9;
+}
+.ucHeader .ucBar nav a[aria-current]:after {
+  background: #0780fa;
+}
+.ucNavBtns .navSignIn {
+  border-color: #c9d6e8;
+}
+.ucHeader .ucBrand {
+  gap: 7px;
+  flex-shrink: 0;
+}
+.ucHeader .ucBrand span {
+  display: block;
+  position: relative;
+  height: auto;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ucHeader .ucBrand span:first-child {
+  width: 56px;
+  aspect-ratio: 1.28;
+}
+.ucHeader .ucBrand span:first-child img {
+  width: 182%;
+  left: -41%;
+  top: -11%;
+  clip-path: none;
+}
+.ucHeader .ucBrand .ucWordmark {
+  width: 174px;
+  aspect-ratio: 8.55;
+}
+.ucHeader .ucWordmark img {
+  position: absolute;
+  clip-path: none;
+  width: 112%;
+  top: -458%;
+  left: -6%;
+  max-width: none;
+  height: auto;
+}
+.ucFooter {
+  background:
+    radial-gradient(ellipse at 14% 44%, #0a2b55, transparent 49%), #030d1c;
+}
+.ucFootGrid {
+  grid-template-columns: 1.62fr repeat(4, 1fr);
+}
+.ucFootGrid > div:first-child img {
+  width: min(235px, 100%);
+  filter: drop-shadow(0 6px 12px #0005);
+}
+.ucHeader .ucButton {
+  box-shadow: 0 3px 10px #0465c425;
+}
+.ucKicker {
+  letter-spacing: 1.8px;
+}
+.ucHero .ucPitch h1 {
+  font-size: clamp(41px, 4.85vw, 73px);
+}
+.ucSearch {
+  border-radius: 14px;
+  box-shadow: 0 12px 36px #0002;
+}
+.storeCardMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.storeCardMain > img {
+  width: 100%;
+  aspect-ratio: 1.67;
+  object-fit: cover;
+}
+.storeCardMain > div:not(.ucArt) {
+  padding: 18px 21px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ucCard .storeActions {
+  padding: 13px 20px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+  background: #f6faff;
+  border-top: 1px solid #e2ebf7;
+  flex: none;
+}
+.ucCard .storeActions a {
+  margin: 0;
+  font-size: 14px;
+}
+.ucButton.whatsapp {
+  background: #04714d;
+  color: white;
+}
+a.ucLink.whatsapp {
+  color: #04714d;
+}
+.sellerButtons {
+  margin-top: 16px;
+  gap: 9px;
+}
+.sellerButtons a {
+  padding: 9px 14px;
+  font-size: 14px;
+}
+.ucPreview {
+  align-items: start;
+  background: linear-gradient(116deg, #f1f8ff, #fafcff);
+  gap: 28px;
+}
+.ucPreview h3 {
+  margin-top: 8px;
+}
+.ucPay .ucLink {
+  background: none;
+  padding: 5px 0;
+  border: none;
+  cursor: pointer;
+}
+.ucPay small {
+  display: block;
+  color: #52657d;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.ucPay .payWays {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.ucPay .payWay {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  min-height: 48px;
+  border-radius: 10px;
+  padding: 10px 11px;
+  border: 1px solid #c2d3e9;
+  background: white;
+  color: #163157;
+  font-weight: 700;
+}
+.ucPay .payWay[aria-pressed='true'] {
+  color: #044eae;
+  background: #ebf5ff;
+  border-color: #006cff;
+  box-shadow: 0 0 0 1px #006cff;
+}
+.payWay span {
+  white-space: nowrap;
+}
+.payWay.stripe svg,
+.payWay.gateway svg {
+  color: #635bff;
+}
+.payWay.paypal svg,
+.payWay.paypalLink svg {
+  color: #003087;
+}
+.ucPay .payWay:hover {
+  border-color: #0077ec;
+}
+.ucPay .ucButton {
+  max-width: 100%;
+  text-align: center;
+}
+#purchase,
+#contact {
+  scroll-margin-top: 14px;
+}
+.accountPanel,
+.sidecard,
+.ucPay {
+  box-shadow: 0 8px 30px #002a5c06;
+}
+@media (max-width: 1180px) {
+  .ucHeader .ucBrand span:first-child {
+    width: 46px;
+  }
+  .ucHeader .ucBrand .ucWordmark {
+    width: 143px;
+  }
+}
+@media (max-width: 1050px) {
+  .ucFootGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ucFootGrid > div:first-child {
+    grid-column: 1/-1;
+  }
+  .ucFootGrid > div:first-child img {
+    width: 180px;
+  }
+  .ucHeader .ucBar {
+    min-height: 72px;
+  }
+}
+@media (max-width: 740px) {
+  .ucHero .ucPitch h1 {
+    font-size: clamp(35px, 9.45vw, 59px);
+  }
+  .ucHeader .ucBar {
+    min-height: 65px;
+  }
+  .ucFootGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ucHeader .ucBrand .ucWordmark {
+    width: clamp(102px, 31vw, 142px);
+  }
+  .ucHeader .ucBrand span:first-child {
+    width: clamp(30px, 9vw, 48px);
+  }
+  .ucHeader .ucBrand {
+    gap: 4px;
+  }
+  .ucPay .payWay {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .ucFootGrid > div:first-child img {
+    width: 190px;
+  }
+}
+@media (max-width: 360px) {
+  .ucHeader .ucNavBtns {
+    gap: 7px;
+  }
+  .ucHeader .ucBrand .ucWordmark {
+    width: 96px;
+  }
+  .ucHeader .ucBar {
+    gap: 5px;
+  }
+  .ucHeader .ucButton {
+    font-size: 12px;
+  }
+}
+
+.sampleOrder {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid #d2e4ff;
+  margin: 10px 0;
+}
+.ucPay .sampleOrder small {
+  margin: 0 0 12px;
+}
+.ucPay:target {
+  outline: 2px solid #056cee;
+  outline-offset: 3px;
+}
+.ucPay .ucBank {
+  font-variant-numeric: tabular-nums;
+}
+.ucButton:focus-visible,
+.ucPay button:focus-visible,
+.ucHeader a:focus-visible {
+  outline: 3px solid #1685fb;
+  outline-offset: 4px;
+}

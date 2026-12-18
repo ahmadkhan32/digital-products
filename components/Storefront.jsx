@@ -49,12 +49,12 @@ function Demo({ p }) {
           <div className="ucButtons">
             {p.demo && (
               <a className="ucButton" href={p.demo} rel="noreferrer">
-                <CirclePlay size={18} /> Try demo
+                <CirclePlay size={18} /> Open live demo
               </a>
             )}
             {p.state === 'sale' && (
               <a className="ucButton" href={p.url}>
-                Buy · {money(p.price)} <ArrowUpRight size={17} />
+                Buy · {money(p.price, p.currency)} <ArrowUpRight size={17} />
               </a>
             )}
             {p.guide && (
@@ -172,8 +172,8 @@ export default function Storefront({ data }) {
         </a>
       </div>
       <p>
-        Try a demo or buy directly from a seller. Your ZIP unlocks after the
-        seller confirms payment.
+        Try a demo or buy directly from a seller. Your ZIP unlocks once the
+        payment is verified.
       </p>
       <div className="ucFilters">
         <label>
@@ -252,38 +252,79 @@ export default function Storefront({ data }) {
       )}
       <div className="ucGrid">
         {hits.map((p, i) => (
-          <a
-            className="ucCard"
-            key={p.id || p.slug}
-            href={p.real ? '/marketplace/' + p.id : '#' + p.slug}
-          >
-            {p.state === 'preview' && coverIcons[p.slug] ? (
-              <Cover slug={p.slug} />
-            ) : (
-              p.image && (
-                <img
-                  src={p.image}
-                  width="480"
-                  height="300"
-                  alt=""
-                  loading={i < 3 ? 'eager' : 'lazy'}
-                />
-              )
-            )}
-            <div>
-              <span className="ucLabel">{p.category}</span>
-              <h3>{p.title}</h3>
-              <p>{p.seller}</p>
-              <span className="ucLink">
-                {p.real || p.state === 'sale'
-                  ? money(p.price)
-                  : p.state === 'paused'
-                    ? 'Sales paused'
-                    : 'View demo'}{' '}
-                <ArrowUpRight size={17} />
-              </span>
+          <article className="ucCard" key={p.id || p.slug}>
+            <a
+              className="storeCardMain"
+              href={p.real ? '/marketplace/' + p.id : '#' + p.slug}
+            >
+              {p.state === 'preview' && coverIcons[p.slug] ? (
+                <Cover slug={p.slug} />
+              ) : (
+                p.image && (
+                  <img
+                    src={p.image}
+                    width="480"
+                    height="300"
+                    alt=""
+                    loading={i < 3 ? 'eager' : 'lazy'}
+                  />
+                )
+              )}
+              <div>
+                <span className="ucLabel">{p.category}</span>
+                <h3>{p.title}</h3>
+                <p>{p.seller}</p>
+                <span className="ucLink">
+                  {p.real || p.state === 'sale'
+                    ? money(p.price, p.currency)
+                    : p.state === 'paused'
+                      ? 'Sales paused'
+                      : 'Project details'}{' '}
+                  <ArrowUpRight size={17} />
+                </span>
+              </div>
+            </a>
+            <div className="storeActions">
+              {(p.liveDemoUrl || p.demo) && (
+                <a
+                  className="ucLink"
+                  href={p.liveDemoUrl || p.demo}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <CirclePlay size={16} />
+                  Live demo
+                </a>
+              )}
+              {p.whatsapp && (
+                <a
+                  className="ucLink whatsapp"
+                  href={
+                    p.real
+                      ? 'https://wa.me/' +
+                        p.whatsapp +
+                        '?text=' +
+                        encodeURIComponent(
+                          'Hello, I am interested in ' + p.title,
+                        )
+                      : p.whatsapp
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WhatsApp ↗
+                </a>
+              )}
+              {p.real && (
+                <a
+                  className="ucLink"
+                  href={'/marketplace/' + p.id + '#purchase'}
+                >
+                  Buy now
+                </a>
+              )}
             </div>
-          </a>
+          </article>
         ))}
       </div>
     </div>
