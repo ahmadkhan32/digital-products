@@ -4,7 +4,7 @@ The written 4.3 brief defines the services and branding release. The attached 4.
 
 | Requirement | Implementation |
 | --- | --- |
-| Main navigation and shared branding | Compact navy header with the footer?s brand color, desktop service disclosure, sidebar and mobile drawer |
+| Main navigation and shared branding | Compact navy header with the footer?s brand color, desktop Marketplace, Services and Tools menus, and a mobile menu beneath the header |
 | Account navigation | Buyer and seller links reflect the session?s server-authorized capabilities. Admin links use the existing operator gate. |
 | Technology services | One shared services catalog feeds the overview, three division pages, PHP brief generator and existing enquiries. The seven existing package identifiers remain valid. |
 | Categories and plans | Existing marketplace categories have one source of truth. Each service division has packages, subcategories and quote links. |

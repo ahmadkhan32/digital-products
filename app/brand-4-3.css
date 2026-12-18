@@ -30,13 +30,13 @@
 .ucHeader .ucWordmark { filter: drop-shadow(0 1px 1px #a3c5ee80); }
 .ucHeader .ucBar .hub-primary { display: none; }
 .ucHeader .hub-top-actions { gap: 8px; }
-.ucHeader .hub-topbar :is(.hub-menu, .hub-collapse, .hub-search) {
+.ucHeader .hub-topbar :is(.hub-menu, .hub-search) {
   color: #c7d9f0;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
 }
-.ucHeader .hub-topbar :is(.hub-menu, .hub-collapse, .hub-search):hover {
+.ucHeader .hub-topbar :is(.hub-menu, .hub-search):hover {
   color: white;
   border-color: #426183;
   background: #10243f;
@@ -140,7 +140,6 @@
 }
 @media (min-width: 1060px) and (max-width: 1160px) {
   .ucHeader .hub-topbar { gap: 7px; }
-  .ucHeader .hub-topbar .hub-search { display: none; }
 }
 @media (max-width: 560px) {
   .ucHeader .hub-topbar { gap: 6px; padding-inline: 9px; }
@@ -148,8 +147,7 @@
   .ucHeader .hub-topbar .hub-menu { width: 34px; min-width: 34px; }
   .ucHeader .hub-topbar .hub-search { width: 34px; }
   .ucHeader .hub-account-menu > summary { padding-inline: 9px; }
-  .ucHeader .hub-account-menu > summary > :is(span, svg:last-child),
-  .ucHeader .hub-account > span { display: none; }
+  .ucHeader .hub-account-menu > summary > :is(span, svg:last-child) { display: none; }
   .ucHeader .hub-dropdown-panel span { display: inline; }
 }
 

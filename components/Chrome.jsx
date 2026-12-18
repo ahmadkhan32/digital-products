@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUp, Bookmark, Bot, Box, Briefcase, ChevronDown, CircleHelp, House, LogOut,
-  Menu, MessagesSquare, Newspaper, PanelLeftClose, PanelLeftOpen, Search,
+  Menu, MessagesSquare, Newspaper, Search,
   ShieldCheck, ShoppingBag, Sparkles, Store, UserRound, Wrench, X,
 } from 'lucide-react'
 import { SocialIcons } from './ContactLinks'
@@ -34,6 +34,9 @@ const blog = ['/blog', 'Tech Blog', Newspaper]
 const requests = ['/requests', 'Requests', MessagesSquare]
 const contact = ['/contact', 'Contact', CircleHelp]
 const primary = [home, marketplace, services, tools, blog, requests, contact]
+const demos = ['/library', 'Demo Library', Box]
+const aiTools = ['/ai-tools', 'AI Tools', Sparkles]
+const agents = ['/agents', 'AI Agents', Bot]
 const orders = ['/orders', 'My Orders', ShoppingBag]
 const saved = ['/saved', 'Saved Items', Bookmark]
 const profile = ['/account', 'Profile', UserRound]
@@ -45,6 +48,11 @@ const serviceMenu = [
   ['/services#service-categories', 'Service Categories'],
   ['/services#service-plans', 'Service Plans'],
 ]
+const navigationMenus = {
+  '/store': [['/store', 'All Products'], demos],
+  '/services': serviceMenu,
+  '/tools': [['/tools', 'All Tools'], aiTools, agents],
+}
 const adminMenu = [
   ['/admin', 'Admin Dashboard', ShieldCheck],
   ['/admin#moderation', 'Moderation'],
@@ -56,13 +64,13 @@ const adminMenu = [
 ]
 
 function accountLinks(session) {
-  if (!session.signedIn) return [['/studio', 'Sign In', UserRound], ['/studio?mode=signup', 'Create Account']]
-  if (session.canReview) return adminMenu
+  if (!session.signedIn) return [['/studio', 'Sign In', UserRound], ['/studio?mode=signup', 'Create Account'], orders, saved]
+  if (session.canReview) return [...adminMenu, orders, saved]
   if (session.seller) return [
     studio,
     ['/studio#listings', 'My Listings'],
     ['/studio#requests', 'Enquiries', MessagesSquare],
-    orders, profile,
+    orders, saved, profile,
   ]
   return [orders, saved, profile]
 }
@@ -104,7 +112,6 @@ export function Header() {
   const path = usePathname()
   const { items } = useSaved()
   const [session, setSession] = useState(visitor)
-  const [collapsed, setCollapsed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
@@ -166,12 +173,12 @@ export function Header() {
     }
   }
 
-  function navLink([href, label, Icon], compact = false) {
+  function navLink([href, label, Icon]) {
     const samePageAnchor = href.startsWith(path + '#')
     const NavLink = samePageAnchor ? 'a' : Link
     return (
       <NavLink href={href} key={href} aria-current={active(href) ? 'page' : undefined}
-        title={compact ? label : undefined} {...(samePageAnchor ? { onClick: closeMenus } : { onNavigate: closeMenus })}>
+        {...(samePageAnchor ? { onClick: closeMenus } : { onNavigate: closeMenus })}>
         {Icon && <Icon size={18} aria-hidden="true" />}
         <span className="hub-nav-label">{label}</span>
         {href === '/saved' && items.length > 0 && <small className="hub-count">{items.length}</small>}
@@ -191,63 +198,41 @@ export function Header() {
   }
 
   const account = accountLinks(session)
-  const sidebar = [
-    ['Explore', [home, marketplace, ['/library', 'Demo Library', Box], requests, services]],
-    ['Resources', [tools, ['/ai-tools', 'AI Tools', Sparkles], ['/agents', 'AI Agents', Bot], blog]],
-    ['Workspace', [saved, ...(session.signedIn ? [profile] : [['/studio', 'Sign In', UserRound]]),
-      ...(session.seller ? [studio] : []), orders, contact, ...(session.canReview ? [adminMenu[0]] : [])]],
+  const mobileGroups = [
+    ['Explore', [home, marketplace, demos, requests, services]],
+    ['Resources', [tools, aiTools, agents, blog, contact]],
   ]
 
   return (
     <>
       <header id="top" ref={header} className="ucHeader hub-header">
         <div className="ucWrap ucBar hub-topbar">
-          <button ref={menu} type="button" className="hub-menu searchicon"
-            aria-label="Open navigation" aria-haspopup="dialog" aria-controls="hub-menu"
-            aria-expanded={menuOpen} onClick={() => {
-              drawer.current?.showModal()
-              setMenuOpen(Boolean(drawer.current?.open))
-            }}><Menu size={22} aria-hidden="true" /></button>
           <Brand />
-          <button type="button" className="hub-collapse searchicon" aria-controls="desktop-navigation"
-            aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            onClick={() => setCollapsed((value) => !value)}>
-            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
-          </button>
           <nav className="hub-primary" aria-label="Main navigation">
-            {primary.map((entry) => entry === services ? (
-              <Disclosure key="/services" label="Services" active={active('/services')}>
-                {serviceMenu.map((link) => navLink(link))}
+            {primary.map(([href, label]) => navigationMenus[href] ? (
+              <Disclosure key={href} label={label}
+                active={active(href) || navigationMenus[href].some(([url]) => active(url))}>
+                {navigationMenus[href].map((link) => navLink(link))}
               </Disclosure>
-            ) : navLink(entry.slice(0, 2)))}
+            ) : navLink([href, label]))}
           </nav>
           <div className="hub-top-actions">
             <Link href="/search" className="hub-search" aria-label="Search the hub" onNavigate={closeMenus}>
               <Search size={19} aria-hidden="true" />
             </Link>
-            {session.signedIn ? (
-              <Disclosure label="Account" account>
-                {account.map((link) => navLink(link))}
-                {logoutButton()}
-              </Disclosure>
-            ) : (
-              <Link href="/studio" className="ucButton hub-account" aria-label="Sign In" onNavigate={closeMenus}>
-                <UserRound size={17} aria-hidden="true" /><span>Sign In</span>
-              </Link>
-            )}
+            <Disclosure label={session.signedIn ? 'Account' : 'Sign In'} account>
+              {account.map((link) => navLink(link))}
+              {logoutButton()}
+            </Disclosure>
+            <button ref={menu} type="button" className="hub-menu searchicon"
+              aria-label="Open navigation" aria-haspopup="dialog" aria-controls="hub-menu"
+              aria-expanded={menuOpen} onClick={() => {
+                drawer.current?.showModal()
+                setMenuOpen(Boolean(drawer.current?.open))
+              }}><Menu size={22} aria-hidden="true" /></button>
           </div>
         </div>
       </header>
-      <aside className="hub-sidebar" aria-label="Explore the hub" data-collapsed={collapsed || undefined}>
-        <nav id="desktop-navigation" aria-label="Sidebar navigation">
-          {sidebar.map(([label, links]) => (
-            <section className="hub-nav-group" key={label} aria-label={label}>
-              <h2>{label}</h2>
-              {links.map((link) => navLink(link, collapsed))}
-            </section>
-          ))}
-        </nav>
-      </aside>
       <dialog ref={drawer} id="hub-menu" className="hub-drawer" aria-labelledby="hub-drawer-heading"
         onClose={() => { setMenuOpen(false); menu.current?.focus() }}
         onClick={(event) => { if (event.target === drawer.current) closeMenus() }}>
@@ -258,7 +243,7 @@ export function Header() {
               onClick={closeMenus}><X size={22} aria-hidden="true" /></button>
           </div>
           <nav aria-label="Mobile navigation">
-            {sidebar.map(([label, links]) => (
+            {mobileGroups.map(([label, links]) => (
               <section className="hub-nav-group" key={label} aria-label={label}>
                 <h2>{label}</h2>
                 {links.map((link) => link === services ? (
@@ -270,8 +255,7 @@ export function Header() {
             ))}
             <section className="hub-nav-group" aria-label="Account">
               <h2>Account</h2>
-              {account.filter(([href]) => !sidebar.some(([, links]) => links.some(([url]) => href === url)))
-                .map((link) => navLink(link))}
+              {account.map((link) => navLink(link))}
               {logoutButton()}
             </section>
           </nav>
