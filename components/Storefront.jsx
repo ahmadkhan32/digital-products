@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import {
   CalendarDays,
   MessagesSquare,
@@ -17,6 +18,7 @@ import { PreviewPayment } from './Purchase'
 import { market } from './Offers'
 import { uniqueProducts } from '../lib/unique-products.mjs'
 import { money } from '../lib/market'
+import { canBuyProduct, filterStoreProducts, storeFilters } from '../lib/store-filters.mjs'
 
 const coverIcons = {
   flow: Workflow,
@@ -111,29 +113,28 @@ function Demo({ p }) {
 }
 export default function Storefront({ data }) {
   const [slug, select] = useState('')
-  const [q, query] = useState('')
-  const [category, set] = useState('')
-  const [role, pickRole] = useState('')
+  const params = useSearchParams()
+  const filters = storeFilters(params)
+  const { q, category, role, type } = filters
+  const [searchText, setSearchText] = useState(q)
+  useEffect(() => setSearchText(q), [q])
   const [sellers, received] = useState([])
   const [failure, fail] = useState(false)
   useEffect(() => {
-    const params = new URLSearchParams(location.search)
-    query((params.get('q') || '').slice(0, 120))
-    set(params.get('category') || '')
     function changed() {
       select(location.hash.slice(1))
       window.scrollTo(0, 0)
     }
-    changed()
+    select(location.hash.slice(1))
     window.addEventListener('hashchange', changed)
     market(null, '?catalog=1')
       .then((r) =>
         received(
           r.items.map((p) => ({
             ...p,
-            roles: p.seller.roles || [],
-            displayName: p.seller.displayName,
-            seller: '@' + p.seller.name,
+            roles: p.seller?.roles || [],
+            displayName: p.seller?.displayName,
+            seller: p.seller?.name ? '@' + p.seller.name : 'Independent creator',
             image: p.coverUrl,
             real: true,
           })),
@@ -146,23 +147,23 @@ export default function Storefront({ data }) {
   if (p) return <Demo p={p} />
   const all = uniqueProducts([...sellers, ...data.items])
   const availableRoles = [...new Set(sellers.flatMap((p) => p.roles))].sort()
-  const hits = all.filter(
-    (p) =>
-      (!category || p.category === category) &&
-      (!role || p.roles?.includes(role)) &&
-      [
-        p.seller,
-        p.displayName,
-        p.title,
-        p.category,
-        p.description,
-        p.techStack,
-        ...(p.roles || []),
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(q.trim().toLowerCase()),
-  )
+  const categories = [...new Set(all.map((product) => product.category))].filter(Boolean).sort()
+  const hits = filterStoreProducts(all, { ...filters, q: searchText })
+  const hasFilters = Boolean(searchText || category || role || type)
+
+  function updateFilter(key, value) {
+    const next = new URLSearchParams(location.search)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    const search = next.toString()
+    window.history.replaceState(null, '', '/store' + (search ? '?' + search : ''))
+  }
+
+  function clearFilters() {
+    setSearchText('')
+    window.history.replaceState(null, '', '/store')
+  }
+
   return (
     <div className="ucWrap ucSection">
       <div className="ucRow">
@@ -181,78 +182,67 @@ export default function Storefront({ data }) {
           <input
             type="search"
             aria-label="Search products"
-            value={q}
-            onChange={(e) => query(e.target.value)}
+            value={searchText}
+            maxLength={120}
+            onChange={(event) => {
+              const value = event.target.value
+              setSearchText(value)
+              updateFilter('q', value)
+            }}
             placeholder="Search products, creators or roles"
           />
         </label>
         <select
           aria-label="Category"
           value={category}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => updateFilter('category', e.target.value)}
         >
           <option value="">All categories</option>
-          {[...new Set(all.map((x) => x.category))].map((c) => (
+          {category && !categories.includes(category) && <option>{category}</option>}
+          {categories.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
-        {!!availableRoles.length && (
+        <select aria-label="Listing type" value={type}
+          onChange={(e) => updateFilter('type', e.target.value)}>
+          <option value="">All listing types</option>
+          <option value="demo">Live demos</option>
+          <option value="sale">Available to buy</option>
+        </select>
+        {(role || availableRoles.length > 0) && (
           <select
             aria-label="Professional role"
             value={role}
-            onChange={(e) => pickRole(e.target.value)}
+            onChange={(e) => updateFilter('role', e.target.value)}
           >
             <option value="">All seller roles</option>
+            {role && !availableRoles.includes(role) && <option>{role}</option>}
             {availableRoles.map((r) => (
               <option key={r}>{r}</option>
             ))}
           </select>
         )}
       </div>
-      {!!hits.length && (
-        <div className="ucResults" aria-live="polite">
-          <strong>
-            {hits.length} {hits.length === 1 ? 'product' : 'products'}
-          </strong>
-          {(q || category || role) && (
-            <button
-              className="textlink"
-              onClick={() => {
-                query('')
-                set('')
-                pickRole('')
-                history.replaceState(null, '', '/store')
-              }}
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
-      )}
+      <div className="ucResults">
+        <strong role="status">{hits.length} {hits.length === 1 ? 'product' : 'products'}</strong>
+        {hasFilters && <button type="button" className="textlink" onClick={clearFilters}>Clear filters</button>}
+      </div>
       {failure && (
         <p role="alert">
           Seller listings could not load. Please reload to try again.
         </p>
       )}
       {!hits.length && (
-        <p>
-          No matches.{' '}
-          <button
-            className="ucButton soft"
-            onClick={() => {
-              query('')
-              set('')
-              pickRole('')
-              history.replaceState(null, '', '/store')
-            }}
-          >
-            Reset filters
-          </button>
-        </p>
+        <div className="ucEmptyStore">
+          <h2>{type === 'sale' ? 'No products available to buy' : 'No matching products'}</h2>
+          <p>{type === 'sale' ? 'Browse live demos or choose another category.' : 'Try a different search or category.'}</p>
+          {type === 'sale' && <button type="button" className="ucButton soft"
+            onClick={() => updateFilter('type', 'demo')}>Browse live demos</button>}
+        </div>
       )}
-      <div className="ucGrid">
+      <div className="ucGrid" id="products">
         {hits.map((p, i) => (
-          <article className="ucCard" key={p.id || p.slug}>
+          <article className="ucCard" key={p.real ? 'seller:' + p.id : 'catalog:' + (p.slug || p.url)}>
             <a
               className="storeCardMain"
               href={p.real ? '/marketplace/' + p.id : '#' + p.slug}
@@ -275,7 +265,7 @@ export default function Storefront({ data }) {
                 <h3>{p.title}</h3>
                 <p>{p.seller}</p>
                 <span className="ucLink">
-                  {p.real || p.state === 'sale'
+                  {canBuyProduct(p)
                     ? money(p.price, p.currency)
                     : p.state === 'paused'
                       ? 'Sales paused'
@@ -315,7 +305,7 @@ export default function Storefront({ data }) {
                   WhatsApp ↗
                 </a>
               )}
-              {p.real && (
+              {p.real && canBuyProduct(p) && (
                 <a
                   className="ucLink"
                   href={'/marketplace/' + p.id + '#purchase'}

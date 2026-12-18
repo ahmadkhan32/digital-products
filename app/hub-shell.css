@@ -54,16 +54,54 @@
 .hub-nav-group a:hover { background: #edf5ff; }
 .hub-nav-group a[aria-current='page'] { color: var(--deep); background: #e0ecff; }
 .hub-nav-group small { margin-left: auto; color: var(--deep); }
-.hub-menu, .hub-drawer { display: none; }
+.hub-menu, .hub-collapse, .hub-drawer { display: none; }
+.hub-nav-group a:focus-visible, .hub-collapse:focus-visible, .hub-menu:focus-visible,
+.hub-search:focus-visible, .hub-drawer button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.hub-sidebar, .hub-drawer[open] { overscroll-behavior: contain; }
+.hub-nav-group a { position: relative; }
+.hub-nav-group a[aria-current='page']::before {
+  position: absolute;
+  inset: 10px auto 10px 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--teal);
+  content: '';
+}
+.hub-count {
+  border-radius: 12px;
+  background: #edf4ff;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
 .skip { z-index: 7; }
 @media (min-width: 1060px) {
+  body:has(.hub-sidebar[data-collapsed]) { --hub-sidebar: 68px; }
+  .hub-collapse { display: inline-flex; color: var(--muted); border-radius: 8px; }
+  .hub-collapse:hover { color: var(--deep); background: var(--wash); }
+  .hub-sidebar[data-collapsed] { padding-inline: 8px; }
+  .hub-sidebar[data-collapsed] a { justify-content: center; }
+  .hub-sidebar[data-collapsed] :is(h2, .hub-nav-label, .hub-count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hub-sidebar[data-collapsed] .hub-nav-group + .hub-nav-group {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
   body > main, body > footer { margin-left: var(--hub-sidebar); }
   body > main { min-width: 0; }
   body > main .ucWrap, body > footer .ucWrap { width: min(92%, 1320px); }
 }
 @media (max-width: 1059px) {
   .hub-sidebar { display: none; }
-  .hub-menu { display: inline-flex; flex: 0 0 auto; }
+  .hub-menu { display: inline-flex; flex: 0 0 auto; min-width: 36px; min-height: 44px; }
   .hub-drawer[open] {
     display: block;
     position: fixed;

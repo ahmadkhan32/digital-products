@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   ArrowUp, Bookmark, Bot, Box, Briefcase, CircleHelp, House, Menu, MessagesSquare,
-  Newspaper, Search, ShieldCheck, ShoppingBag, Sparkles, Store, UserRound, Wrench, X,
+  Newspaper, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, ShoppingBag, Sparkles, Store, UserRound, Wrench, X,
 } from 'lucide-react'
 import { SocialIcons } from './ContactLinks'
 import { useSaved } from './Saves'
@@ -50,40 +50,58 @@ export function Header() {
   const { items } = useSaved()
   const [canReview, setCanReview] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const drawer = useRef(null)
   const menu = useRef(null)
 
   useEffect(() => {
     drawer.current?.close()
-    const controller = new AbortController()
-    fetch('/api/market?session=1', { signal: controller.signal })
-      .then((response) => response.json())
-      .then((data) => {
-        setCanReview(Boolean(data.canReview))
-        setSignedIn(Boolean(data.signedIn))
-      })
-      .catch(() => {})
-    const refresh = (event) => {
-      controller.abort()
-      setSignedIn(Boolean(event.detail))
-      if (!event.detail) setCanReview(false)
-      else fetch('/api/market?session=1', { cache: 'no-store' })
-        .then((response) => response.json())
-        .then((data) => setCanReview(Boolean(data.canReview)))
+  }, [path])
+
+  useEffect(() => {
+    let request
+    function refresh(event) {
+      request?.abort()
+      if (event) {
+        setSignedIn(Boolean(event.detail))
+        setCanReview(false)
+        if (!event.detail) return
+      }
+      request = new AbortController()
+      fetch('/api/market?session=1', { cache: 'no-store', signal: request.signal })
+        .then((response) => response.ok ? response.json() : null)
+        .then((data) => {
+          if (!data) return
+          setCanReview(Boolean(data.canReview))
+          setSignedIn(Boolean(data.signedIn))
+        })
         .catch(() => {})
     }
+    refresh()
     const desktop = window.matchMedia('(min-width: 1060px)')
-    const closeOnDesktop = (event) => { if (event.matches) drawer.current?.close() }
+    const closeOnDesktop = (event) => {
+      if (event.matches) drawer.current?.close()
+    }
     window.addEventListener('uc-session', refresh)
     desktop.addEventListener('change', closeOnDesktop)
     return () => {
+      request?.abort()
       desktop.removeEventListener('change', closeOnDesktop)
-      controller.abort()
       window.removeEventListener('uc-session', refresh)
     }
-  }, [path])
+  }, [])
 
-  function links() {
+  function active(url) {
+    if (url === '/store' && /^\/(marketplace|sellers)\//.test(path)) return true
+    return path === url || path.startsWith(url + '/')
+  }
+
+  function closeDrawer() {
+    drawer.current?.close()
+  }
+
+  function links(compact = false) {
     return groups.map(([label, routes]) => (
       <section key={label} className="hub-nav-group" aria-label={label}>
         <h2>{label}</h2>
@@ -91,18 +109,20 @@ export function Header() {
           <Link
             key={url}
             href={url}
-            aria-current={path === url || path.startsWith(url + '/') ? 'page' : undefined}
-            onClick={() => drawer.current?.close()}
+            aria-current={active(url) ? 'page' : undefined}
+            title={compact ? name : undefined}
+            onNavigate={closeDrawer}
           >
             <Icon size={18} aria-hidden="true" />
-            <span>{name}</span>
-            {url === '/saved' && items.length > 0 && <small>{items.length}</small>}
+            <span className="hub-nav-label">{name}</span>
+            {url === '/saved' && items.length > 0 && <small className="hub-count" aria-label={items.length + ' saved items'}>{items.length}</small>}
           </Link>
         ))}
         {label === 'Workspace' && canReview && (
-          <Link href="/admin" aria-current={path === '/admin' ? 'page' : undefined}
-            onClick={() => drawer.current?.close()}>
-            <ShieldCheck size={18} aria-hidden="true" /> Moderation
+          <Link href="/admin" aria-current={active('/admin') ? 'page' : undefined}
+            title={compact ? 'Moderation' : undefined} onNavigate={closeDrawer}>
+            <ShieldCheck size={18} aria-hidden="true" />
+            <span className="hub-nav-label">Moderation</span>
           </Link>
         )}
       </section>
@@ -115,10 +135,21 @@ export function Header() {
         <div className="ucWrap ucBar hub-topbar">
           <button ref={menu} type="button" className="hub-menu searchicon"
             aria-label="Open navigation" aria-haspopup="dialog" aria-controls="hub-menu"
-            onClick={() => drawer.current?.showModal()}>
+            aria-expanded={menuOpen}
+            onClick={() => {
+              drawer.current?.showModal()
+              setMenuOpen(Boolean(drawer.current?.open))
+            }}>
             <Menu size={23} />
           </button>
           <Brand />
+          <button type="button" className="hub-collapse searchicon"
+            aria-controls="desktop-navigation" aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => setCollapsed((value) => !value)}>
+            {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+          </button>
           <div className="hub-top-actions">
             <Link href="/search" className="hub-search" aria-label="Search the hub">
               <Search size={18} aria-hidden="true" /><span>Search the hub</span>
@@ -130,12 +161,15 @@ export function Header() {
           </div>
         </div>
       </header>
-      <aside className="hub-sidebar" aria-label="Explore the hub">
-        <nav aria-label="Main navigation">{links()}</nav>
+      <aside className="hub-sidebar" aria-label="Explore the hub" data-collapsed={collapsed || undefined}>
+        <nav id="desktop-navigation" aria-label="Main navigation">{links(collapsed)}</nav>
       </aside>
       <dialog ref={drawer} id="hub-menu" className="hub-drawer" aria-labelledby="hub-drawer-heading"
-        onClose={() => menu.current?.focus()} onClick={(event) => {
-          if (event.target === drawer.current) drawer.current.close()
+        onClose={() => {
+          setMenuOpen(false)
+          menu.current?.focus()
+        }} onClick={(event) => {
+          if (event.target === drawer.current) closeDrawer()
         }}>
         <div className="hub-drawer-content">
           <div className="hub-drawer-heading">

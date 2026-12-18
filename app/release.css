@@ -388,3 +388,14 @@ a.ucLink.whatsapp {
   .ucFootGrid > div:not(.ucIdentity) a { min-height: 44px; }
   .ucFootGrid > div:not(.ucIdentity) > b { margin-bottom: 4px; }
 }
+
+.ucEmptyStore {
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--wash);
+}
+.ucEmptyStore h2 { font-size: 22px; }
+.ucEmptyStore p { margin: 6px 0 14px; }
+.ucEmptyStore .ucButton { width: fit-content; }
+#products { scroll-margin-top: calc(var(--hub-bar) + 16px); }

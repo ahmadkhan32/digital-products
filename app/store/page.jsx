@@ -24,5 +24,5 @@ export default async function StorePage() {
       </section>
     )
   }
-  return <Store data={data} embedded />
+  return <Store data={data} />
 }
