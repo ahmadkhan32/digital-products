@@ -25,5 +25,31 @@ add_filter('woocommerce_is_purchasable',static function($can,$p){
 },99,2);
 add_filter('render_block_core/site-title',static function($html){
     if(is_admin() || get_stylesheet()!=='wp-foundation')return $html;
-    return '<div class="wp-block-site-title uc-wp-brand"><a href="'.esc_url(home_url('/')).'" aria-label="Urbannexcart home"><img loading="eager" src="'.esc_url(WDH_URL.'art/urbannexcart.webp').'" alt="Urbannexcart" width="1536" height="1024"></a></div>';
+    $logo=esc_url(WDH_URL.'art/urbannexcart.webp');
+    $image='<img loading="eager" src="'.$logo.'" alt="" width="1536" height="1024">';
+    return '<div class="wp-block-site-title uc-wp-brand"><a class="uc-wp-mark" href="'.esc_url(home_url('/')).'" aria-label="Urbannexcart home">'
+        .'<span class="uc-wp-emblem">'.$image.'</span><span class="uc-wp-name">'.$image.'</span>'
+        .'<small>Smarter tech. <strong>Better tomorrow.</strong></small></a><!--uc-brand-footer--></div>';
 },50);
+
+// Add the contact group only to the bundled theme's footer, never the header.
+add_filter('render_block_core/template-part',static function($html,$block){
+    if(!str_contains($html,'<!--uc-brand-footer-->'))return $html;
+    $extra='';
+    if(($block['attrs']['slug']??'')==='footer'){
+        $extra='<p>Explore digital tools, try live demos, and buy directly from creators.</p><nav aria-label="WhatsApp and social media">';
+        $links=[
+            ['whatsapp','WhatsApp Ireland','IE','https://wa.me/353831290494'],
+            ['whatsapp','WhatsApp Pakistan','PK','https://wa.me/923470838718'],
+            ['instagram','Instagram','','https://www.instagram.com/jtcolections3/'],
+            ['facebook','Facebook','','https://web.facebook.com/?_rdc=1&_rdr#'],
+        ];
+        foreach($links as [$type,$label,$region,$href]){
+            $icon=function_exists('block_core_social_link_get_icon')?block_core_social_link_get_icon($type):'';
+            $extra.='<a href="'.esc_url($href).'" title="'.esc_attr($label).'" aria-label="'.esc_attr($label).'" target="_blank" rel="noopener noreferrer">'
+                .($icon?$icon.esc_html($region):esc_html($label)).'</a>';
+        }
+        $extra.='</nav><a class="uc-wp-contact" href="'.esc_url(uc_web('/contact')).'">Contact support</a>';
+    }
+    return str_replace('<!--uc-brand-footer-->',$extra,$html);
+},50,2);

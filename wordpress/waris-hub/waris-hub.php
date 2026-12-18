@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Urbannexcart
  * Description: Seller listings, licence plans, direct WhatsApp, Safepay setup and private transfer reviews for WooCommerce.
- * Version: 4.1.0
+ * Version: 4.1.1
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -53,7 +53,7 @@ function wdh_active(){
     return class_exists('WooCommerce') && function_exists('wc_get_product');
 }
 add_action('wp_enqueue_scripts',function(){
-    wp_enqueue_style('waris-hub',WDH_URL.'store.css',[],'4.1.0');
+    wp_enqueue_style('waris-hub',WDH_URL.'store.css',[],'4.1.1');
 });
 require WDH_DIR.'includes/setup.php';
 require WDH_DIR.'includes/store.php';
@@ -71,7 +71,7 @@ add_action('plugins_loaded',function(){
 });
 add_action('wp_enqueue_scripts',static function(){
     if(is_singular('product') || (function_exists('is_checkout') && (is_checkout() || is_account_page())))
-        wp_enqueue_script('waris-checkout',WDH_URL.'store.js',[],'4.1.0',true);
+        wp_enqueue_script('waris-checkout',WDH_URL.'store.js',[],'4.1.1',true);
 });
 add_filter('body_class',static function($classes){
     if(get_stylesheet()==='wp-foundation')$classes[]='wh-foundation';

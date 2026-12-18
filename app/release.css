@@ -4,7 +4,7 @@
   border-bottom: 1px solid #e3eaf4;
 }
 .ucHeader .ucBar {
-  min-height: 94px;
+  min-height: 84px;
 }
 .ucHeader .ucBar nav,
 .ucHeader .ucBar nav.open {
@@ -20,52 +20,6 @@
 }
 .ucNavBtns .navSignIn {
   border-color: #c9d6e8;
-}
-.ucHeader .ucBrand {
-  flex: none;
-  flex-direction: column;
-  gap: 2px;
-  padding-block: 7px;
-}
-.ucHeader .ucBrand span {
-  height: auto;
-  border-radius: 0;
-  box-shadow: none;
-}
-/* Two views of the same transparent artwork keep the name legible at nav size. */
-.ucHeader .ucBrand .ucEmblem {
-  width: 72px;
-  aspect-ratio: 852 / 654;
-}
-.ucHeader .ucBrand img {
-  image-rendering: -webkit-optimize-contrast;
-}
-.ucHeader .ucEmblem img {
-  width: 180.28%;
-  left: -41.43%;
-  top: -11%;
-  clip-path: none;
-}
-.ucHeader .ucBrand .ucWordmark {
-  width: 172px;
-  aspect-ratio: 1376 / 162;
-}
-.ucHeader .ucWordmark img {
-  width: 111.63%;
-  top: -446.3%;
-  left: -6.25%;
-  clip-path: none;
-}
-.ucFooter {
-  background:
-    radial-gradient(ellipse at 14% 44%, #0a2b55, transparent 49%), #030d1c;
-}
-.ucFootGrid {
-  grid-template-columns: 1.62fr repeat(4, 1fr);
-}
-.ucFootGrid > div:first-child img {
-  width: min(235px, 100%);
-  filter: drop-shadow(0 6px 12px #0005);
 }
 .ucHeader .ucButton {
   box-shadow: 0 3px 10px #0465c425;
@@ -204,51 +158,13 @@ a.ucLink.whatsapp {
 .ucPay {
   box-shadow: 0 8px 30px #002a5c06;
 }
-@media (max-width: 1050px) {
-  .ucFootGrid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .ucFootGrid > div:first-child {
-    grid-column: 1/-1;
-  }
-  .ucFootGrid > div:first-child img {
-    width: 180px;
-  }
-  .ucHeader .ucBar {
-    min-height: 84px;
-  }
-  .ucHeader .ucBrand .ucEmblem {
-    width: 62px;
-  }
-  .ucHeader .ucBrand .ucWordmark {
-    width: 152px;
-  }
-}
 @media (max-width: 740px) {
   .ucHero .ucPitch h1 {
     font-size: clamp(35px, 9.45vw, 59px);
   }
-  .ucHeader .ucBar {
-    min-height: 76px;
-  }
-  .ucFootGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .ucHeader .ucBrand .ucWordmark {
-    width: clamp(118px, 35vw, 144px);
-  }
-  .ucHeader .ucBrand .ucEmblem {
-    width: 56px;
-  }
-  .ucHeader .ucBrand {
-    padding-block: 6px;
-  }
   .ucPay .payWay {
     padding-inline: 9px;
     font-size: 13px;
-  }
-  .ucFootGrid > div:first-child img {
-    width: 190px;
   }
 }
 @media (max-width: 360px) {
@@ -287,93 +203,188 @@ a.ucLink.whatsapp {
   outline-offset: 4px;
 }
 
-.ucSocial {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  --icon: #0864cc;
+/* The header and footer share two views of the same transparent artwork.
+   Typesetting the tagline separately keeps it readable on smaller screens. */
+.ucHeader .ucBrand, .ucIdentity .ucBrand {
+  --emblem-width: 55px;
+  --name-width: 146px;
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  padding-block: 6px;
+  letter-spacing: 0;
 }
-.ucSocial a {
+.ucBrand :is(.ucEmblem, .ucWordmark) {
+  display: block;
+  position: relative;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.ucBrand .ucEmblem {
+  width: var(--emblem-width);
+  aspect-ratio: 852 / 654;
+}
+.ucBrand .ucWordmark {
+  width: var(--name-width);
+  aspect-ratio: 1376 / 162;
+}
+.ucBrand :is(.ucEmblem, .ucWordmark) img {
+  max-width: none;
+  clip-path: none;
+  image-rendering: -webkit-optimize-contrast;
+}
+.ucBrand .ucEmblem img {
+  width: 180.28%;
+  left: -41.43%;
+  top: -11%;
+}
+.ucBrand .ucWordmark img {
+  width: 111.63%;
+  left: -6.25%;
+  top: -446.3%;
+}
+.ucTagline {
+  white-space: nowrap;
+  font: 700 10px/1.15 'DM Sans Variable', sans-serif;
+  letter-spacing: .012em;
+  color: #192e4d;
+}
+.ucTagline strong {
+  color: #005bcf;
+  font-weight: 750;
+}
+.ucFooter {
+  background: radial-gradient(ellipse at 14% 46%, #0c284b, transparent 49%), #040e1f;
+}
+.ucFooter .ucFootGrid {
+  grid-template-columns: minmax(246px, 1.55fr) repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 3.8vw, 66px);
+  padding-block: 44px 36px;
+}
+.ucFootGrid .ucIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 276px;
+  text-align: center;
+}
+.ucIdentity .ucBrand {
+  --emblem-width: 94px;
+  --name-width: 207px;
+  gap: 4px;
+  padding: 0;
+}
+.ucIdentity .ucTagline {
+  font-size: 13px;
+  letter-spacing: .035em;
+  color: #fff;
+}
+.ucIdentity .ucTagline strong {
+  color: #65d6ff;
+}
+.ucIdentity p {
+  max-width: 258px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #c4d4ea;
+  text-wrap: balance;
+}
+.ucIdentity .ucSocial {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ucIdentity .ucSocial a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 10px;
+  border: 1px solid #ffffff30;
+  border-radius: 14px;
+  background: #ffffff08;
+  color: #8ec3ff;
+}
+.ucSocial a.whatsapp { color: #5ce7b0; }
+.ucSocial a.instagram { color: #ff98ca; }
+.ucSocial a b {
+  color: #f4f8ff;
+  font-size: 11px;
+  letter-spacing: .04em;
+  margin: 0;
+}
+.ucIdentity .ucSocial a:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  background: #ffffff16;
+}
+.ucFooter .ucFootGrid > div:not(.ucIdentity) {
+  padding-top: 12px;
+}
+.ucFootGrid > div:not(.ucIdentity) a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  border: 1px solid #dbe6f5;
-  border-radius: 12px;
-  background: #f7faff;
-  padding: 15px 16px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.35;
-  transition: border-color .15s, background-color .15s;
+  min-height: 37px;
+  margin: 0;
 }
-.ucSocial small {
-  display: block;
-  margin-top: 3px;
-  color: #435970;
-  font-size: 14px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+.ucFootGrid > div:not(.ucIdentity) > b {
+  margin-bottom: 12px;
 }
-.ucSocial .whatsapp {
-  --icon: #078657;
+.ucFooter a:focus-visible {
+  outline: 3px solid #71d9ff;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
-.ucSocial .instagram {
-  --icon: #c83276;
+.ucFooter .ucCredit {
+  flex-direction: row;
+  align-items: center;
+  padding-block: 12px;
 }
-.ucSocial svg:first-child {
-  color: var(--icon);
-  flex: none;
+.ucCredit a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  color: #dfedff;
 }
-.ucSocial svg:last-child {
-  margin-left: auto;
-  opacity: .7;
+@media (max-width: 1050px) {
+  .ucFooter .ucFootGrid {
+    grid-template-columns: minmax(252px, 1.3fr) 1fr 1fr;
+    gap: 22px 5vw;
+  }
+  .ucFootGrid .ucIdentity {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .ucFootGrid > div:not(.ucIdentity) a { min-height: 41px; }
 }
-.ucSocial a:hover,
-.ucSocial a:focus-visible {
-  background: #edf5ff;
-  border-color: #629fee;
-}
-.ucFooter .ucSocial {
-  margin-bottom: 30px;
-  --icon: #77b3ff;
-}
-.ucFooter .ucSocial .whatsapp {
-  --icon: #59e2ad;
-}
-.ucFooter .ucSocial .instagram {
-  --icon: #ff95c8;
-}
-.ucFooter .ucSocial a {
-  background: #ffffff06;
-  border-color: #ffffff26;
-}
-.ucFooter .ucSocial small {
-  color: #b9cce3;
-}
-.ucFooter .ucSocial a:hover,
-.ucFooter .ucSocial a:focus-visible {
-  background: #ffffff0e;
-  border-color: var(--icon);
-  color: white;
-}
-@media (max-width: 1100px) {
-  .ucSocial {
+@media (max-width: 740px) {
+  .ucHeader .ucBar { min-height: 74px; }
+  .ucHeader .ucBrand {
+    --emblem-width: 46px;
+    --name-width: clamp(109px, 32vw, 130px);
+    padding-block: 5px;
+  }
+  .ucHeader .ucTagline { font-size: clamp(9px, 2.5vw, 9.75px); }
+  .ucFooter .ucFootGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 32px 22px;
+    gap: 22px 12px;
   }
-}
-@media (max-width: 550px) {
-  .ucContactActions {
-    flex-direction: column;
+  .ucFootGrid .ucIdentity {
+    grid-column: 1/-1;
+    grid-row: auto;
+    justify-self: center;
   }
-  .ucContactActions .btn {
-    width: 100%;
-    margin-top: 0;
-  }
-  .ucSocial {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-  .ucSocial a {
-    padding: 12px 16px;
-  }
+  .ucFootGrid > div:not(.ucIdentity) a { min-height: 44px; }
+  .ucFootGrid > div:not(.ucIdentity) > b { margin-bottom: 4px; }
 }

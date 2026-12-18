@@ -1,0 +1,435 @@
+.ucContact {
+  --blue: #065fcc;
+  --border: #d9e3ef;
+  --sub: #4c5e76;
+  background: #f5f8fc;
+  color: #0c1e38;
+  padding-block: 32px 45px;
+  font-size: 15px;
+}
+.ucContact .ucWrap { max-width: 1152px; }
+.contactHero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border-radius: 24px;
+  padding: 35px clamp(28px, 4vw, 54px);
+  background:
+    radial-gradient(ellipse 46% 154% at 83% 94%, #075adc 0%, #05368088 48%, transparent 100%),
+    linear-gradient(104deg, #051327 5%, #092652 75%, #061930);
+  color: white;
+}
+.contactHero::before {
+  content: '';
+  background-image: linear-gradient(#a6e5ff1c 1px, transparent 1px),
+    linear-gradient(90deg, #a6e5ff1c 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(90deg, transparent 30%, black);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.contactKicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6cdeff;
+  text-transform: uppercase;
+  font-weight: 750;
+  font-size: 12px;
+  letter-spacing: .14em;
+}
+.contactHero h1 {
+  font-size: clamp(35px, 4.1vw, 52px);
+  letter-spacing: -.05em;
+  margin: 12px 0 8px;
+}
+.contactHero p {
+  color: #d2e2fd;
+  font-size: 17px;
+  text-wrap: balance;
+}
+.contactArt {
+  position: absolute;
+  top: 50%;
+  right: 17%;
+  z-index: -1;
+  transform: rotate(-9deg);
+}
+.chatRing, .chatBubble, .chatReply {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chatRing {
+  width: 275px;
+  height: 275px;
+  top: -137px;
+  left: -137px;
+  border: 1px solid #75cbff55;
+  box-shadow: 0 0 0 40px #60ccff09, 0 0 0 80px #60ccff0b;
+  border-radius: 50%;
+}
+.chatRing::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #91f4ff;
+  box-shadow: -123px -59px 0 #5ddfff, 125px 56px 0 #9efaff, 112px -62px 0 #a3d7ff,
+    -123px -59px 11px 2px #11c7ff, 125px 56px 14px 3px #06c4ff;
+}
+.chatBubble {
+  width: 125px;
+  height: 88px;
+  top: -62px;
+  left: -99px;
+  border-radius: 29px;
+  gap: 10px;
+  background: linear-gradient(145deg, #67e8ff, #1688ff 54%, #2345da);
+  box-shadow: inset 2px 3px 5px #fff9, inset -3px -5px 7px #1434af88, 0 17px 24px #00174470;
+}
+.chatBubble::after, .chatReply::after {
+  content: '';
+  position: absolute;
+  left: 17px;
+  bottom: -14px;
+  width: 31px;
+  height: 21px;
+  background: #1c81f7;
+  clip-path: polygon(0 98%, 18% 0, 100% 0);
+}
+.chatBubble b {
+  border-radius: 50%;
+  width: 13px;
+  height: 13px;
+  background: white;
+  box-shadow: 0 4px 6px #0025af55;
+}
+.chatReply {
+  width: 95px;
+  height: 70px;
+  top: -6px;
+  left: -7px;
+  transform: rotate(18deg);
+  border-radius: 23px;
+  background: linear-gradient(145deg, #fff 24%, #c0e9ff 78%);
+  box-shadow: inset 2px 3px 3px #fff, inset -3px -4px 6px #569aff88, 0 16px 19px #00174466;
+}
+.chatReply::before {
+  content: '';
+  width: 22px;
+  height: 11px;
+  border-left: 6px solid #1067da;
+  border-bottom: 6px solid #1067da;
+  border-radius: 3px;
+  transform: translateY(-3px) rotate(-45deg);
+}
+.chatReply::after {
+  left: auto;
+  right: 16px;
+  transform: scaleX(-1);
+  background: #b1dfff;
+}
+.contactLayout {
+  display: grid;
+  grid-template-columns: 1.34fr 1fr;
+  gap: 24px;
+  margin-block: 24px;
+  align-items: start;
+}
+.contactCard {
+  min-width: 0;
+  padding: clamp(22px, 2.45vw, 34px);
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #e0e7f1;
+  box-shadow: 0 4px 15px #173b6606;
+}
+.contactCard h2 {
+  font-size: 24px;
+  letter-spacing: -.035em;
+}
+.compose fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 23px 0;
+}
+.compose legend, .contactText label {
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0;
+}
+.compose fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.compose .contactTopics > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compose fieldset label {
+  position: relative;
+  cursor: pointer;
+}
+.compose fieldset input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.compose fieldset span, .contactButtons > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 17px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+  color: #324560;
+  transition: background-color .15s, border-color .15s;
+}
+.compose fieldset label:hover span,
+.contactButtons button:hover {
+  background: #f7fbff;
+  border-color: #95b5df;
+}
+.compose input:checked + span {
+  border-color: #1676f9;
+  background: #edf5ff;
+  color: #014fb5;
+  font-weight: 750;
+  box-shadow: inset 0 0 0 .5px #1676f9;
+}
+.compose input:focus-visible + span,
+.ucContact :is(a, button, textarea, summary):focus-visible {
+  outline: 3px solid #1367da;
+  outline-offset: 3px;
+}
+.compose .contactLines span {
+  justify-content: flex-start;
+  padding: 13px 14px;
+  line-height: 1.45;
+}
+.contactLines small {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 500;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.contactFlag {
+  width: 28px;
+  height: 20px;
+  overflow: hidden;
+  flex: none;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #08184822;
+}
+.flagIE { background: linear-gradient(90deg, #169b62 33.33%, white 33.33% 66.67%, #ff883e 66.67%); }
+.flagPK {
+  position: relative;
+  background: linear-gradient(90deg, white 25%, #01411c 25%);
+}
+.flagPK::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  left: 14px;
+  top: 3px;
+  box-shadow: -2px 2px 0 1px white;
+}
+.flagPK::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  background: white;
+  clip-path: polygon(50% 0,61% 36%,100% 36%,69% 58%,81% 96%,50% 73%,19% 96%,31% 58%,0 36%,39% 36%);
+  transform: rotate(20deg);
+}
+.contactChoice {
+  margin-left: auto;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: white;
+  border: 1px solid #a6b7ce;
+  border-radius: 50%;
+}
+.compose input:checked + span .contactChoice {
+  border-color: #1269e8;
+  background: #1269e8;
+  box-shadow: inset 0 0 0 3px white;
+}
+.contactText {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.contactText span, .contactText small, #contact-explain {
+  color: var(--sub);
+  font-weight: 450;
+  font-size: 13px;
+}
+.compose textarea {
+  display: block;
+  margin: 10px 0;
+  width: 100%;
+  min-height: 116px;
+  border: 1px solid #cdd9ea;
+  background: #fcfdff;
+  border-radius: 12px;
+  font-size: 16px;
+  resize: vertical;
+  padding: 14px;
+  line-height: 1.5;
+}
+.compose textarea::placeholder { color: #60728b; }
+.contactButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.contactButtons > * { min-height: 50px; gap: 8px; font-weight: 700; }
+.contactButtons .contactSend {
+  background: #087854;
+  color: white;
+  border-color: transparent;
+  flex: 1 1 auto;
+}
+.contactButtons .contactSend:hover { background: #055f43; }
+.contactStatus:not(:empty) { margin-top: 12px; font-weight: 600; color: #16569f; }
+.compose noscript a { display: block; color: var(--blue); padding: 10px 0; }
+.contactLayout aside { min-width: 0; }
+.quickHelp { padding-bottom: 14px; }
+.quickHelp h2 { margin-bottom: 14px; }
+.quickHelp details + details { border-top: 1px solid #e7edf5; }
+.quickHelp summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.quickHelp summary::-webkit-details-marker { display: none; }
+.quickHelp summary svg:first-child { color: var(--blue); }
+.quickHelp summary svg:last-child { color: #60748f; }
+.quickHelp details[open] svg:last-child { transform: rotate(180deg); }
+.quickHelp summary:hover, .quickHelp details[open] summary { color: var(--blue); }
+.quickHelp details p, .contactSafety p {
+  color: var(--sub);
+  line-height: 1.65;
+  font-size: 14px;
+}
+.quickHelp a, .contactSafety a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--blue);
+  font-weight: 650;
+  min-height: 40px;
+}
+.quickHelp a { margin: 2px 0 12px; }
+.quickHelp a:hover, .contactSafety a:hover { text-decoration: underline; }
+.contactSafety {
+  margin-top: 18px;
+  display: flex;
+  gap: 14px;
+  padding: 22px 24px 12px;
+  background: #eaf3ff;
+  border-color: #d9e9ff;
+  color: #115ab9;
+  box-shadow: none;
+}
+.contactSafety h2 { font-size: 17px; letter-spacing: -.02em; color: #153867; margin: 2px 0 8px; }
+.contactSafety p a { display: inline; }
+.contactSafety div > a + a { margin-left: 16px; }
+.contactSocial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  color: #334965;
+}
+.contactSocial a {
+  display: inline-flex;
+  gap: 8px;
+  color: var(--blue);
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+@media (min-width: 1160px) {
+  .quickHelp summary { min-height: 68px; }
+}
+@media (max-width: 1080px) {
+  .contactLayout { gap: 16px; grid-template-columns: 1.28fr 1fr; }
+  .compose fieldset span { padding-inline: 12px; }
+  .compose .contactLines span { gap: 8px; }
+  .contactArt { transform: rotate(-9deg) scale(.83); }
+}
+@media (max-width: 930px) {
+  .contactLayout { grid-template-columns: minmax(0, 1fr); }
+  .contactArt { transform: rotate(-9deg) scale(.74); }
+  .contactHero > div:first-child { max-width: 70%; }
+}
+@media (max-width: 650px) {
+  .ucContact { padding-block: 16px 24px; }
+  .contactHero { padding: 26px 22px; border-radius: 18px; }
+  .contactHero > div:first-child { max-width: none; }
+  .contactHero h1 { font-size: clamp(27px, 7.4vw, 37px); }
+  .contactHero p { font-size: 15px; text-wrap: pretty; }
+  .contactArt { top: 19%; right: 15%; transform: rotate(-9deg) scale(.33); }
+  .contactLayout { margin-block: 16px; }
+  .contactCard { padding: 22px 18px; border-radius: 16px; }
+  .contactCard h2 { font-size: 21px; }
+  .compose fieldset { margin-block: 18px; }
+  .compose .contactTopics > div { display: grid; }
+  .compose :is(.contactTopics,.contactLines) span { padding-inline: 8px; }
+  .quickHelp { padding-bottom: 8px; }
+  .quickHelp summary { min-height: 58px; }
+  .contactSafety { padding: 18px 16px 10px; gap: 10px; }
+  .contactSafety h2 { font-size: 16px; }
+  .contactSocial { gap: 4px 20px; font-size: 14px; }
+  .contactSocial b { width: 100%; text-align: center; }
+}
+@media (max-width: 525px) {
+  .compose .contactLines > div { grid-template-columns: minmax(0, 1fr); }
+  .compose .contactLines span { gap: 12px; padding: 10px 14px; }
+  .contactButtons { flex-direction: column; }
+  .contactButtons > * { padding-inline: 6px; }
+}
+@media (max-width: 370px) {
+  .compose .contactTopics span { font-size: 13px; }
+  .contactButtons > * { font-size: 13px; }
+  .contactHero { padding-inline: 16px; }
+  .contactText label { font-size: 14px; }
+  .contactSafety div > a + a { margin-left: 0; }
+  .contactSafety div > a { margin-right: 9px; }
+}

@@ -1,6 +1,6 @@
 # Urbannexcart file structure
 
-242 tracked files grouped by directory. Run node scripts/file-structure.mjs after staging new paths. The app, components, lib, api and public directories serve the Next.js deployment. WordPress and Vite are independent distributions.
+245 tracked files grouped by directory. Run node scripts/file-structure.mjs after staging new paths. The app, components, lib, api and public directories serve the Next.js deployment. WordPress and Vite are independent distributions.
 
 ## ./
 
@@ -79,6 +79,8 @@
 
 ## app/contact/
 
+- `ContactForm.jsx`
+- `contact.css`
 - `page.jsx`
 
 ## app/library/[slug]/
@@ -150,6 +152,7 @@
 - `Cards.jsx`
 - `Chip.jsx`
 - `Chrome.jsx`
+- `ContactLinks.jsx`
 - `Marketplace.jsx`
 - `MarketplaceDetail.jsx`
 - `Offers.jsx`
