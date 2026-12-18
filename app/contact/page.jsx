@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PageIntro } from '../../components/Cards'
+import { SocialLinks } from '../../components/Chrome'
 import { meta } from '../../lib/meta'
 
 export const metadata = meta(
@@ -14,8 +15,9 @@ export default function Contact() {
       <PageIntro
         label="CONTACT"
         title="Get in touch."
-        description="Reach the project team for editorial corrections, marketplace moderation, copyright notices or custom workflow enquiries."
+        description="Message the Urbannexcart team on WhatsApp. For questions about an order, contact the seller on the product page."
       />
+      <SocialLinks />
       <div className="reading">
         <h2>Marketplace &amp; copyright reports</h2>
         <p>
@@ -31,7 +33,7 @@ export default function Contact() {
           Public tracker issues are visible to others, so keep client names and
           private credentials out of reports.
         </p>
-        <div className="actions">
+        <div className="actions ucContactActions">
           <a
             className="btn primary"
             href="https://github.com/ahmadkhan32/digital-products/issues"

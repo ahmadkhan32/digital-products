@@ -4,7 +4,7 @@
   border-bottom: 1px solid #e3eaf4;
 }
 .ucHeader .ucBar {
-  min-height: 82px;
+  min-height: 94px;
 }
 .ucHeader .ucBar nav,
 .ucHeader .ucBar nav.open {
@@ -22,39 +22,39 @@
   border-color: #c9d6e8;
 }
 .ucHeader .ucBrand {
-  gap: 7px;
-  flex-shrink: 0;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 7px;
 }
 .ucHeader .ucBrand span {
-  display: block;
-  position: relative;
   height: auto;
-  overflow: hidden;
   border-radius: 0;
   box-shadow: none;
 }
-.ucHeader .ucBrand span:first-child {
-  width: 56px;
-  aspect-ratio: 1.28;
+/* Two views of the same transparent artwork keep the name legible at nav size. */
+.ucHeader .ucBrand .ucEmblem {
+  width: 72px;
+  aspect-ratio: 852 / 654;
 }
-.ucHeader .ucBrand span:first-child img {
-  width: 182%;
-  left: -41%;
+.ucHeader .ucBrand img {
+  image-rendering: -webkit-optimize-contrast;
+}
+.ucHeader .ucEmblem img {
+  width: 180.28%;
+  left: -41.43%;
   top: -11%;
   clip-path: none;
 }
 .ucHeader .ucBrand .ucWordmark {
-  width: 174px;
-  aspect-ratio: 8.55;
+  width: 172px;
+  aspect-ratio: 1376 / 162;
 }
 .ucHeader .ucWordmark img {
-  position: absolute;
+  width: 111.63%;
+  top: -446.3%;
+  left: -6.25%;
   clip-path: none;
-  width: 112%;
-  top: -458%;
-  left: -6%;
-  max-width: none;
-  height: auto;
 }
 .ucFooter {
   background:
@@ -204,14 +204,6 @@ a.ucLink.whatsapp {
 .ucPay {
   box-shadow: 0 8px 30px #002a5c06;
 }
-@media (max-width: 1180px) {
-  .ucHeader .ucBrand span:first-child {
-    width: 46px;
-  }
-  .ucHeader .ucBrand .ucWordmark {
-    width: 143px;
-  }
-}
 @media (max-width: 1050px) {
   .ucFootGrid {
     grid-template-columns: repeat(4, 1fr);
@@ -223,7 +215,13 @@ a.ucLink.whatsapp {
     width: 180px;
   }
   .ucHeader .ucBar {
-    min-height: 72px;
+    min-height: 84px;
+  }
+  .ucHeader .ucBrand .ucEmblem {
+    width: 62px;
+  }
+  .ucHeader .ucBrand .ucWordmark {
+    width: 152px;
   }
 }
 @media (max-width: 740px) {
@@ -231,19 +229,19 @@ a.ucLink.whatsapp {
     font-size: clamp(35px, 9.45vw, 59px);
   }
   .ucHeader .ucBar {
-    min-height: 65px;
+    min-height: 76px;
   }
   .ucFootGrid {
     grid-template-columns: repeat(2, 1fr);
   }
   .ucHeader .ucBrand .ucWordmark {
-    width: clamp(102px, 31vw, 142px);
+    width: clamp(118px, 35vw, 144px);
   }
-  .ucHeader .ucBrand span:first-child {
-    width: clamp(30px, 9vw, 48px);
+  .ucHeader .ucBrand .ucEmblem {
+    width: 56px;
   }
   .ucHeader .ucBrand {
-    gap: 4px;
+    padding-block: 6px;
   }
   .ucPay .payWay {
     padding-inline: 9px;
@@ -256,9 +254,6 @@ a.ucLink.whatsapp {
 @media (max-width: 360px) {
   .ucHeader .ucNavBtns {
     gap: 7px;
-  }
-  .ucHeader .ucBrand .ucWordmark {
-    width: 96px;
   }
   .ucHeader .ucBar {
     gap: 5px;
@@ -290,4 +285,95 @@ a.ucLink.whatsapp {
 .ucHeader a:focus-visible {
   outline: 3px solid #1685fb;
   outline-offset: 4px;
+}
+
+.ucSocial {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  --icon: #0864cc;
+}
+.ucSocial a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #dbe6f5;
+  border-radius: 12px;
+  background: #f7faff;
+  padding: 15px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  transition: border-color .15s, background-color .15s;
+}
+.ucSocial small {
+  display: block;
+  margin-top: 3px;
+  color: #435970;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ucSocial .whatsapp {
+  --icon: #078657;
+}
+.ucSocial .instagram {
+  --icon: #c83276;
+}
+.ucSocial svg:first-child {
+  color: var(--icon);
+  flex: none;
+}
+.ucSocial svg:last-child {
+  margin-left: auto;
+  opacity: .7;
+}
+.ucSocial a:hover,
+.ucSocial a:focus-visible {
+  background: #edf5ff;
+  border-color: #629fee;
+}
+.ucFooter .ucSocial {
+  margin-bottom: 30px;
+  --icon: #77b3ff;
+}
+.ucFooter .ucSocial .whatsapp {
+  --icon: #59e2ad;
+}
+.ucFooter .ucSocial .instagram {
+  --icon: #ff95c8;
+}
+.ucFooter .ucSocial a {
+  background: #ffffff06;
+  border-color: #ffffff26;
+}
+.ucFooter .ucSocial small {
+  color: #b9cce3;
+}
+.ucFooter .ucSocial a:hover,
+.ucFooter .ucSocial a:focus-visible {
+  background: #ffffff0e;
+  border-color: var(--icon);
+  color: white;
+}
+@media (max-width: 1100px) {
+  .ucSocial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .ucContactActions {
+    flex-direction: column;
+  }
+  .ucContactActions .btn {
+    width: 100%;
+    margin-top: 0;
+  }
+  .ucSocial {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .ucSocial a {
+    padding: 12px 16px;
+  }
 }
