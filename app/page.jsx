@@ -6,12 +6,13 @@ import {
   Store,
 } from 'lucide-react'
 import Chip from '../components/Chip'
+import { ServiceDivisions } from '../components/ServiceSections'
 import { sampleCatalog } from '../lib/waris-store.mjs'
 import { guides } from '../lib/guides'
 import { meta } from '../lib/meta'
 export const metadata = meta(
-  'Digital product marketplace and tech guides',
-  'Try live demos, buy ZIP projects directly from independent sellers and learn with practical tech guides.',
+  'Digital marketplace and technology services',
+  'Explore live digital product demos and get professional web, software and AI agent development from Urbannexcart.',
   '/',
 )
 export default function Home() {
@@ -30,8 +31,7 @@ export default function Home() {
               <span>Try them live.</span>
             </h1>
             <p>
-              Explore software, templates and AI workflows. Talk to a creator
-              before buying the project ZIP.
+              Try software, templates and AI workflows from independent creators, or work with Urbannexcart on a custom build.
             </p>
             <form className="ucSearch" action="/store" role="search">
               <Search size={21} />
@@ -81,6 +81,15 @@ export default function Home() {
                 </div>
               </a>
             ))}
+        </div>
+      </section>
+      <section className="ucServiceBand">
+        <div className="ucWrap ucSection ucServiceSection">
+          <div className="ucRow">
+            <h2>Professional technology services</h2>
+            <a href="/services">Explore services <ArrowRight size={17} /></a>
+          </div>
+          <ServiceDivisions />
         </div>
       </section>
       <section className="ucJournal">

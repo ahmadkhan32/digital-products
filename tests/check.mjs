@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { services, serviceDivisions, serviceHref } from '../lib/services.mjs'
 import { resources, tools } from '../lib/catalog.js'
 import { origin } from '../lib/meta.js'
 import { readFileSync } from 'node:fs'
@@ -62,7 +63,7 @@ for (const plan of ['reply', 'proposal', 'flow']) {
   assert.equal(preview.status, 200, plan)
   assert((await preview.json()).result.includes(brief), plan)
 }
-for (const service of ['template', 'workflow', 'agent', 'ui-ux-design', 'api-integration', 'software-customization', 'wordpress-dev']) {
+for (const { slug: service } of services) {
   const goal = 'Create a sample project'
   const brief = await post('service-brief', {
     service,
@@ -98,3 +99,10 @@ console.log(
   tools.length,
   'tools, 3 plan previews, 3 service briefs, keyword paths and validation.',
 )
+
+for (const division of serviceDivisions) {
+  const response = await fetchPath(serviceHref(division.slug))
+  assert.equal(response.status, 200, division.title)
+  assert((await response.text()).includes(division.title))
+}
+console.log('PASS all service division pages and package briefs')

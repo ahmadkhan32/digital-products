@@ -1,6 +1,7 @@
 import { origin } from '../lib/meta'
 import { resources, tools } from '../lib/catalog'
 import { guides } from '../lib/guides'
+import { serviceDivisions, serviceHref } from '../lib/services.mjs'
 export default function sitemap() {
   return [
     '',
@@ -8,6 +9,7 @@ export default function sitemap() {
     '/library',
     '/requests',
     '/services',
+    ...serviceDivisions.map(({ slug }) => serviceHref(slug)),
     '/ai-tools',
     '/agents',
     '/tools',

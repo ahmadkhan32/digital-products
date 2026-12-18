@@ -22,6 +22,7 @@ import {
   LayoutGrid,
 } from 'lucide-react'
 import { plans, services, money } from '../lib/market'
+import { market } from '../lib/market-client'
 import { subcategories } from '../lib/catalog'
 
 export const groups = [
@@ -88,9 +89,9 @@ export function OfferCards({ kind, selected, choose, limit }) {
             <h3>{o.title}</h3>
             <p>{o.description}</p>
             <div className="price">
-              {!ai && <small>From </small>}
-              {money(o.price)}{' '}
-              <small>{ai ? ' / ' + o.runs + ' drafts' : ' / project'}</small>
+              {!ai && o.price && <small>From </small>}
+              {o.price === null ? 'Custom quote' : money(o.price)}{' '}
+              {(ai || o.price) && <small>{ai ? ' / ' + o.runs + ' drafts' : ' / project'}</small>}
             </div>
             <span className="textlink">
               {ai ? 'Try preview' : 'Build a brief'} <ArrowRight size={16} />
@@ -124,29 +125,7 @@ export function OfferCards({ kind, selected, choose, limit }) {
   )
 }
 
-export async function market(payload, query = '') {
-  const form = payload instanceof FormData
-  const r = await fetch(
-    '/api/market' + query,
-    payload
-      ? {
-          method: 'POST',
-          headers: {
-            'X-Waris': '1',
-            ...(form ? {} : { 'Content-Type': 'application/json' }),
-          },
-          body: form ? payload : JSON.stringify(payload),
-        }
-      : { cache: 'no-store' },
-  )
-  const result = await r
-    .json()
-    .catch(() => ({ error: 'Please retry in a moment.' }))
-  if (!r.ok || result.error) throw Error(result.error || 'Please try again.')
-  if (r.headers.get('X-Verification-Delivery') === 'failed')
-    result.mailFailed = true
-  return result
-}
+export { market } from '../lib/market-client'
 
 function SendRequest({ id, body }) {
   const [status, setStatus] = useState('')
@@ -189,10 +168,10 @@ function SendRequest({ id, body }) {
   )
 }
 
-export function Preview({ kind }) {
+export function Preview({ kind, serviceOptions = services, defaultService, showCards = true }) {
   const ai = kind === 'ai'
-  const options = ai ? plans : services
-  const [slug, setSlug] = useState(options[0].slug)
+  const options = ai ? plans : serviceOptions
+  const [slug, setSlug] = useState(defaultService || options[0].slug)
   const [input, setInput] = useState('')
   const [date, setDate] = useState('')
   const [result, setResult] = useState('')
@@ -208,8 +187,8 @@ export function Preview({ kind }) {
   function choose(v) {
     if (busy) return
     setSlug(v)
-    setInput('')
-    setDate('')
+    if (ai) setInput('')
+    if (ai) setDate('')
     setResult('')
     setError('')
     history.replaceState(null, '', '?offer=' + v + '#preview')
@@ -244,7 +223,7 @@ export function Preview({ kind }) {
 
   return (
     <>
-      <OfferCards kind={kind} selected={slug} choose={choose} />
+      {showCards && <OfferCards kind={kind} selected={slug} choose={choose} />}
 
       <div id="preview" className="previewbox">
         <form onSubmit={submit} className="marketform">
@@ -252,6 +231,14 @@ export function Preview({ kind }) {
             {ai ? 'FREE TEMPLATE PREVIEW' : 'REQUEST A QUOTE'}
           </span>
           <h2>{offer.title}</h2>
+          {!ai && !showCards && (
+            <label>
+              Service package
+              <select value={offer.slug} disabled={busy} onChange={(event) => choose(event.target.value)}>
+                {options.map((option) => <option key={option.slug} value={option.slug}>{option.title}</option>)}
+              </select>
+            </label>
+          )}
           <p>{ai ? 'Try the template with example data.' : offer.detail}</p>
           <label>
             {ai ? 'Try a fictional brief' : 'What do you need?'}

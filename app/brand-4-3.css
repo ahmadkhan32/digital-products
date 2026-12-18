@@ -1,0 +1,256 @@
+:root {
+  --uc-brand-surface: #040e1f;
+  --uc-brand-edge: #253751;
+  --uc-brand-text: #edf5ff;
+  --hub-bar: 80px;
+}
+
+.ucHeader.hub-header {
+  color: var(--uc-brand-text);
+  background: var(--uc-brand-surface);
+  border-color: var(--uc-brand-edge);
+}
+.ucFooter {
+  background: radial-gradient(ellipse at 14% 46%, #0c284b, transparent 49%), var(--uc-brand-surface);
+}
+.ucHeader .hub-topbar {
+  min-height: var(--hub-bar);
+  width: 100%;
+  gap: 12px;
+  padding-inline: clamp(12px, 2.3vw, 32px);
+}
+.ucHeader .ucBrand {
+  --emblem-width: 46px;
+  --name-width: 119px;
+  flex-direction: row;
+  gap: 7px;
+  padding: 0;
+}
+.ucHeader .ucTagline { display: none; }
+.ucHeader .ucWordmark { filter: drop-shadow(0 1px 1px #a3c5ee80); }
+.ucHeader .ucBar .hub-primary { display: none; }
+.ucHeader .hub-top-actions { gap: 8px; }
+.ucHeader .hub-topbar :is(.hub-menu, .hub-collapse, .hub-search) {
+  color: #c7d9f0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+}
+.ucHeader .hub-topbar :is(.hub-menu, .hub-collapse, .hub-search):hover {
+  color: white;
+  border-color: #426183;
+  background: #10243f;
+}
+.ucHeader .hub-topbar .hub-search { padding: 0; width: 38px; min-height: 42px; }
+.ucHeader .hub-account {
+  min-height: 42px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.ucHeader .hub-primary a[aria-current]::after,
+.ucHeader .hub-dropdown a[aria-current]::after { content: none; }
+
+.hub-dropdown { position: relative; }
+.hub-dropdown > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.hub-dropdown > summary::-webkit-details-marker { display: none; }
+.hub-dropdown[open] > summary > svg:last-child { transform: rotate(180deg); }
+.ucHeader .hub-dropdown > summary:hover,
+.ucHeader .hub-dropdown > summary[data-active],
+.ucHeader .hub-dropdown[open] > summary { background: #112a46; color: white; }
+.ucHeader .hub-account-menu > summary {
+  border: 1px solid #41617f;
+  padding-inline: 12px;
+  color: var(--uc-brand-text);
+}
+.hub-dropdown > summary:focus-visible { outline: 2px solid #3293ed; outline-offset: 3px; }
+.hub-dropdown-panel {
+  position: absolute;
+  inset: calc(100% + 8px) auto auto 0;
+  z-index: 9;
+  min-width: 235px;
+  padding: 7px;
+  border: 1px solid #dce7f4;
+  border-radius: 14px;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 14px 32px #040e1f26;
+}
+.hub-account-menu .hub-dropdown-panel { inset-inline: auto 0; }
+.hub-dropdown-panel a, .hub-logout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 41px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.hub-dropdown-panel a:is(:hover, [aria-current]),
+.hub-logout:hover { color: var(--deep); background: #edf5ff; }
+.hub-logout { width: 100%; text-align: left; }
+.hub-account-error { padding: 7px 10px; font-size: 13px; }
+.hub-drawer .hub-dropdown > summary { min-height: 41px; justify-content: space-between; }
+.hub-drawer .hub-dropdown > summary:is(:hover, [data-active]) { background: #edf5ff; }
+.hub-drawer .hub-dropdown-panel {
+  position: static;
+  min-width: 0;
+  margin: 2px 0 3px 8px;
+  box-shadow: none;
+}
+.hub-drawer .hub-dropdown-panel a { min-height: 38px; }
+.hub-drawer .hub-nav-group > .hub-logout { margin-top: 4px; }
+
+@media (min-width: 1060px) {
+  .ucHeader .hub-topbar { height: var(--hub-bar); }
+  .ucHeader .ucBar .hub-primary {
+    display: flex;
+    align-items: center;
+    gap: clamp(2px, .55vw, 9px);
+    margin-inline: auto;
+    color: var(--uc-brand-text);
+    background: transparent;
+  }
+  .ucHeader .ucBar .hub-primary > a {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 7px clamp(5px, .7vw, 10px);
+    border-radius: 8px;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 650;
+    color: #cddbef;
+  }
+  .ucHeader .hub-primary > a:is(:hover, [aria-current]) { color: white; background: #112a46; }
+  .ucHeader .hub-top-actions { margin-left: 0; }
+}
+@media (min-width: 1060px) and (max-width: 1160px) {
+  .ucHeader .hub-topbar { gap: 7px; }
+  .ucHeader .hub-topbar .hub-search { display: none; }
+}
+@media (max-width: 560px) {
+  .ucHeader .hub-topbar { gap: 6px; padding-inline: 9px; }
+  .ucHeader .ucBrand { --emblem-width: 34px; --name-width: 103px; gap: 5px; }
+  .ucHeader .hub-topbar .hub-menu { width: 34px; min-width: 34px; }
+  .ucHeader .hub-topbar .hub-search { width: 34px; }
+  .ucHeader .hub-account-menu > summary { padding-inline: 9px; }
+  .ucHeader .hub-account-menu > summary > :is(span, svg:last-child),
+  .ucHeader .hub-account > span { display: none; }
+  .ucHeader .hub-dropdown-panel span { display: inline; }
+}
+
+.ucServiceHero {
+  color: #f3f8ff;
+  background: radial-gradient(ellipse at 90% 30%, #143e6a 0%, transparent 55%), var(--uc-brand-surface);
+}
+.ucServiceHeroInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 74px);
+  padding-block: clamp(40px, 7vw, 92px);
+}
+.ucServiceHero h1 {
+  margin: 14px 0 16px;
+  font-size: clamp(36px, 4.5vw, 64px);
+  line-height: 1.05;
+}
+.ucServiceHero p { color: #c3d7ef; max-width: 54ch; font-size: clamp(16px, 1.7vw, 19px); }
+.ucServiceHero .ucButtons { flex-wrap: wrap; margin-top: 25px; gap: 12px 20px; }
+.ucServiceHero .ucKicker { color: #61d8ff; }
+.ucServiceHero img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid #6e96bf66;
+  border-radius: 18px;
+  box-shadow: 0 16px 38px #0209146b;
+}
+.ucServiceBack, .ucServiceContact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: #c3e5ff;
+  font-weight: 700;
+}
+.ucServiceBack:hover, .ucServiceContact:hover { color: white; text-decoration: underline; }
+.ucServiceSection { scroll-margin-top: calc(var(--hub-bar) + 16px); }
+.ucServiceSection > h2 { font-size: clamp(26px, 3.6vw, 40px); margin-bottom: 8px; }
+.ucServiceSection > p { margin: 0 0 14px; color: var(--muted); }
+.ucServiceBand { background: #f5f9ff; border-block: 1px solid #e1ebf6; }
+.ucServiceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.1vw, 28px);
+  margin-top: 20px;
+}
+.ucServiceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(17px, 2.6vw, 28px);
+  min-width: 0;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #dce7f5;
+  border-radius: 16px;
+}
+a.ucServiceCard:hover { border-color: #84addf; box-shadow: 0 7px 20px #13325312; }
+.ucServiceCard h3 { margin: 0; font-size: clamp(18px, 2vw, 22px); }
+.ucServiceCard p { margin: 0; color: var(--muted); }
+.ucServiceCard .ucLink { margin-top: auto; min-height: 38px; }
+.ucServiceIcon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: #075cbb;
+  background: #e9f3ff;
+  border-radius: 11px;
+}
+.ucServiceCard .ucPlanPrice { color: var(--deep); font-weight: 800; }
+.ucServiceList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  gap: 10px;
+  list-style: none;
+}
+.ucServiceList li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--wash);
+}
+.ucServiceList svg { flex: none; color: var(--deep); }
+.ucServiceSection #preview { scroll-margin-top: calc(var(--hub-bar) + 16px); }
+.ucAdminUsers li { margin-block: 8px; overflow-wrap: anywhere; }
+
+@media (max-width: 740px) {
+  .ucServiceHeroInner { grid-template-columns: minmax(0, 1fr); }
+  .ucServiceHero img { max-width: 470px; }
+  .ucServiceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 490px) {
+  .ucServiceGrid, .ucServiceList { grid-template-columns: minmax(0, 1fr); }
+}

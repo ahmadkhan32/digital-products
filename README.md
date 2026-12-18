@@ -1,8 +1,12 @@
-# Urbannexcart 4.1
+# Urbannexcart 4.3
 
 [Live website](https://digital-products-website-teal.vercel.app/) · [Marketplace](https://digital-products-website-teal.vercel.app/store) · [Create account](https://digital-products-website-teal.vercel.app/studio?mode=signup) · [Orders](https://digital-products-website-teal.vercel.app/orders) · [Tech blog](https://digital-products-website-teal.vercel.app/blog)
 
 The Next.js application uses Node.js for registrations, listings, private files, checkout and payment verification. The PHP workbench supports public tools. WordPress is an optional companion. Earlier SRS files and prototype flows are historical references. Start with the [release specification](docs/release/Urbannexcart-SRS-4.1.pdf), [inventory](docs/file-structure.md), [route audit](docs/release/audit.md) and [configuration](.env.example).
+
+## Version 4.3
+
+Compare technology services at [Services](https://digital-products-website-teal.vercel.app/services). The web, software and AI agent divisions share a catalog with project packages and the original quote workflow. See the [4.3 release notes](docs/release-4.3.md).
 
 ## Local checks
 

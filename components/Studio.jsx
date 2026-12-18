@@ -1,4 +1,5 @@
 'use client'
+import { isServiceEnquiry } from '../lib/services.mjs'
 import { AccountForm, Identity, Verification } from './AccountForm'
 import Link from 'next/link'
 import { useEffect, useState, useRef } from 'react'
@@ -941,6 +942,8 @@ export default function Studio({ review = false }) {
 
   function change(value) {
     setTab(value)
+    const section = { Products: 'listings', Account: 'account', New: '' }[value] ?? value.toLowerCase()
+    history.replaceState(null, '', location.pathname + location.search + (section ? '#' + section : ''))
     setError('')
     setNotice('')
   }
@@ -1064,19 +1067,38 @@ export default function Studio({ review = false }) {
   }
 
   const u = state?.user
-  const products = state?.products?.filter((p) => review || p.mine) || []
-  const requests =
-    state?.requests?.filter((r) =>
-      review ? !r.to : r.owner === u?.id || r.to === u?.id || demo,
-    ) || []
+  const products = state?.products?.filter((product) => (review || product.mine) &&
+    (tab !== 'Moderation' || ['Pending', 'Changes requested'].includes(product.status))) || []
+  const requests = state?.requests?.filter((request) => {
+    if (!review) return request.owner === u?.id || request.to === u?.id || demo
+    if (request.to) return false
+    return isServiceEnquiry(request) === (tab === 'Services')
+  }) || []
   const reports = state?.reports || []
-
   const availableTabs = [
     ...(demo || review || u?.canSell ? ['Products'] : []),
+    ...(review ? ['Moderation'] : []),
     'Requests',
-    ...(review ? ['Reports'] : []),
+    ...(review ? ['Users', 'Services', 'Reports'] : []),
     ...(demo ? [] : ['Account']),
   ]
+
+  useEffect(() => {
+    if (!u) return
+    function syncTab() {
+      const selected = {
+        account: 'Account', listings: 'Products', requests: 'Requests',
+        moderation: 'Moderation', users: 'Users', services: 'Services', reports: 'Reports',
+      }[location.hash.slice(1)]
+      if (selected === 'Account' && !demo) setTab(selected)
+      if (selected === 'Requests') setTab(selected)
+      if (selected === 'Products' && (review || u.canSell || demo)) setTab(selected)
+      if (review && ['Moderation', 'Users', 'Services', 'Reports'].includes(selected)) setTab(selected)
+    }
+    syncTab()
+    window.addEventListener('hashchange', syncTab)
+    return () => window.removeEventListener('hashchange', syncTab)
+  }, [u, review, demo])
 
   return (
     <div className="studiobg">
@@ -1213,7 +1235,7 @@ export default function Studio({ review = false }) {
                   ))}
                 </div>
                 <div className="listbox">
-                  {tab === 'Products' && (
+                  {(tab === 'Products' || tab === 'Moderation') && (
                     <>
                       {!products.length && (
                         <div className="empty">
@@ -1618,8 +1640,15 @@ export default function Studio({ review = false }) {
                       })}
                     </>
                   )}
-                  {tab === 'Requests' && (
+                  {(tab === 'Requests' || tab === 'Services') && (
                     <>
+                      {tab === 'Services' && (
+                        <div className="detailsbody">
+                          <h3>Services management</h3>
+                          <p>Review project briefs for Urbannexcart?s development services and reply to the requester.</p>
+                          <Link className="textlink" href="/services#service-plans">View service plans</Link>
+                        </div>
+                      )}
                       {!requests.length && (
                         <div className="empty">
                           <Mail />
@@ -1681,6 +1710,22 @@ export default function Studio({ review = false }) {
                         </div>
                       ))}
                     </>
+                  )}
+                  {tab === 'Users' && review && (
+                    <div className="detailsbody">
+                      <h3>Users</h3>
+                      {state.users?.length ? (
+                        <ul className="ucAdminUsers">
+                          {state.users.map((account) => (
+                            <li key={account.id}>
+                              <strong>{account.displayName}</strong> @{account.name}
+                              {' ? '}{account.accountType === 'both' ? 'Buyer + Seller' : account.accountType === 'seller' ? 'Seller' : 'Buyer'}
+                              {' ? '}{account.verified ? 'Email verified' : 'Email unverified'}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p>No account records to display.</p>}
+                    </div>
                   )}
                   {tab === 'Reports' && review && (
                     <>
@@ -1765,7 +1810,7 @@ export default function Studio({ review = false }) {
                   )}
                   {tab === 'Account' && (
                     <div className="detailsbody">
-                      <h3>@{u.name}</h3>
+                      <h3>{review ? 'Account settings' : 'Profile'} ? @{u.name}</h3>
                       <Verification user={u} busy={busy} run={run} />
                       <Identity
                         key={u.id + u.accountType + u.email}

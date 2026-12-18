@@ -124,6 +124,13 @@ function workspace(db, u) {
         contactNote: '',
       },
     },
+    users: elevated ? db.users.map((account) => ({
+      id: account.id,
+      name: account.name,
+      displayName: account.displayName || account.name,
+      accountType: account.accountType || 'both',
+      verified: Boolean(account.emailVerifiedAt),
+    })) : undefined,
     orders: ordersFor(db, u),
     products: db.products
       .filter((p) => elevated || p.owner === u.id)
@@ -322,7 +329,7 @@ export async function GET(req) {
     const params = req.nextUrl.searchParams
     if (params.has('session')) {
       const u = req.cookies.has(cookie) ? session(req, (await load()).db) : null
-      return reply({ signedIn: Boolean(u), canReview: admin(u) })
+      return reply({ signedIn: Boolean(u), canReview: admin(u), seller: Boolean(u && seller(u)) })
     }
     if (params.has('media')) {
       const mediaId = params.get('media')
@@ -964,6 +971,7 @@ export async function POST(req) {
             owner: u.id,
             to: product?.owner,
             product: product?.id,
+            offer: offer?.slug,
             title: (offer || product).title,
             body: textField(input.body, 10, 1200, 'message'),
             created: Date.now(),

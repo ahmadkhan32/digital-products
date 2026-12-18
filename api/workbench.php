@@ -171,15 +171,10 @@ switch ($request['tool']) {
         }
         break;
     case 'service-brief':
-        $services = [
-            'template' => 'Website & Template Setup',
-            'workflow' => 'Business & n8n Automation',
-            'agent' => 'AI Chatbot & Agent Setup',
-            'ui-ux-design' => 'UI/UX Design & Figma Kit',
-            'api-integration' => 'API & Webhook Integration',
-            'software-customization' => 'PHP & Software Customization',
-            'wordpress-dev' => 'WordPress & Plugin Development',
-        ];
+        $catalogFile = __DIR__ . '/../lib/services.json';
+        if (!is_readable($catalogFile)) respond(503, ['error' => 'Service packages are temporarily unavailable.']);
+        $catalog = json_decode(file_get_contents($catalogFile) ?: '[]', true);
+        $services = array_column(is_array($catalog) ? $catalog : [], 'title', 'slug');
         $service = $services[field($input, 'service')] ?? null;
         if (!$service) respond(422, ['error' => 'Choose a service.']);
         $goal = field($input, 'goal');
